@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared by every project under src/. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <!-- The app's version: the one place it's set, by hand, for the server, its log and the
+         web app (vite.config.js reads it too). Only a release build (ARMARIA_RELEASE=true,
+         the release workflow) shows it as it is; every other build adds the commit it was
+         built from, "0.1.0+c8c425d" ("-dirty" with uncommitted changes), so a build is
+         never taken for a release (Directory.Build.targets). The SDK's own full-hash suffix
+         is off. -->
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

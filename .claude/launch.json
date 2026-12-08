@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "armaria-server",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "src/Armaria.Server"
+      ],
+      "port": 5280
+    },
+    {
+      "name": "armaria-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "src/Armaria.Web"
+      ],
+      "port": 5173
+    }
+  ]
+}

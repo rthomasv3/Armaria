@@ -1,0 +1,15 @@
+<Project>
+  <!-- The shared settings in src/Directory.Build.props first (MSBuild only picks up the
+       nearest one by itself). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Every `dotnet test` run keeps a record of its last run: one TRX file per test
+       project in the repo's git-ignored TestResults/ folder (Armaria.UnitTests.trx),
+       replaced by the next run, with each test's outcome, error message, stack trace and
+       output (for integration tests, the test server's log). However the console output
+       was cut short, the details are there. -->
+  <PropertyGroup>
+    <VSTestLogger>trx%3BLogFileName=$(MSBuildProjectName).trx</VSTestLogger>
+    <VSTestResultsDirectory>$([System.IO.Path]::GetFullPath($(MSBuildThisFileDirectory)../../TestResults))</VSTestResultsDirectory>
+  </PropertyGroup>
+</Project>

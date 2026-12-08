@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Writes the server's search folding table (src/Armaria.Server/Services/Search/
+       FoldingTable.g.cs). Never shipped. ICU stays on here, and only here, because the
+       table is built from .NET's Unicode normalization, which needs it; the server
+       itself runs in invariant mode. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>

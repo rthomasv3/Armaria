@@ -1,0 +1,117 @@
+/* The PDF reader's page area (reader/pdfBook.js) over pdf.js's own viewer CSS: the pages
+   sit on the reading theme's surface with no grey desk, border or shadow, like the book
+   reader; Pages centers one page (or spread) inside the margins, Scrolling stacks them with
+   a small gap. */
+/* pdf.js needs its container positioned absolutely, which ignores the book area's padding
+   (BookReader's `.stage`), so the same insets are set here: clear of notches and of the
+   reading status (`--status-room`). */
+.pdf-book {
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--status-room, 0rem))
+    env(safe-area-inset-left);
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Two fingers zoom the PDF (pdfBook.js), never the whole app. */
+  touch-action: pan-x pan-y;
+  outline: none;
+  padding-block: var(--pdf-margin-top, 0) var(--pdf-margin-bottom, 0);
+  --page-bg-color: var(--color-surface);
+}
+
+/* Dragging with the middle mouse button (pdfBook.js). */
+.pdf-book.panning {
+  cursor: grabbing;
+}
+
+/* Neither the page area nor pdf.js's text layer (focusable so its text can be selected) is a
+   control, so neither shows the focus ring; links in the PDF keep it. */
+.pdf-book:focus-visible,
+.pdf-book .textLayer:focus-visible {
+  outline: none;
+}
+
+/* pdf.js's rules are nested under .pdf-book (vite.config.js), so this matches its own
+   `.pdfViewer.removePageBorders .page` to win over its bottom margin. */
+.pdf-book .pdfViewer.removePageBorders .page {
+  border: 0;
+  box-shadow: none;
+  margin: 0 auto;
+}
+
+.pdf-book[data-layout="scroll"] .pdfViewer {
+  padding-block: 0.75rem;
+}
+
+.pdf-book[data-layout="scroll"] .pdfViewer .page {
+  margin-block-end: 0.75rem;
+}
+
+/* During a page turn (pdfBook.js) the scrollbar isn't drawn: the turn slides a picture of
+   the whole page area, which would slide the scrollbar along with the page. Transparent, not
+   removed, so it keeps its space and the page doesn't shift when it comes back. */
+.pdf-book.turning {
+  scrollbar-color: transparent transparent;
+}
+
+/* Pages: the page (or spread) in the middle of the space inside the margins. Auto margins
+   center it while it fits and drop to nothing once it's bigger, so a zoomed page grows right
+   and down from the top left, where all of it can be scrolled to (centered content that
+   overflows spills off the left and top, out of reach). */
+.pdf-book[data-layout="pages"] .pdfViewer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100%;
+}
+
+.pdf-book[data-layout="pages"] .pdfViewer > :is(.page, .spread) {
+  margin: auto;
+}
+
+/* The reading theme on the page, on what pdf.js has drawn:
+   sepia multiplies it by the paper color (pdfBook.js' SVG filter: white becomes cream,
+   colors kept); dark and black invert it and lift its black to the theme's page color (a
+   layer that only ever lightens, so a page still loading keeps the plain background); Dark
+   pages off dims it. */
+.pdf-book .canvasWrapper::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pdf-book[data-look="sepia"] .canvasWrapper canvas {
+  filter: url("#pdf-book-paper");
+}
+
+.pdf-book[data-look="invert"] .canvasWrapper canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.pdf-book[data-look="invert"] .canvasWrapper::after {
+  content: "";
+  background: var(--color-surface);
+  mix-blend-mode: lighten;
+}
+
+.pdf-book[data-look="dim"] .canvasWrapper canvas {
+  filter: brightness(var(--pdf-dim));
+}
+
+.pdf-book .textLayer ::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+/* The word whose definition shows, after its selection is cleared (reader/wordLookup.js'
+   tintRange): the selection's color, so it looks the same. */
+.pdf-book .textLayer ::highlight(armaria-lookup) {
+  background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+/* Search in book: every match tinted in the accent, the one jumped to more strongly (the
+   same as a book's, reader/foliateBook.js). The text layer is above the canvas and its filter,
+   so the tint isn't inverted on Dark pages. */
+.pdf-book .textLayer .highlight {
+  --highlight-bg-color: color-mix(in oklab, var(--color-accent) 18%, transparent);
+  --highlight-selected-bg-color: color-mix(in oklab, var(--color-accent) 42%, transparent);
+  border-radius: 0.125rem;
+}

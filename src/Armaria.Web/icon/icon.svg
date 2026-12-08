@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The Armaria icon: a cloister niche, the
+       round-arched book cupboard set into a monastery wall, with three books standing in
+       it. White on indigo-600, the same in both themes. This is the one source: edit the
+       art between the markers, then run ./render.sh, which builds every icon file in
+       ../public from it (the rounded tile, the full square for iOS and the maskable
+       version). Nothing in public/ is edited by hand. Earlier and candidate icons are
+       kept in alternates/. -->
+  <rect width="512" height="512" rx="112" fill="#4f46e5" />
+  <!-- art: start -->
+  <g transform="translate(0 -6)">
+    <path fill="#ffffff" fill-rule="evenodd"
+          d="M120 412 V248 A136 136 0 0 1 392 248 V412 Z M150 382 V248 A106 106 0 0 1 362 248 V382 Z" />
+    <g fill="#ffffff">
+      <rect x="170" y="214" width="52" height="168" rx="6" />
+      <rect x="232" y="176" width="48" height="206" rx="6" />
+      <rect x="290" y="206" width="52" height="176" rx="6" />
+    </g>
+    <g fill="#4f46e5">
+      <rect x="182" y="244" width="28" height="16" rx="3" />
+      <rect x="244" y="300" width="24" height="16" rx="3" />
+      <rect x="302" y="234" width="28" height="16" rx="3" />
+    </g>
+  </g>
+  <!-- art: end -->
+</svg>

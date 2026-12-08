@@ -1,0 +1,191 @@
+# E-readers
+
+Armaria works with e-readers through two standard features of
+[KOReader](https://koreader.rocks), the free reading app that installs on Kobo (no
+jailbreak needed), PocketBook, Android and jailbroken Kindles:
+
+- **The OPDS catalog**: browse your libraries on the e-reader, download books, and stream
+  comics page by page.
+- **Progress sync**: your place moves between KOReader and Armaria's web app, in both
+  directions.
+
+Other reading apps that support OPDS (Moon+ Reader, Librera, Panels, Thorium, …) can use
+the catalog too. Progress sync is KOReader only.
+
+Your e-reader needs to reach the server's address. If you use Armaria away from home, that
+means your HTTPS address (for example through a Cloudflare Tunnel or a reverse proxy).
+
+## 1. Add the e-reader in Armaria
+
+E-readers don't use your account password. Each one gets its own password, so you can
+remove one without touching the others.
+
+1. In Armaria, open **Settings → Devices** and choose **Add e-reader**.
+2. Give it a name, such as "Kobo". The name shows in your devices list and beside your
+   reading progress ("Last read on Kobo").
+3. Armaria shows your **username**, a **password**, the **OPDS catalog** address and the
+   **KOReader sync server** address, each with a Copy button.
+
+**The password is shown only once.** Keep the dialog open until the e-reader is set up. If
+you lose it, choose **New password** on that e-reader's row: the old one stops working at
+once, and your reading history stays.
+
+Give each e-reader its own password. The catalog and sync both use the same one.
+
+## 2. Add the catalog in KOReader
+
+1. In KOReader's file browser, open the **Search** menu (🔍) → **OPDS catalog**.
+2. Tap **+** to add a catalog and fill in:
+   - **Catalog URL:** `https://your-server/opds`
+   - **Username:** your Armaria username
+   - **Password:** the e-reader's password
+3. Tap the new catalog. You should see **Continue Reading** and one entry per library.
+
+Opening a book shows its formats. Tap one to download it to the e-reader, and KOReader
+offers to open it. Downloaded books then appear in KOReader's file browser like any other
+book.
+
+The catalog doesn't put your whole library on the e-reader. You download the books you
+want. **The Sync option in KOReader's OPDS menu isn't progress sync:** it downloads every
+new book from a catalog into a folder automatically. You don't need it.
+
+## 3. Turn on progress sync in KOReader
+
+With any book open:
+
+1. Tap the top of the screen and open **Tools** (🔧) → **Progress sync**.
+2. **Custom sync server:** `https://your-server/kosync`
+3. **Register / Login:** enter your Armaria username and the e-reader's password, then tap
+   **Login**. Don't use Register: Armaria doesn't create accounts from e-readers, and says
+   so if you try.
+4. Turn on **Automatically keep documents in sync**.
+
+**Leave Document matching method on Binary** (the default). Armaria finds a book by its
+exact file. Filename matching doesn't work, because a book you download can be named
+differently on the e-reader.
+
+### Automatic sync on a Kobo
+
+On a Kobo, automatic sync only works when KOReader may turn Wi-Fi on by itself. In
+KOReader's **Network** settings set:
+
+- **Action when Wi-Fi is off:** Turn on
+- **Action when done:** Turn off
+
+Wi-Fi then comes on just long enough to sync, and goes off again.
+
+With automatic sync on, KOReader checks for a newer place when you open a book and sends
+yours when you close it or the e-reader sleeps. You can also do it yourself in **Progress
+sync**: **Push progress from this device now** and **Pull progress from other devices
+now**.
+
+## 4. Add the Armaria plugin (optional)
+
+KOReader's progress sync sends your place, but not a book's status. Armaria's plugin adds
+that:
+
+- **Finished** in KOReader marks the book finished in Armaria, whether you mark it from
+  the end-of-book pop-up, the book's status screen or the file browser.
+- **Reading** on a finished book puts it back in progress in Armaria, at your place.
+- **Reset** in KOReader's file browser makes the book unread in Armaria and forgets your
+  place there too.
+
+It uses the server and login you set up in step 3, so there's nothing else to set up.
+
+1. Connect the e-reader to a computer and copy the `armaria.koplugin` folder into
+   KOReader's `plugins` folder:
+   - **Kobo:** `.adds/koreader/plugins/` on the Kobo's drive. `.adds` is a hidden folder,
+     so you may need to show hidden files.
+   - **Android:** `koreader/plugins/` in the device's storage.
+   - **PocketBook:** `applications/koreader/plugins/`.
+   - **Kindle:** `koreader/plugins/`.
+2. Eject the e-reader and restart KOReader.
+3. Check it's there: **Tools** (🔧) → **Armaria status sync**.
+
+Statuses you set with Wi-Fi off are sent when it's back on. **Armaria status sync → Send
+now** sends them straight away, and shows how many are waiting. To update the plugin, copy
+the new folder over the old one.
+
+## Comics
+
+A comic volume in the catalog offers two choices:
+
+- **Stream:** pages are fetched one at a time, sized for the e-reader's screen, so nothing
+  big is stored on it. Your place is saved as you turn pages, and reaching the last page
+  marks the volume finished.
+- **Download (CBZ):** the whole file goes on the e-reader and syncs like a book. Big
+  volumes take a while over Wi-Fi and use space.
+
+**Manga direction is set in KOReader.** KOReader doesn't read the reading direction
+Armaria has for a series. For right-to-left manga, turn on **Invert page turn taps and
+swipes** in KOReader's page turn settings (**Settings → Taps and gestures → Page turns**)
+for that book. Long-press it to make it the default for new books. Page numbers are the
+same either way, so sync isn't affected.
+
+## How sync behaves
+
+| Format | KOReader → Armaria | Armaria → KOReader |
+|---|---|---|
+| EPUB | Exact | Exact |
+| PDF | Exact page | Exact page |
+| CBZ (downloaded) | Exact page | Exact page |
+| MOBI | Close (by percentage) | Not sent: KOReader stays where it is |
+
+- **Your place can land on the last line of the e-reader's page.** KOReader always shows
+  the whole page that contains your place. Its pages break in different places from the web
+  app's, so the first words of the web app's page can be anywhere on the e-reader's page,
+  even the last line. The text above them is what you'd already read.
+- **The newest reading wins.** When KOReader asks "Sync to latest location?", that place
+  came from another device after your last reading here.
+- **Opening and closing a book without reading doesn't count.** KOReader sends your place
+  every time a book closes or the e-reader sleeps; Armaria ignores a place it has already
+  seen, so an e-reader left open at an old page never takes over.
+- **AZW3 books don't show in KOReader's catalog,** because KOReader can't open them. Other
+  OPDS apps see every format.
+
+### Finishing a book
+
+- **PDFs and comics** are marked finished when you reach the last page.
+- **Other books are marked finished when you mark them Finished in KOReader**, with
+  [the Armaria plugin](#4-add-the-armaria-plugin-optional). Without it, KOReader's
+  "finished" never reaches Armaria (KOReader can't page past the end, and progress sync
+  doesn't carry statuses): mark the book finished in Armaria instead, from the book's page
+  or its card menu.
+- **Reading a finished book doesn't un-finish it**, on the e-reader or in the web app, so
+  looking something up in a book you've finished leaves it out of Continue Reading. To
+  read it again, mark it **Reading** in KOReader (with the plugin): it's back in progress
+  at your place.
+- **On hold isn't sent,** and statuses set in Armaria don't reach KOReader.
+
+## Known limitations
+
+- **Late offline syncs.** If KOReader can't reach the server, it keeps your place and sends
+  it when the network is back, up to four weeks later. KOReader doesn't say when that
+  reading happened, so Armaria counts it as new. It only matters if you read offline on the
+  e-reader and then on another device before the e-reader reconnects: the e-reader's older
+  place then wins. Open the book where you really were and turn a page to put it right.
+- **KOReader's scroll mode** sends the page at the top of the screen, so scrolling to the
+  end of a PDF may never send its last page, and the PDF isn't marked finished. Mark it
+  finished in Armaria.
+
+## If something doesn't work
+
+- **The catalog shows an error or asks to sign in again:** check the address (ending
+  `/opds`), your username and the e-reader's password. After 10 wrong passwords within a
+  minute, Armaria refuses sign-ins from that address for 15 minutes.
+- **Sync login fails:** the address must end `/kosync`, and you need Login, not Register.
+- **You renamed your Armaria username:** e-readers sign in with it, so change it on each
+  e-reader too.
+- **You removed the e-reader in Settings → Devices:** its password stops working. Add it
+  again for a new one.
+- **Behind Cloudflare, nothing loads on the e-reader but the web app works:** Cloudflare's
+  bot protection may be blocking KOReader. Check from a computer:
+
+  ```
+  curl -A "KOReader/2026.07.1" https://your-server/kosync/healthcheck
+  ```
+
+  It should print `{"state":"OK"}`. A web page instead means Cloudflare is blocking it;
+  turn bot protection off for this hostname.
+- **A book doesn't sync:** it must be a book from Armaria, downloaded from the catalog
+  (or the same file). Books you put on the e-reader from elsewhere aren't synced.

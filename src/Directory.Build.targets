@@ -1,0 +1,26 @@
+<Project>
+  <!-- The build's version as the app shows it (see <Version> in Directory.Build.props):
+       a release build (ARMARIA_RELEASE=true) is "0.1.0"; any other is "0.1.0+<commit>", the
+       commit from ARMARIA_COMMIT (the container build, which has no .git) or else from git
+       ("-dirty" when src/ or the Dockerfile has uncommitted changes),
+       else "local". vite.config.js works out the same string for the web app, so About can
+       tell whether a device runs the build the server is serving. -->
+  <Target Name="ArmariaInformationalVersion" BeforeTargets="GetAssemblyAttributes" Condition="'$(ARMARIA_RELEASE)' != 'true'">
+    <Exec Condition="'$(ARMARIA_COMMIT)' == ''" Command="git rev-parse --short HEAD" WorkingDirectory="$(MSBuildThisFileDirectory).."
+          ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_ArmariaGitCommit" />
+      <Output TaskParameter="ExitCode" PropertyName="_ArmariaGitExit" />
+    </Exec>
+    <Exec Condition="'$(ARMARIA_COMMIT)' == '' And '$(_ArmariaGitExit)' == '0'" Command="git status --porcelain -- src Dockerfile" WorkingDirectory="$(MSBuildThisFileDirectory).."
+          ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_ArmariaGitChanges" />
+    </Exec>
+    <PropertyGroup>
+      <_ArmariaCommit>$(ARMARIA_COMMIT)</_ArmariaCommit>
+      <_ArmariaCommit Condition="'$(_ArmariaCommit)' == '' And '$(_ArmariaGitExit)' == '0' And '$(_ArmariaGitChanges)' == ''">$(_ArmariaGitCommit)</_ArmariaCommit>
+      <_ArmariaCommit Condition="'$(_ArmariaCommit)' == '' And '$(_ArmariaGitExit)' == '0'">$(_ArmariaGitCommit)-dirty</_ArmariaCommit>
+      <_ArmariaCommit Condition="'$(_ArmariaCommit)' == ''">local</_ArmariaCommit>
+      <InformationalVersion>$(Version)+$(_ArmariaCommit)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

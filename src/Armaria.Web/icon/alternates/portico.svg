@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Alternate icon, kept in case it's wanted again: a portico whose columns are book
+       spines. It was the app icon from Nov 29 to Dec 8, 2026, drawn for the working name
+       Mouseion (the temple of the Muses that held the library). To use it, copy the art
+       between the markers into ../icon.svg and run ../render.sh. -->
+  <rect width="512" height="512" rx="112" fill="#4f46e5" />
+  <!-- art: start -->
+  <g transform="translate(0 -6)">
+    <polygon points="256,122 392,194 120,194" fill="none" stroke="#ffffff" stroke-width="24" stroke-linejoin="round" />
+    <rect x="108" y="210" width="296" height="24" rx="4" fill="#ffffff" />
+    <g fill="#ffffff">
+      <rect x="128" y="248" width="36" height="106" rx="5" />
+      <rect x="183" y="248" width="36" height="106" rx="5" />
+      <rect x="238" y="248" width="36" height="106" rx="5" />
+      <rect x="293" y="248" width="36" height="106" rx="5" />
+      <rect x="348" y="248" width="36" height="106" rx="5" />
+    </g>
+    <g fill="#4f46e5">
+      <rect x="136" y="266" width="20" height="14" rx="3" />
+      <rect x="191" y="300" width="20" height="14" rx="3" />
+      <rect x="246" y="276" width="20" height="14" rx="3" />
+      <rect x="301" y="314" width="20" height="14" rx="3" />
+      <rect x="356" y="262" width="20" height="14" rx="3" />
+      <rect x="128" y="338" width="256" height="6" />
+    </g>
+    <rect x="108" y="368" width="296" height="20" rx="4" fill="#ffffff" />
+    <rect x="88" y="396" width="336" height="20" rx="4" fill="#ffffff" />
+  </g>
+  <!-- art: end -->
+</svg>

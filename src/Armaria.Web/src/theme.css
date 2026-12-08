@@ -1,0 +1,291 @@
+/* The design tokens. This is the only file that may name raw palette shades
+   (zinc, indigo...): everything else uses the semantic tokens below, which the
+   .dark block redefines, so the theme switches everywhere at once.
+   Plain @theme (not inline): utilities reference the variables, so .dark works. */
+
+/* Source Serif 4 (SIL OFL 1.1, license in THIRD-PARTY-NOTICES.txt), latin and latin-ext.
+   The opsz files carry the optical-size axis as well as weight. Other scripts
+   (CJK, Cyrillic...) fall back to the system's serif. */
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-opsz-italic.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-italic.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --default-font-family: "Source Serif 4", ui-serif, Georgia, serif;
+
+  /* Surfaces. The frame is the L of sidebar + header; content sits flush in its corner. */
+  --color-frame: var(--color-zinc-100);
+  --color-surface: var(--color-white);
+  --color-seam: var(--color-zinc-200);
+  --color-control: var(--color-zinc-100);
+  --color-control-hover: var(--color-zinc-200);
+  --color-field: var(--color-white);
+  --color-nav-active: var(--color-zinc-200);
+  --color-raised: var(--color-white);
+  --color-track: var(--color-zinc-200);
+
+  /* Text. Grey on the frame and on controls is zinc-600 in light mode:
+     zinc-500 on zinc-100 is 4.39:1, under the 4.5:1 minimum. */
+  --color-on-surface: var(--color-zinc-900);
+  --color-on-surface-muted: var(--color-zinc-500);
+  --color-on-frame-muted: var(--color-zinc-600);
+
+  /* Accent and the primary button. */
+  --color-accent: var(--color-indigo-600);
+  --color-button: var(--color-indigo-600);
+  --color-button-hover: var(--color-indigo-700);
+  --color-on-button: var(--color-white);
+
+  /* Switches: an off track that stands out from the page, and a knob that stands
+     out from the track. */
+  --color-switch-track: var(--color-zinc-400);
+  --color-knob: var(--color-white);
+
+  /* Floating layers: menus, selects and popovers; tooltips; the dim layer behind
+     dialogs and the dark wash behind text on covers. */
+  --color-popover: var(--color-white);
+  --color-popover-edge: var(--color-zinc-200);
+  --color-tooltip: var(--color-zinc-900);
+  --color-on-tooltip: var(--color-zinc-50);
+  --color-scrim: oklch(0% 0 0 / 0.4);
+  --color-cover-wash: oklch(0% 0 0 / 0.7);
+  --color-on-cover-wash: var(--color-white);
+
+  /* Skeletons while content loads. */
+  --color-skeleton: var(--color-zinc-200);
+
+  /* Status. */
+  --color-success: var(--color-green-600);
+  --color-warning: var(--color-amber-600);
+  --color-danger: var(--color-red-600);
+  /* Status as text on a grey control or panel (log levels): darker in light mode, since
+     amber-600 is 2.9:1 and red-600 4.39:1 on zinc-100. */
+  --color-warning-text: var(--color-amber-700);
+  --color-danger-text: var(--color-red-700);
+  /* A destructive action's button (Remove library), white text on it. */
+  --color-danger-button: var(--color-red-600);
+  --color-danger-button-hover: var(--color-red-700);
+
+  /* Covers cast their own edge and shadow. */
+  --color-cover-edge: oklch(0% 0 0 / 0.08);
+  --color-cover-shadow: oklch(0% 0 0 / 0.14);
+
+  --color-scrollbar: var(--color-zinc-300);
+  --color-scrollbar-hover: var(--color-zinc-400);
+
+  /* The reader's warm tint for night reading: multiplied over the whole screen, its
+     strength set by the reading settings (the same in every theme). */
+  --color-warm-tint: oklch(75.1% 0.175 56.4);
+
+  /* Radius: these and nothing else (Tailwind's default scale is cleared). */
+  --radius-*: initial;
+  --radius-cover: 0.1875rem;
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-dialog: 0.75rem;
+
+  /* Control sizes (h-control-md, px-control-sm...). Touch-sized by default, where
+     sm is the same as md (nothing under 44px to tap); a fine pointer tightens them
+     below, and only then is sm smaller. Every control of a size follows. */
+  --spacing-control-md: 2.75rem;
+  --spacing-control-sm: 2.75rem;
+  --spacing-control-pad-md: 1rem;
+  --spacing-control-pad-sm: 0.75rem;
+  --spacing-frame: 3.75rem;
+
+  /* Container breakpoint (@book:...): the book page puts the cover beside the text once
+     the content area, not the window, is this wide (collapsing the sidebar changes it). */
+  --container-book: 44rem;
+
+  /* Motion. Durations go to zero with prefers-reduced-motion (style.css). */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+@media (pointer: fine) {
+  :root {
+    --spacing-control-md: 2.5rem;
+    --spacing-control-sm: 2rem;
+  }
+}
+
+/* The app's dark theme, and the reader's dark and black reading themes (below). */
+.dark,
+.reading-dark,
+.reading-black {
+  --color-frame: var(--color-zinc-950);
+  --color-surface: var(--color-zinc-900);
+  --color-seam: var(--color-zinc-800);
+  --color-control: var(--color-zinc-800);
+  --color-control-hover: var(--color-zinc-700);
+  --color-field: var(--color-zinc-900);
+  --color-nav-active: var(--color-zinc-800);
+  --color-raised: var(--color-zinc-700);
+  --color-track: var(--color-zinc-700);
+
+  --color-on-surface: var(--color-zinc-100);
+  --color-on-surface-muted: var(--color-zinc-400);
+  --color-on-frame-muted: var(--color-zinc-400);
+
+  --color-accent: var(--color-indigo-400);
+  --color-button: var(--color-indigo-500);
+  --color-button-hover: var(--color-indigo-600);
+  --color-on-button: var(--color-white);
+
+  --color-switch-track: var(--color-zinc-600);
+  --color-knob: var(--color-zinc-300);
+
+  --color-popover: var(--color-zinc-800);
+  --color-popover-edge: var(--color-zinc-700);
+  --color-tooltip: var(--color-zinc-100);
+  --color-on-tooltip: var(--color-zinc-900);
+  --color-scrim: oklch(0% 0 0 / 0.6);
+
+  --color-skeleton: var(--color-zinc-800);
+
+  --color-success: var(--color-green-500);
+  --color-warning: var(--color-amber-400);
+  --color-danger: var(--color-red-400);
+  --color-warning-text: var(--color-amber-400);
+  --color-danger-text: var(--color-red-400);
+  --color-danger-button: var(--color-red-600);
+  --color-danger-button-hover: var(--color-red-700);
+
+  --color-cover-edge: oklch(100% 0 0 / 0.08);
+  --color-cover-shadow: oklch(0% 0 0 / 0.5);
+
+  --color-scrollbar: var(--color-zinc-700);
+  --color-scrollbar-hover: var(--color-zinc-600);
+}
+
+/* Reading themes. The reader follows the reading theme, not
+   the app's: its root gets one of these classes, which redefine the same tokens, so the
+   page, its bars, panels and the settings sheet all match while shared components work
+   unchanged. Light is the app's light theme (keep these in step with @theme above) and
+   dark is .dark; sepia and black change a few of them. */
+.reading-light,
+.reading-sepia {
+  --color-frame: var(--color-zinc-100);
+  --color-surface: var(--color-white);
+  --color-seam: var(--color-zinc-200);
+  --color-control: var(--color-zinc-100);
+  --color-control-hover: var(--color-zinc-200);
+  --color-field: var(--color-white);
+  --color-nav-active: var(--color-zinc-200);
+  --color-raised: var(--color-white);
+  --color-track: var(--color-zinc-200);
+  --color-on-surface: var(--color-zinc-900);
+  --color-on-surface-muted: var(--color-zinc-500);
+  --color-on-frame-muted: var(--color-zinc-600);
+  --color-accent: var(--color-indigo-600);
+  --color-button: var(--color-indigo-600);
+  --color-button-hover: var(--color-indigo-700);
+  --color-on-button: var(--color-white);
+  --color-switch-track: var(--color-zinc-400);
+  --color-knob: var(--color-white);
+  --color-popover: var(--color-white);
+  --color-popover-edge: var(--color-zinc-200);
+  --color-tooltip: var(--color-zinc-900);
+  --color-on-tooltip: var(--color-zinc-50);
+  --color-scrim: oklch(0% 0 0 / 0.4);
+  --color-skeleton: var(--color-zinc-200);
+  --color-success: var(--color-green-600);
+  --color-warning: var(--color-amber-600);
+  --color-danger: var(--color-red-600);
+  --color-warning-text: var(--color-amber-700);
+  --color-danger-text: var(--color-red-700);
+  --color-danger-button: var(--color-red-600);
+  --color-danger-button-hover: var(--color-red-700);
+  --color-cover-edge: oklch(0% 0 0 / 0.08);
+  --color-cover-shadow: oklch(0% 0 0 / 0.14);
+  --color-scrollbar: var(--color-zinc-300);
+  --color-scrollbar-hover: var(--color-zinc-400);
+}
+
+/* Warm paper: brown ink, a brown accent. Grey text on the bars and controls is darker
+   than on the page, as in light (#6b5a45 on the controls is 4.45:1). */
+.reading-sepia {
+  --color-frame: oklch(90.5% 0.038 88.5);
+  --color-surface: oklch(94.4% 0.028 88.8);
+  --color-seam: oklch(85.7% 0.046 89.1);
+  --color-control: oklch(86.9% 0.045 88.5);
+  --color-control-hover: oklch(83.3% 0.051 88.1);
+  --color-field: oklch(95.6% 0.024 88.2);
+  --color-nav-active: oklch(86.9% 0.045 88.5);
+  --color-raised: oklch(95.6% 0.024 88.2);
+  --color-track: oklch(85.7% 0.046 89.1);
+  --color-on-surface: oklch(33.7% 0.036 71.2);
+  --color-on-surface-muted: oklch(47.9% 0.039 72.6);
+  --color-on-frame-muted: oklch(42.5% 0.039 71);
+  --color-accent: oklch(48% 0.107 56.1);
+  --color-button: oklch(48% 0.107 56.1);
+  --color-button-hover: oklch(42.6% 0.092 58.7);
+  --color-on-button: oklch(98.1% 0.018 81.3);
+  --color-switch-track: oklch(68.2% 0.045 78.8);
+  --color-knob: oklch(98.1% 0.018 81.3);
+  --color-popover: oklch(95.6% 0.024 88.2);
+  --color-popover-edge: oklch(85.7% 0.046 89.1);
+  --color-tooltip: oklch(33.7% 0.036 71.2);
+  --color-on-tooltip: oklch(95.6% 0.024 88.2);
+  --color-scrim: oklch(25% 0.04 70 / 0.3);
+  --color-skeleton: oklch(89% 0.041 88.2);
+  --color-scrollbar: oklch(81.2% 0.046 85.8);
+  --color-scrollbar-hover: oklch(73.1% 0.054 84.4);
+}
+
+/* Pure black for OLED screens, the page and bars alike, and softer text. */
+.reading-black {
+  --color-frame: oklch(0% 0 0);
+  --color-surface: oklch(0% 0 0);
+  --color-seam: oklch(25.7% 0.006 286);
+  --color-control: oklch(22.8% 0.006 285.9);
+  --color-control-hover: oklch(27.4% 0.005 286);
+  --color-field: oklch(15% 0.002 286.1);
+  --color-nav-active: oklch(22.8% 0.006 285.9);
+  --color-raised: oklch(28.7% 0.007 285.9);
+  --color-track: oklch(25.7% 0.006 286);
+  --color-on-surface: oklch(83.7% 0.007 286.3);
+  --color-on-surface-muted: oklch(63.9% 0.012 286.1);
+  --color-on-frame-muted: oklch(63.9% 0.012 286.1);
+  --color-popover: oklch(15% 0.002 286.1);
+  --color-popover-edge: oklch(25.7% 0.006 286);
+  --color-skeleton: oklch(22.8% 0.006 285.9);
+  --color-scrollbar: oklch(27.4% 0.005 286);
+  --color-scrollbar-hover: oklch(35% 0.006 286);
+}

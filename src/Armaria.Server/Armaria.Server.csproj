@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <!-- No culture data: library search folds text with its own table (Services/Search/TextFolding),
+         since string.Normalize does nothing for non-ASCII text in this mode (checked Nov 29, 2026). -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Drops EventSource/EventPipe (dotnet-counters, dotnet-trace): ~1 MB smaller binary,
+         no runtime cost; logging is unaffected. OptimizationPreference=Size was measured
+         too and saved only ~0.25 MB more - not worth slower code (library search is hot). -->
+    <EventSourceSupport>false</EventSourceSupport>
+    <RootNamespace>Armaria.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GaldrJson" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="SkiaSharp" />
+    <!-- The native libSkiaSharp.so with no fontconfig/freetype dependency: only glibc and
+         libstdc++, both in the chiseled runtime image. Covers need no text rendering. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+    <PackageReference Include="GaldrJson.AspNetCore" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The reader's dictionary: WordNet 3.1 trimmed to what definitions need (its license is
+         in THIRD-PARTY-NOTICES.txt). Copied beside the binary, and so into the image. -->
+    <None Update="Dictionary/wordnet.sqlite" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Armaria's license and the third-party notices (Settings -> About shows the notices),
+         from the repository root. Copied beside the binary, and so into the image. -->
+    <None Include="../../LICENSE.txt;../../THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Device passwords' words: the EFF large diceware list (CC BY 3.0 US; its notice is in
+         THIRD-PARTY-NOTICES.txt), the dice numbers and the four hyphenated words left
+         out. Built into the binary. -->
+    <EmbeddedResource Include="Devices/device-password-words.txt" LogicalName="device-password-words.txt" />
+  </ItemGroup>
+
+</Project>

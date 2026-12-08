@@ -1,0 +1,51 @@
+import { apiDelete, apiGet, apiPost, apiPut } from './client.js';
+
+// GET /api/libraries/v1 -> { libraries: [{ id, name, type, bookCount, coverUrls }] }
+export async function listLibraries() {
+  const body = await apiGet('/api/libraries/v1');
+  return body.libraries;
+}
+
+// Admin only. POST /api/libraries/v1 -> { id, name, type, rootPath, createdAt }
+export function createLibrary(name, rootPath, type) {
+  return apiPost('/api/libraries/v1', { name, rootPath, type });
+}
+
+// Admin only. GET /api/libraries/v1/{id} -> { id, name, type, rootPath, createdAt }
+export function getLibrary(id) {
+  return apiGet(`/api/libraries/v1/${id}`);
+}
+
+// Admin only. PUT /api/libraries/v1/{id}: name and root path (the type is fixed).
+export function updateLibrary(id, name, rootPath) {
+  return apiPut(`/api/libraries/v1/${id}`, { name, rootPath });
+}
+
+// Admin only. GET /api/libraries/v1/{id}/scan -> { state: idle | queued | scanning,
+// changeDetection: watcher | listing | none, lastScan: null | { startedAt, finishedAt,
+// result, added, changed, moved, regrouped, nowMissing, returned, removedBooks,
+// removedMissing, problems } }. lastScan is kept in memory (null after a restart).
+export function getScanStatus(id) {
+  return apiGet(`/api/libraries/v1/${id}/scan`);
+}
+
+// Admin only. POST /api/libraries/v1/{id}/scan: the Scan button (202, the same body).
+export function startScan(id) {
+  return apiPost(`/api/libraries/v1/${id}/scan`);
+}
+
+// Admin only. GET /api/libraries/v1/folders?path= -> { path, parent (null at the top),
+// folders: [{ name, path }] }. No path: /library, or / when that doesn't exist.
+export function listFolders(path) {
+  return apiGet(`/api/libraries/v1/folders${path ? `?path=${encodeURIComponent(path)}` : ''}`);
+}
+
+// Admin only. Removes the library from Armaria; files on disk are untouched.
+export function deleteLibrary(id) {
+  return apiDelete(`/api/libraries/v1/${id}`);
+}
+
+// GET /api/libraries/v1/{id}/facets -> { genres: [{ name, count }], tags: [{ name, count }] }
+export function getLibraryFacets(id) {
+  return apiGet(`/api/libraries/v1/${id}/facets`);
+}

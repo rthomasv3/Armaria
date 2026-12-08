@@ -1,0 +1,12 @@
+# Only what the image build needs goes into the build context.
+**/bin/
+**/obj/
+**/node_modules/
+**/dev-data/
+src/Armaria.Server/wwwroot/
+.git/
+.claude/
+spikes/
+test-files/
+device-backups/
+src/tests/

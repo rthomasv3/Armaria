@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Armaria</title>
+    <!-- The installable app. The icon files are built
+         by icon/render.sh. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f4f4f5" />
+    <script>
+      // Set the theme before the page draws, so there's no flash of the wrong one:
+      // the pick saved on this device, else the system preference. The browser's title
+      // bar (theme-color) takes the header's color for it.
+      // Same key, logic and colors as src/stores/theme.js.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('armaria.theme');
+        } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#09090b' : '#f4f4f5';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+# Personal test corpus (books, comics, PDFs) and the tests over it - never commit
+/test-files/
+/src/tests/Armaria.CorpusTests/
+node_modules/
+# Generated test libraries and their databases
+/test-libraries/
+# Personal device backups - never commit
+/device-backups/
+# .NET build output
+bin/
+obj/
+# Local development data (database, covers) created by the server when run outside Docker
+dev-data/
+# Vue build output, copied into the server at build time
+src/Armaria.Server/wwwroot/
+# Throwaway experiments - never commit
+/spikes/
+# Test run records (src/tests/Directory.Build.props)
+/TestResults/
+# Private build-and-push script for the author's own registry
+/deploy.sh

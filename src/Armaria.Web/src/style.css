@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+/* dark: follows the class the theme store sets, not the media query. Tokens already
+   switch with the theme, so this is rarely needed. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark,
+  .reading-dark,
+  .reading-black {
+    color-scheme: dark;
+  }
+
+  .reading-light,
+  .reading-sepia {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The one focus ring. Components never restyle it. */
+  :focus-visible {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.125rem;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* Scrollbars: the standard width, themed thumb, transparent track. The standard
+     properties cover Firefox and Chromium; Safari gets the -webkit- pseudo-elements.
+     Phones keep their own overlay scrollbars. */
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 0.9375rem;
+      height: 0.9375rem;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: 0.1875rem solid transparent;
+      border-radius: 0.375rem;
+      background: var(--color-scrollbar);
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-scrollbar-hover);
+    }
+  }
+}
+
+/* Reduced motion: the duration tokens go to zero, and anything else is cut short. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0s;
+    --duration-base: 0s;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* One line, cut off with an ellipsis. Use instead of Tailwind's `truncate`, which hides
+   overflow up and down too and clips descenders (the g in "Big Books") under tight line
+   heights. Clipping only sideways keeps them. */
+@utility ellipsis {
+  overflow-x: clip;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Sideways rows hide their own scrollbar (swipe, or the row's arrow buttons). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Motion tokens as utilities (Tailwind has no duration namespace). */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+
+/* Text classes: type only (size, line height, weight, style, color), never spacing.
+   Pages use these instead of raw text-sm / font-semibold. Weights are 400 and 600.
+   The large ones step down on phones (screen width, like the rest of the layout). */
+@utility text-title {
+  font-size: var(--text-4xl);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  /* Longhand, so `truncate` (no wrapping) still works with it. */
+  text-wrap-style: balance;
+
+  @media (width < 48rem) {
+    font-size: var(--text-2xl);
+  }
+}
+
+@utility text-heading {
+  font-size: var(--text-2xl);
+  line-height: 1.25;
+  font-weight: 600;
+
+  @media (width < 48rem) {
+    font-size: var(--text-xl);
+  }
+}
+
+/* A heading one step down: sections inside a dialog or a Settings tab, under its title. */
+@utility text-subheading {
+  font-size: var(--text-xl);
+  line-height: 1.3;
+  font-weight: 600;
+
+  @media (width < 48rem) {
+    font-size: var(--text-lg);
+  }
+}
+
+@utility text-subtitle {
+  font-size: var(--text-xl);
+  line-height: 1.35;
+  font-style: italic;
+
+  @media (width < 48rem) {
+    font-size: var(--text-lg);
+  }
+}
+
+@utility text-reading {
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}
+
+@utility text-body {
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+@utility text-label {
+  font-size: var(--text-base);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* Log text (Settings -> Logs): the one place that isn't Source Serif. It's the system's
+   monospace through Tailwind's font stack, never a bare `monospace`, which browsers
+   shrink to 13px. Nothing is bundled for it. */
+@utility text-log {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+@utility text-secondary {
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--color-on-surface-muted);
+}
+
+/* The reader's quiet status under the page (percentage, time left): smaller than the
+   other classes on purpose, so it stays out of the way of the book's text. Figures
+   keep one width, so the line doesn't jitter as they change. */
+@utility text-status {
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-surface-muted);
+}

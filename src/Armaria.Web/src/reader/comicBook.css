@@ -1,0 +1,58 @@
+/* The comic reader's page area (reader/comicBook.js): the page or spread on the reading
+   theme's surface, centered inside a small margin (Scrolling: a column of pages, no margin),
+   pages shown as drawn (no filter). Like the PDF reader's area it sits inside BookReader's
+   `.stage` insets: clear of notches and of the reading status (`--status-room`). */
+.comic-book {
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--status-room, 0rem))
+    env(safe-area-inset-left);
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Two fingers zoom the comic (comicBook.js), never the whole app. */
+  touch-action: pan-x pan-y;
+  outline: none;
+  padding: var(--comic-margin, 0) var(--comic-margin, 0) var(--comic-margin-bottom, 0);
+  scrollbar-width: thin;
+}
+
+/* Auto margins center the spread while it fits and drop to nothing once it's bigger, so a
+   zoomed spread grows right and down, where all of it can be scrolled to. */
+.comic-spread {
+  display: flex;
+  flex: none;
+  margin: auto;
+}
+
+/* Right to left: the first page of a spread on the right. */
+.comic-spread[data-layout="pages"][data-dir="rtl"] {
+  flex-direction: row-reverse;
+}
+
+/* Scrolling (webtoons): every page in one column, no gap between them. */
+.comic-spread[data-layout="scroll"] {
+  flex-direction: column;
+}
+
+.comic-spread img {
+  display: block;
+  flex: none;
+  max-width: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A page still on its way, or one that failed: its space, faintly marked. */
+.comic-spread img:not([src]),
+.comic-spread img.failed {
+  background: var(--color-skeleton);
+}
+
+.comic-book.panning {
+  cursor: grabbing;
+}
+
+/* During a page turn the scrollbar isn't drawn (the turn slides a picture of the whole area). */
+.comic-book.turning {
+  scrollbar-color: transparent transparent;
+}

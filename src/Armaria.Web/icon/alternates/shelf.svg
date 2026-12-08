@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Alternate icon, kept to try later: a shelf of books. Four upright spines of
+       different heights and one leaning book, labelled at different heights as armaria
+       were. To use it, copy the art between the markers into ../icon.svg and run
+       ../render.sh. -->
+  <rect width="512" height="512" rx="112" fill="#4f46e5" />
+  <!-- art: start -->
+  <g transform="translate(0 -14)">
+    <g fill="#ffffff">
+      <rect x="112" y="168" width="52" height="216" rx="6" />
+      <rect x="172" y="204" width="40" height="180" rx="6" />
+      <rect x="220" y="136" width="60" height="248" rx="6" />
+      <rect x="288" y="184" width="40" height="200" rx="6" />
+      <rect x="0" y="-190" width="40" height="190" rx="6" transform="translate(376 384) rotate(-14)" />
+      <rect x="96" y="384" width="324" height="22" rx="4" />
+    </g>
+    <g fill="#4f46e5">
+      <rect x="124" y="200" width="28" height="16" rx="3" />
+      <rect x="182" y="300" width="20" height="16" rx="3" />
+      <rect x="232" y="176" width="36" height="16" rx="3" />
+      <rect x="220" y="344" width="60" height="8" />
+      <rect x="298" y="232" width="20" height="16" rx="3" />
+      <rect x="10" y="-150" width="20" height="16" rx="3" transform="translate(376 384) rotate(-14)" />
+    </g>
+  </g>
+  <!-- art: end -->
+</svg>

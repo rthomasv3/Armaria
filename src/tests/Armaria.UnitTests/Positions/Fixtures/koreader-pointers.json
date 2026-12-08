@@ -1,0 +1,7013 @@
+{
+"source": "KOReader v2026.07.1 (crengine, DOM version 20240114, epub.css), recorded headlessly for pointer-test.epub",
+"markers": [
+{
+"marker": "QZ01",
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().0"
+},
+{
+"marker": "QZ02",
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().57"
+},
+{
+"marker": "QZ03",
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().45"
+},
+{
+"marker": "QZ04",
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().1"
+},
+{
+"marker": "QZ05",
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().37"
+},
+{
+"marker": "QZ06",
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().28"
+},
+{
+"marker": "QZ07",
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().26"
+},
+{
+"marker": "QZ08",
+"xpointer": "/body/DocFragment[2]/body/div/p/text().1"
+},
+{
+"marker": "QZ09",
+"xpointer": "/body/DocFragment[3]/body/p[1]/em/text().7"
+},
+{
+"marker": "QZ10",
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[2].14"
+},
+{
+"marker": "QZ11",
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[4].6"
+},
+{
+"marker": "QZ12",
+"xpointer": "/body/DocFragment[3]/body/p[3]/span/b/i/text().7"
+},
+{
+"marker": "QZ13",
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[2].12"
+},
+{
+"marker": "QZ14",
+"xpointer": "/body/DocFragment[3]/body/p[5]/text().1"
+},
+{
+"marker": "QZ15",
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].23"
+},
+{
+"marker": "QZ16",
+"xpointer": "/body/DocFragment[4]/body/pre/text().22"
+},
+{
+"marker": "QZ17",
+"xpointer": "/body/DocFragment[4]/body/pre/text().56"
+},
+{
+"marker": "QZ18",
+"xpointer": "/body/DocFragment[4]/body/p/code/text().17"
+},
+{
+"marker": "QZ19",
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().20"
+},
+{
+"marker": "QZ20",
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().30"
+},
+{
+"marker": "QZ21",
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().21"
+},
+{
+"marker": "QZ22",
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().6"
+},
+{
+"marker": "QZ23",
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().28"
+},
+{
+"marker": "QZ24",
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().27"
+},
+{
+"marker": "QZ25",
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().27"
+},
+{
+"marker": "QZ26",
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().12"
+},
+{
+"marker": "QZ27",
+"xpointer": "/body/DocFragment[6]/body/ul/li[2]/text().12"
+},
+{
+"marker": "QZ28",
+"xpointer": "/body/DocFragment[6]/body/table/tr/td[2]/text().9"
+},
+{
+"marker": "QZ29",
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].20"
+},
+{
+"marker": "QZ30",
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().31"
+},
+{
+"marker": "QZ31",
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].25"
+},
+{
+"marker": "QZ32",
+"xpointer": "/body/DocFragment[6]/body/p/text().16"
+},
+{
+"marker": "QZ33",
+"xpointer": "/body/DocFragment[7]/body/p[2]/text().14"
+},
+{
+"marker": "QZ34",
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[2].1"
+},
+{
+"marker": "QZ35",
+"xpointer": "/body/DocFragment[7]/body/div[2]/text().11"
+},
+{
+"marker": "QZ36",
+"xpointer": "/body/DocFragment[7]/body/p[4]/text().15"
+},
+{
+"marker": "QZ37",
+"xpointer": "/body/DocFragment[11]/body/p/text().34"
+},
+{
+"marker": "QZ38",
+"xpointer": "/body/DocFragment[13]/body/p/text().35"
+},
+{
+"marker": "QZ39",
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().18"
+},
+{
+"marker": "QZ40",
+"xpointer": "/body/DocFragment[14]/body/p[2]/text().20"
+},
+{
+"marker": "QZ41",
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].1"
+},
+{
+"marker": "QZ42",
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().1"
+},
+{
+"marker": "QZ43",
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[2].1"
+},
+{
+"marker": "QZ44",
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].2"
+},
+{
+"marker": "QZ45",
+"xpointer": "/body/DocFragment[8]/body/div/text()[2].12"
+},
+{
+"marker": "QZ46",
+"xpointer": "/body/DocFragment[8]/body/pre/text().47"
+},
+{
+"marker": "QZ47",
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().35"
+},
+{
+"marker": "QZ48",
+"xpointer": "/body/DocFragment[8]/body/p[6]/text().13"
+},
+{
+"marker": "QZ49",
+"xpointer": "/body/DocFragment[10]/body/text()[1].33"
+},
+{
+"marker": "QZ50",
+"xpointer": "/body/DocFragment[10]/body/p/text().17"
+},
+{
+"marker": "QZ51",
+"xpointer": "/body/DocFragment[10]/body/text()[2].22"
+}
+],
+"pages": [
+{
+"xpointer": "/body/DocFragment[1]/body/h1/text().0",
+"text": "One: Plain paragraphs\nQZ01 The lantern"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/h1/text().0",
+"text": "Two: Whitespace\n QZ04 This paragraph starts"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/h1/text().0",
+"text": "Three: Inline elements\nBefore the emphasis"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/h1/text().0",
+"text": "Four: Preformatted\nline one\n    indented QZ16"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/h1/text().0",
+"text": "Five: Beyond ASCII\nCafé, naïve, résumé"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/h1/text().0",
+"text": "Six: Nesting\nDeep inside three wrappers"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/h1/text().0",
+"text": "Seven: Siblings\nParagraph one.\nA div"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().0",
+"text": "Seven and a half: Edges\nbold"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().0",
+"text": "Boundaries between inline and block\nalpha"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].1",
+"text": "Loose text straight in the body"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/h1/text().0",
+"text": "Eight: In a subfolder\nThis chapter"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/h1/text().0",
+"text": "Long: Many pages\nthe low river"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().0",
+"text": "settled long past and stone lantern"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].847",
+"text": "the beside as on road the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].358",
+"text": "beside as on road the the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().238",
+"text": "ferryman and waited reeds settled long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().241",
+"text": "past and stone lantern over while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].482",
+"text": "coins heron the evening the home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().600",
+"text": "the the bridge swung the the"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/h1/text().0",
+"text": "Nine: Non-linear\nAn aside"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/h1/text().0",
+"text": "Ten: The end\nThe final chapter"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/h1/text().0",
+"text": "One: Plain paragraphs\nQZ01 The lantern"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/h1/text().0",
+"text": "Two: Whitespace\n QZ04 This paragraph starts"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/h1/text().0",
+"text": "Three: Inline elements\nBefore the emphasis"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/h1/text().0",
+"text": "Four: Preformatted\nline one\n    indented QZ16"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/h1/text().0",
+"text": "Five: Beyond ASCII\nCafé, naïve, résumé"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/h1/text().0",
+"text": "Six: Nesting\nDeep inside three wrappers"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/h1/text().0",
+"text": "Seven: Siblings\nParagraph one.\nA div"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().0",
+"text": "Seven and a half: Edges\nbold"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().0",
+"text": "Boundaries between inline and block\nalpha"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].1",
+"text": "Loose text straight in the body"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/h1/text().0",
+"text": "Eight: In a subfolder\nThis chapter"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/h1/text().0",
+"text": "Long: Many pages\nthe low river"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().349",
+"text": "bridge swung the the coins heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().57",
+"text": "home mill old the low river"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].645",
+"text": "evening the home mill old the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().294",
+"text": "coins heron the evening the home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().645",
+"text": "while counted the beside as on"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].408",
+"text": "old the low river ferryman and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().649",
+"text": "ferryman and waited reeds settled long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().115",
+"text": "river ferryman and waited reeds settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].461",
+"text": "bridge swung the the coins heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].57",
+"text": "the the coins heron the evening"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().762",
+"text": "evening the home mill old the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().231",
+"text": "tled long past and stone lantern"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].0",
+"text": "heron the evening the home mill"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().354",
+"text": "the beside as on road the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[2].51",
+"text": "ferryman and waited reeds settled long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].294",
+"text": "coins heron the evening the home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().819",
+"text": "old the low river ferryman and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[2].23",
+"text": "stone lantern over while counted the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].172",
+"text": "side as on road the the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().291",
+"text": "old the low river ferryman and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().294",
+"text": "coins heron the evening the home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].410",
+"text": "reeds settled long past and stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().349",
+"text": "bridge swung the the coins heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().293",
+"text": "reeds settled long past and stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].291",
+"text": "old the low river ferryman and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().118",
+"text": "the evening the home mill old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().645",
+"text": "while counted the beside as on"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().0",
+"text": "settled long past and stone lantern"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/h1/text().0",
+"text": "Nine: Non-linear\nAn aside"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/h1/text().0",
+"text": "Ten: The end\nThe final chapter"
+}
+],
+"words": [
+{
+"xpointer": "/body/DocFragment[1]/body/h1/text().0",
+"word": "One"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/h1/text().5",
+"word": "Plain"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/h1/text().11",
+"word": "paragraphs"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().0",
+"word": "QZ01"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().5",
+"word": "The"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().9",
+"word": "lantern"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().17",
+"word": "swung"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().23",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().26",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().30",
+"word": "cart"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().35",
+"word": "rolled"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().42",
+"word": "down"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().47",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().51",
+"word": "hill"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().56",
+"word": "toward"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().63",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[1]/text().67",
+"word": "river"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().0",
+"word": "She"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().4",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().12",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().16",
+"word": "stones"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().23",
+"word": "on"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().26",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().30",
+"word": "bridge"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().38",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().42",
+"word": "at"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().45",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().49",
+"word": "seventh"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().57",
+"word": "QZ02"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().62",
+"word": "she"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[2]/text().66",
+"word": "stopped"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().0",
+"word": "Nothing"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().8",
+"word": "moved"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().14",
+"word": "on"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().17",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().21",
+"word": "far"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().25",
+"word": "bank"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().30",
+"word": "except"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().37",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().41",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().47",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().51",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().53",
+"word": "single"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[3]/text().60",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().0",
+"word": "The"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().4",
+"word": "last"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().9",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().14",
+"word": "of"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().17",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().21",
+"word": "chapter"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().29",
+"word": "ends"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().34",
+"word": "right"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().40",
+"word": "here"
+},
+{
+"xpointer": "/body/DocFragment[1]/body/p[4]/text().45",
+"word": "QZ03"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/h1/text().0",
+"word": "Two"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/h1/text().5",
+"word": "Whitespace"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().1",
+"word": "QZ04"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().6",
+"word": "This"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().11",
+"word": "paragraph"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().21",
+"word": "starts"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().28",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().34",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().36",
+"word": "newline"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().44",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().48",
+"word": "six"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().52",
+"word": "spaces"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().59",
+"word": "of"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[1]/text().62",
+"word": "indentation"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().0",
+"word": "Runs"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().5",
+"word": "of"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().8",
+"word": "spaces"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().15",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().19",
+"word": "tabs"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().24",
+"word": "collapse"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().34",
+"word": "so"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().37",
+"word": "QZ05"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().42",
+"word": "sits"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().47",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[2]/text().53",
+"word": "them"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().0",
+"word": "A"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().2",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().7",
+"word": "broken"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().14",
+"word": "in"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().17",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().21",
+"word": "source"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().28",
+"word": "QZ06"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().33",
+"word": "keeps"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().39",
+"word": "going"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().45",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().51",
+"word": "two"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[3]/text().55",
+"word": "newlines"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().0",
+"word": "Non"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().3",
+"word": "-"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().4",
+"word": "breaking"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().13",
+"word": "spaces"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().21",
+"word": "stay"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().26",
+"word": "QZ07"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().31",
+"word": "where"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().37",
+"word": "they"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/p[4]/text().42",
+"word": "are"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().1",
+"word": "QZ08"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().6",
+"word": "leading"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().14",
+"word": "spaces"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().21",
+"word": "inside"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().28",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().30",
+"word": "paragraph"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().40",
+"word": "inside"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().47",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div/p/text().49",
+"word": "div"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/h1/text().0",
+"word": "Three"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/h1/text().7",
+"word": "Inline"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/h1/text().14",
+"word": "elements"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[1].0",
+"word": "Before"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[1].7",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[1].11",
+"word": "emphasis"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/em/text().0",
+"word": "inside"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/em/text().7",
+"word": "QZ09"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/em/text().12",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/em/text().16",
+"word": "emphasis"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[2].1",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[2].5",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[2].11",
+"word": "it"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[2].14",
+"word": "QZ10"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[1]/text()[2].19",
+"word": "again"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[1].0",
+"word": "A"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/a/text().0",
+"word": "link"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[2].1",
+"word": "then"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/b/text().0",
+"word": "bold"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[3].1",
+"word": "then"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/i/text().0",
+"word": "italic"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[4].1",
+"word": "then"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[4].6",
+"word": "QZ11"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[2]/text()[4].11",
+"word": "text"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[3]/text()[1].0",
+"word": "Nested"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[3]/span/text().0",
+"word": "span"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[3]/span/b/text().0",
+"word": "bold"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[3]/span/b/i/text().0",
+"word": "italic"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[3]/span/b/i/text().7",
+"word": "QZ12"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[3]/text()[2].1",
+"word": "closing"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[1].0",
+"word": "First"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[1].6",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[2].0",
+"word": "second"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[2].7",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[2].12",
+"word": "QZ13"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[3].0",
+"word": "third"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[4]/text()[3].6",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[5]/em/text().0",
+"word": "Starts"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[5]/em/text().7",
+"word": "inside"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[5]/em/text().14",
+"word": "emphasis"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[5]/text().1",
+"word": "QZ14"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[5]/text().6",
+"word": "continues"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[5]/text().16",
+"word": "outside"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[1].0",
+"word": "Text"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].0",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].5",
+"word": "an"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].8",
+"word": "empty"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].13",
+"word": "-"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].14",
+"word": "ish"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].18",
+"word": "span"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].23",
+"word": "QZ15"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].28",
+"word": "then"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/p[6]/text()[2].33",
+"word": "more"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/h1/text().0",
+"word": "Four"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/h1/text().6",
+"word": "Preformatted"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().0",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().5",
+"word": "one"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().13",
+"word": "indented"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().22",
+"word": "QZ16"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().27",
+"word": "two"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().39",
+"word": "deeper"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().49",
+"word": "spaced"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/pre/text().56",
+"word": "QZ17"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/text()[1].0",
+"word": "Inline"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/code/text().0",
+"word": "code"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/code/text().5",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/code/text().10",
+"word": "spaces"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/code/text().17",
+"word": "QZ18"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/text()[2].1",
+"word": "inside"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/p/text()[2].8",
+"word": "prose"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/h1/text().0",
+"word": "Five"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/h1/text().6",
+"word": "Beyond"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/h1/text().13",
+"word": "ASCII"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().0",
+"word": "Café"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().6",
+"word": "naïve"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().13",
+"word": "résumé"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().20",
+"word": "QZ19"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().25",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().30",
+"word": "precomposed"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[1]/text().42",
+"word": "accents"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().0",
+"word": "Café"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().6",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().11",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().13",
+"word": "combining"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().23",
+"word": "accent"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().30",
+"word": "QZ20"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().35",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[2]/text().41",
+"word": "it"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().0",
+"word": "Emoji"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().6",
+"word": "😀"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().8",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().12",
+"word": "🐉"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().14",
+"word": "before"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().21",
+"word": "QZ21"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().26",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[3]/text().30",
+"word": "marker"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().0",
+"word": "漢"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().1",
+"word": "字"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().2",
+"word": "と"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().3",
+"word": "か"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().4",
+"word": "な"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().6",
+"word": "QZ22"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().11",
+"word": "then"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[4]/text().16",
+"word": "Latin"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().0",
+"word": "Entities"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().9",
+"word": "&"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().11",
+"word": "<"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().12",
+"word": "angle"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().17",
+"word": ">"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().20",
+"word": "quotes"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().28",
+"word": "QZ23"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[5]/text().33",
+"word": "done"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().0",
+"word": "Softhyphen"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().12",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().16",
+"word": "zero"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().21",
+"word": "width"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().27",
+"word": "QZ24"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/p[6]/text().32",
+"word": "characters"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/h1/text().0",
+"word": "Six"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/h1/text().5",
+"word": "Nesting"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().0",
+"word": "Deep"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().5",
+"word": "inside"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().12",
+"word": "three"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().18",
+"word": "wrappers"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().27",
+"word": "QZ25"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[1]/div/section/p/text().32",
+"word": "here"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().0",
+"word": "A"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().2",
+"word": "quotation"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().12",
+"word": "QZ26"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().17",
+"word": "in"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().20",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/blockquote/p/text().22",
+"word": "blockquote"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/ul/li[1]/text().0",
+"word": "First"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/ul/li[1]/text().6",
+"word": "item"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/ul/li[2]/text().0",
+"word": "Second"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/ul/li[2]/text().7",
+"word": "item"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/ul/li[2]/text().12",
+"word": "QZ27"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/table/tr/td[1]/text().0",
+"word": "Cell"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/table/tr/td[1]/text().5",
+"word": "one"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/table/tr/td[2]/text().0",
+"word": "Cell"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/table/tr/td[2]/text().5",
+"word": "two"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/table/tr/td[2]/text().9",
+"word": "QZ28"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].0",
+"word": "Loose"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].6",
+"word": "text"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].11",
+"word": "in"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].14",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].16",
+"word": "div"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].20",
+"word": "QZ29"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].25",
+"word": "before"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].32",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[1].34",
+"word": "paragraph"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().0",
+"word": "The"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().4",
+"word": "paragraph"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().14",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().20",
+"word": "loose"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().26",
+"word": "text"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/p/text().31",
+"word": "QZ30"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].1",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].5",
+"word": "loose"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].11",
+"word": "text"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].16",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].22",
+"word": "it"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div[2]/text()[2].25",
+"word": "QZ31"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/p/text().1",
+"word": "After"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/p/text().7",
+"word": "an"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/p/text().10",
+"word": "image"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/p/text().16",
+"word": "QZ32"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/h1/text().0",
+"word": "Seven"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/h1/text().7",
+"word": "Siblings"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[1]/text().0",
+"word": "Paragraph"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[1]/text().10",
+"word": "one"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/div[1]/text().0",
+"word": "A"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/div[1]/text().2",
+"word": "div"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/div[1]/text().6",
+"word": "between"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[2]/text().0",
+"word": "Paragraph"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[2]/text().10",
+"word": "two"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[2]/text().14",
+"word": "QZ33"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[1].0",
+"word": "Paragraph"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[1].10",
+"word": "three"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[2].1",
+"word": "QZ34"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[2].6",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[2].12",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[3]/text()[2].14",
+"word": "comment"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/div[2]/text().0",
+"word": "Second"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/div[2]/text().7",
+"word": "div"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/div[2]/text().11",
+"word": "QZ35"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[4]/text().0",
+"word": "Paragraph"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[4]/text().10",
+"word": "four"
+},
+{
+"xpointer": "/body/DocFragment[7]/body/p[4]/text().15",
+"word": "QZ36"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().0",
+"word": "Seven"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().6",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().10",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().12",
+"word": "half"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/h1/text().18",
+"word": "Edges"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/b/text().0",
+"word": "bold"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/i/text().0",
+"word": "italic"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].1",
+"word": "QZ41"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].6",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].12",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].14",
+"word": "space"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].19",
+"word": "-"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].20",
+"word": "only"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[1]/text()[2].25",
+"word": "piece"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/em/text().0",
+"word": "lead"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().1",
+"word": "QZ42"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().6",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().12",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().14",
+"word": "leading"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().22",
+"word": "space"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().27",
+"word": "-"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().28",
+"word": "only"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[2]/text().33",
+"word": "piece"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[1].0",
+"word": "ends"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[1].5",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[1].10",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[1].12",
+"word": "space"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/b/text().1",
+"word": "starts"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/b/text().8",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/b/text().13",
+"word": "one"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[2].1",
+"word": "QZ43"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[2].6",
+"word": "across"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[3]/text()[2].13",
+"word": "elements"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[1].0",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].0",
+"word": "b"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].2",
+"word": "QZ44"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].7",
+"word": "around"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].14",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].16",
+"word": "space"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].21",
+"word": "-"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].22",
+"word": "only"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[4]/text()[2].27",
+"word": "bold"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/text()[1].0",
+"word": "loose"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/text()[1].6",
+"word": "start"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/p[1]/text().0",
+"word": "inner"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/p[1]/text().6",
+"word": "one"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/p[2]/text().0",
+"word": "inner"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/p[2]/text().6",
+"word": "two"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/text()[2].1",
+"word": "loose"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/text()[2].7",
+"word": "tail"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/div/text()[2].12",
+"word": "QZ45"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().0",
+"word": "first"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().6",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().11",
+"word": "of"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().14",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().16",
+"word": "pre"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().20",
+"word": "that"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().25",
+"word": "starts"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().32",
+"word": "with"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().37",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().39",
+"word": "newline"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/pre/text().47",
+"word": "QZ46"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().0",
+"word": "Trailing"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().9",
+"word": "spaces"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().16",
+"word": "before"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().23",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().27",
+"word": "end"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().31",
+"word": "tag"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[5]/text().35",
+"word": "QZ47"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[6]/text().0",
+"word": "Windows"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[6]/text().8",
+"word": "line"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[6]/text().13",
+"word": "QZ48"
+},
+{
+"xpointer": "/body/DocFragment[8]/body/p[6]/text().18",
+"word": "endings"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().0",
+"word": "Boundaries"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().11",
+"word": "between"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().19",
+"word": "inline"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().26",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/h1/text().30",
+"word": "block"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[1]/text()[1].0",
+"word": "alpha"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[1]/b/text().0",
+"word": "bravo"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[1]/p/text().0",
+"word": "charlie"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[1]/text()[2].1",
+"word": "delta"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[1]/i/text().0",
+"word": "echo"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[1]/text()[3].1",
+"word": "foxtrot"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[2]/b/text().0",
+"word": "golf"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[2]/p/text().0",
+"word": "hotel"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[2]/i/text().0",
+"word": "india"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[2]/text().1",
+"word": "juliet"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[3]/text()[1].0",
+"word": "kilo"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[3]/p[1]/text().0",
+"word": "lima"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[3]/text()[2].1",
+"word": "mike"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[3]/p[2]/text().0",
+"word": "november"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[3]/text()[3].1",
+"word": "oscar"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[1]/span[1]/text().0",
+"word": "papa"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[1]/span[2]/text().0",
+"word": "quebec"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[1]/span[3]/text().0",
+"word": "romeo"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[1]/text()[3].1",
+"word": "sierra"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[2]/text()[1].0",
+"word": "tango"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[2]/b/text().0",
+"word": "uniform"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[4]/b/text().0",
+"word": "victor"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[5]/span/text().0",
+"word": "whiskey"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[5]/text()[1].1",
+"word": "xray"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/div[5]/text()[2].1",
+"word": "yankee"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/ul/li[1]/text()[1].0",
+"word": "zulu"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/ul/li[1]/b/text().0",
+"word": "one"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/ul/li[1]/text()[2].1",
+"word": "two"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/ul/li[2]/i/text().0",
+"word": "three"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/ul/li[2]/text().1",
+"word": "four"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[3]/text()[1].0",
+"word": "cdata"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[3]/text()[1].6",
+"word": "five"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[3]/text()[2].1",
+"word": "six"
+},
+{
+"xpointer": "/body/DocFragment[9]/body/p[3]/text()[3].1",
+"word": "seven"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].1",
+"word": "Loose"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].7",
+"word": "text"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].12",
+"word": "straight"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].21",
+"word": "in"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].24",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].28",
+"word": "body"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[1].33",
+"word": "QZ49"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/p/text().0",
+"word": "Then"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/p/text().5",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/p/text().7",
+"word": "paragraph"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/p/text().17",
+"word": "QZ50"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[2].1",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[2].5",
+"word": "loose"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[2].11",
+"word": "text"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[2].16",
+"word": "again"
+},
+{
+"xpointer": "/body/DocFragment[10]/body/text()[2].22",
+"word": "QZ51"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/h1/text().0",
+"word": "Eight"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/h1/text().7",
+"word": "In"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/h1/text().10",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/h1/text().12",
+"word": "subfolder"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().0",
+"word": "This"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().5",
+"word": "chapter"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().13",
+"word": "lives"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().19",
+"word": "in"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().22",
+"word": "a"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().24",
+"word": "subfolder"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().34",
+"word": "QZ37"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().39",
+"word": "of"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().42",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[11]/body/p/text().46",
+"word": "book"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/h1/text().0",
+"word": "Long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].23",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].62",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].106",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].138",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].174",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].211",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].250",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[1].294",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/em/text().0",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/em/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[2].33",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[1]/text()[2].71",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().0",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().71",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().107",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().147",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().188",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().259",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().295",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().335",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().376",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().412",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().447",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[2]/text().483",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().6",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().40",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().84",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().123",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().157",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().194",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().228",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().272",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().311",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().345",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().382",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().416",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().460",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().499",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().533",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().570",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().604",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().648",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[3]/text().687",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].0",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].41",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].77",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].112",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].148",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].188",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].229",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].265",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].300",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].336",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].376",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].417",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].453",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].488",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].524",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].564",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].605",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].641",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].676",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].712",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].752",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].793",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].829",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].864",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[1].900",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/em/text().21",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[2].15",
+"word": "ferryman"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[2].59",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[4]/text()[2].100",
+"word": "beside"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().21",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().57",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().94",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().133",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().177",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().209",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().245",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().282",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().321",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[5]/text().365",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().34",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().76",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().112",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().146",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().184",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().222",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().264",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().300",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().334",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().372",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().410",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().452",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().488",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().522",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[6]/text().560",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].31",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].65",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].103",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].141",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].183",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].219",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].253",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].291",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].329",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].371",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].407",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].441",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].479",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].517",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].559",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].595",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].629",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].667",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].705",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[1].747",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/em/text().22",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[2].19",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[2].60",
+"word": "beside"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[7]/text()[2].93",
+"word": "swung"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().22",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().59",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().98",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().142",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().174",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().210",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().247",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().286",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().330",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().362",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().398",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().435",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().474",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().518",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().550",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().586",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().623",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().662",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().706",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().738",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().774",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().811",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().850",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().894",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[8]/text().926",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().0",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().41",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().77",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().112",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().148",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().188",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().229",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().265",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().300",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().336",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[9]/text().376",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].4",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].41",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].75",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].119",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].158",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].192",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].229",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].263",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].307",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].346",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].380",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].417",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].451",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].495",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].534",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[1].568",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/em/text().0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/em/text().40",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[2].32",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[10]/text()[2].66",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().40",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().81",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().117",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().152",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().228",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().269",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().305",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().340",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().416",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().457",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().493",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().528",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().564",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().604",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().645",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().681",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().716",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().752",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[11]/text().792",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().25",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().57",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().93",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().130",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().169",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().213",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().245",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().281",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().318",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().357",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().401",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().433",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().469",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().506",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().545",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().589",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().621",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().657",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().694",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().733",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().777",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().809",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().845",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().882",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().921",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().965",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[12]/text().997",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].32",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].70",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].112",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].148",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].182",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].220",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].258",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].300",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].336",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].370",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].408",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[1].446",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/em/text().36",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[2].26",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[2].63",
+"word": "mill"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[13]/text()[2].99",
+"word": "waited"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().36",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().72",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().106",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().144",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().182",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().224",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().260",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().294",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().332",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().370",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().412",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().448",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().482",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().520",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().558",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().600",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[14]/text().636",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().21",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().57",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().94",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().133",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().177",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().209",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().245",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().282",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().321",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().365",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().397",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().433",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().470",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().509",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().553",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().585",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().621",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().658",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().697",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().741",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().773",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[15]/text().809",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].40",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].81",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].117",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].152",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].228",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].269",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].305",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].340",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].416",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].457",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].493",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].528",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].564",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].604",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].645",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].681",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].716",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].752",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].792",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].833",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].869",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].904",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].940",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].980",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[1].1021",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/em/text().6",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[2].1",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[2].37",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[16]/text()[2].77",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().6",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().40",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().77",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().111",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().155",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().194",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().228",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().265",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().299",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().343",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().382",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().416",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[17]/text().453",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().0",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().76",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().117",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().153",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().188",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().264",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().305",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().341",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().376",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().412",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().452",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().493",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().529",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().564",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().600",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().640",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[18]/text().681",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].22",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].66",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].98",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].134",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].171",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].210",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].254",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].286",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].322",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].359",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].398",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].442",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].474",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].510",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].547",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].586",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].630",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].662",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].698",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].735",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].774",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].818",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].850",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[1].886",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/em/text().29",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[2].28",
+"word": "waited"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[2].69",
+"word": "lantern"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[19]/text()[2].110",
+"word": "on"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().29",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().67",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().105",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().147",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().183",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().217",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().255",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().293",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[20]/text().335",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().34",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().76",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().112",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().146",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().184",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().222",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().264",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().300",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().334",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().372",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().410",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().452",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().488",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[21]/text().522",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].25",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].57",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].93",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].130",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].169",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].213",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].245",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].281",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].318",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].357",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].401",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].433",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].469",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].506",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].545",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].589",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].621",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].657",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[1].694",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/em/text().0",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/em/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[2].37",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[22]/text()[2].73",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().0",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().76",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().117",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().153",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().188",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().264",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().305",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().341",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().376",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().412",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().452",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().493",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().529",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().564",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().600",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().640",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().681",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().717",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().752",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().788",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().828",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().869",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[23]/text().905",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().8",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().47",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().81",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().118",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().152",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().196",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().235",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().269",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().306",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[24]/text().340",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].35",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].71",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].111",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].152",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].223",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].259",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].299",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].340",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].411",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].447",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].487",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].528",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[1].564",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/em/text().23",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[2].19",
+"word": "beside"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[2].52",
+"word": "swung"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[25]/text()[2].90",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().23",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().62",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().106",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().138",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().174",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().211",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().250",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().294",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().326",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().362",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().399",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().438",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().482",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().514",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().550",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().587",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().626",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().670",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().702",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().738",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[26]/text().775",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().31",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().65",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().103",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().141",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().183",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().219",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().253",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().291",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().329",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().371",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().407",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().441",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().479",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().517",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().559",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().595",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().629",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().667",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().705",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().747",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().783",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().817",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().855",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().893",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().935",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[27]/text().971",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].32",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].70",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].112",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].148",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].182",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].220",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].258",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].300",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].336",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].370",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[1].408",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/em/text().22",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[2].16",
+"word": "swung"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[2].54",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[28]/text()[2].86",
+"word": "ferryman"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().22",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().66",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().98",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().134",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().171",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().210",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().254",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().286",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().322",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().359",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().398",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().442",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().474",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().510",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().547",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[29]/text().586",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().35",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().71",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().111",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().152",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().223",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().259",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().299",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().340",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().411",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().447",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().487",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().528",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().564",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().599",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().635",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().675",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().716",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().752",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[30]/text().787",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].4",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].48",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].87",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].121",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].158",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].192",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].236",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].275",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].309",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].346",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].380",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].424",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].463",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].497",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].534",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].568",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].612",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].651",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].685",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].722",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].756",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].800",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].839",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].873",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].910",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].944",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[1].988",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/em/text().0",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/em/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[2].33",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[31]/text()[2].71",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().0",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().71",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().107",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().147",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().188",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().259",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().295",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().335",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().376",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().412",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[32]/text().447",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().22",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().59",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().98",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().142",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().174",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().210",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().247",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().286",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().330",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().362",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().398",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().435",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().474",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().518",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().550",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().586",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().623",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[33]/text().662",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].36",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].72",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].106",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].144",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].182",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].224",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].260",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].294",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].332",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].370",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].412",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].448",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].482",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].520",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].558",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].600",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].636",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].670",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].708",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].746",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].788",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].824",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[1].858",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/em/text().29",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[2].28",
+"word": "waited"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[2].69",
+"word": "lantern"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[34]/text()[2].110",
+"word": "on"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().29",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().67",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().105",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().147",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().183",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().217",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().255",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().293",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().335",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().371",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().405",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().443",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().481",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().523",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().559",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().593",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().631",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().669",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().711",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().747",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().781",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().819",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().857",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().899",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().935",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().969",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().1007",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[35]/text().1045",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().23",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().62",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().106",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().138",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().174",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().211",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().250",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().294",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().326",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().362",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().399",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().438",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[36]/text().482",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].0",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].71",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].107",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].147",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].188",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].259",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].295",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].335",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].376",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].412",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].447",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].483",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].523",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].564",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].600",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].635",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[1].671",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/em/text().6",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[2].1",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[2].42",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[37]/text()[2].78",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().6",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().40",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().84",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().123",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().157",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().194",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().228",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().272",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().311",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().345",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().382",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().416",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().460",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().499",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().533",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().570",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().604",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().648",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().687",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().721",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().758",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().792",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().836",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[38]/text().875",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().0",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().41",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().77",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().112",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().148",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().188",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().229",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().265",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().300",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[39]/text().336",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].21",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].57",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].94",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].133",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].177",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].209",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].245",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].282",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].321",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].365",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].397",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].433",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].470",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].509",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[1].553",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/em/text().34",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[2].29",
+"word": "on"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[2].62",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[40]/text()[2].99",
+"word": "mill"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().34",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().76",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().112",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().146",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().184",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().222",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().264",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().300",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().334",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().372",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().410",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().452",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().488",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().522",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().560",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().598",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().640",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().676",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().710",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[41]/text().748",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().31",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().65",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().103",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().141",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().183",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().219",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().253",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().291",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().329",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().371",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().407",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().441",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().479",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().517",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().559",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().595",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().629",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().667",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().705",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().747",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().783",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().817",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().855",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().893",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[42]/text().935",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].22",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].59",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].98",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].142",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].174",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].210",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].247",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].286",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].330",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[1].362",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/em/text().0",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/em/text().41",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[2].30",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[43]/text()[2].68",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().0",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().41",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().77",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().112",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().148",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().188",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().229",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().265",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().300",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().336",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().376",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().417",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().453",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().488",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().524",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[44]/text().564",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().4",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().41",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().75",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().119",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().158",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().192",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().229",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().263",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().307",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().346",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().380",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().417",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().451",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().495",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().534",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().568",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().605",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().639",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().683",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().722",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[45]/text().756",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].40",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].81",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].117",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].152",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].228",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].269",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].305",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].340",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].416",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].457",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].493",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].528",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].564",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].604",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].645",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].681",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].716",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].752",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].792",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].833",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].869",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].904",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].940",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[1].980",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/em/text().25",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[2].19",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[2].51",
+"word": "ferryman"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[46]/text()[2].95",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().25",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().57",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().93",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().130",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().169",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().213",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().245",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().281",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().318",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().357",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().401",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[47]/text().433",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().32",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().70",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().112",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().148",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().182",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().220",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().258",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().300",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().336",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().370",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().408",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().446",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().488",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().524",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().558",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().596",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[48]/text().634",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].36",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].72",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].106",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].144",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].182",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].224",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].260",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].294",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].332",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].370",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].412",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].448",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].482",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].520",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].558",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].600",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].636",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].670",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].708",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].746",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].788",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[1].824",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/em/text().21",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[2].15",
+"word": "ferryman"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[2].59",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[49]/text()[2].100",
+"word": "beside"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().21",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().57",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().94",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().133",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().177",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().209",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().245",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().282",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().321",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().365",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().397",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().433",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().470",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().509",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().553",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().585",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().621",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().658",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().697",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().741",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().773",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().809",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().846",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().885",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().929",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().961",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[50]/text().997",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().40",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().81",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().117",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().152",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().228",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().269",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().305",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().340",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().416",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[51]/text().457",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].6",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].40",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].77",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].111",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].155",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].194",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].228",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].265",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].299",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].343",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].382",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].416",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].453",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].487",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].531",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].570",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].604",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[1].641",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/em/text().0",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/em/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[2].37",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[52]/text()[2].73",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().0",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().76",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().117",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().153",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().188",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().264",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().305",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().341",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().376",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().412",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().452",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().493",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().529",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().564",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().600",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().640",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().681",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().717",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().752",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().788",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().828",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[53]/text().869",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().22",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().66",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().98",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().134",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().171",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().210",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().254",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().286",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[54]/text().322",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].29",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].67",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].105",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].147",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].183",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].217",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].255",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].293",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].335",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].371",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].405",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].443",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].481",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[1].523",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/em/text().34",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[2].29",
+"word": "on"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[2].62",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[55]/text()[2].99",
+"word": "mill"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().34",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().76",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().112",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().146",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().184",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().222",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().264",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().300",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().334",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().372",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().410",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().452",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().488",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().522",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().560",
+"word": "old"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().598",
+"word": "reeds"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().640",
+"word": "over"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().676",
+"word": "road"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[56]/text().710",
+"word": "coins"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().25",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().57",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().93",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().130",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().169",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().213",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().245",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().281",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().318",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().357",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().401",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().433",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().469",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().506",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().545",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().589",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().621",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().657",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().694",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().733",
+"word": "stone"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().777",
+"word": "as"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().809",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().845",
+"word": "home"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[57]/text().882",
+"word": "and"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].0",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].36",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].76",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].117",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].153",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].188",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].224",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].264",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].305",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[1].341",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/em/text().8",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[2].1",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[2].36",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[58]/text()[2].72",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().8",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().47",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().81",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().118",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().152",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().196",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().235",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().269",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().306",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().340",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().384",
+"word": "long"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().423",
+"word": "counted"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().457",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().494",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[59]/text().528",
+"word": "low"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().0",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().35",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().71",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().111",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().152",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().188",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().223",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().259",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().299",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().340",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().376",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().411",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().447",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().487",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().528",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().564",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().599",
+"word": "heron"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().635",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().675",
+"word": "settled"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().716",
+"word": "while"
+},
+{
+"xpointer": "/body/DocFragment[12]/body/p[60]/text().752",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/h1/text().0",
+"word": "Nine"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/h1/text().6",
+"word": "Non"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/h1/text().9",
+"word": "-"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/h1/text().10",
+"word": "linear"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().0",
+"word": "An"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().3",
+"word": "aside"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().9",
+"word": "outside"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().17",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().21",
+"word": "reading"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().29",
+"word": "order"
+},
+{
+"xpointer": "/body/DocFragment[13]/body/p/text().35",
+"word": "QZ38"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/h1/text().0",
+"word": "Ten"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/h1/text().5",
+"word": "The"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/h1/text().9",
+"word": "end"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().0",
+"word": "The"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().4",
+"word": "final"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().10",
+"word": "chapter"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().18",
+"word": "QZ39"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().23",
+"word": "after"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().29",
+"word": "the"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[1]/text().33",
+"word": "aside"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[2]/text().0",
+"word": "The"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[2]/text().4",
+"word": "very"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[2]/text().9",
+"word": "last"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[2]/text().14",
+"word": "words"
+},
+{
+"xpointer": "/body/DocFragment[14]/body/p[2]/text().20",
+"word": "QZ40"
+}
+]
+}
