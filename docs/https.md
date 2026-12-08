@@ -1,0 +1,110 @@
+# HTTPS
+
+Armaria itself speaks plain HTTP on port 8080. Put HTTPS in front of it, even if you only
+use it at home:
+
+- **Browsers only offer to install the app over HTTPS.** Without it, Armaria works as a web
+  page but can't be added to a phone's home screen as an app.
+- **Offline reading needs it.** Downloading books to read without a connection uses a
+  feature browsers only allow on HTTPS pages.
+- **Your password and session travel encrypted.** On plain HTTP anyone on the network can
+  read them.
+
+(Browsers treat `http://localhost` as secure, so on the server itself everything works
+without HTTPS.)
+
+The usual ways are a reverse proxy with a certificate (Caddy, nginx, Traefik, ...) or a
+Cloudflare Tunnel. Examples for three of them follow.
+
+## What any proxy needs to do
+
+- **Forward to port 8080** of the Armaria container.
+- **Pass WebSockets through.** The app gets live updates over a WebSocket at
+  `/api/live/v1`.
+- **Send `X-Forwarded-For` and `X-Forwarded-Proto`.** Armaria uses them to see each
+  visitor's own address (sign-in limits and the log) and to know the visitor used HTTPS
+  (the session cookie is then marked Secure). It only believes these headers from a private
+  or local address: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`,
+  `169.254.0.0/16` and their IPv6 equivalents. That covers a proxy on the same machine, on
+  the Docker network or on your home network, and stops anyone else from faking their
+  address. A proxy that reaches Armaria from a public address isn't believed.
+- **Allow request bodies up to 20 MB**, for cover images you upload.
+
+**To check it works:** sign in, then look at **Settings → Logs**. The sign-in line ends with
+the address you signed in from. If it shows the proxy's address instead of yours, the
+forwarded headers aren't getting through.
+
+## Caddy
+
+Caddy gets and renews a certificate from Let's Encrypt by itself, and passes WebSockets and
+the forwarded headers without any extra settings. Point a domain at your server, open ports
+80 and 443, and use this Caddyfile:
+
+```
+books.example.com {
+    reverse_proxy armaria:8080
+}
+```
+
+`armaria:8080` works when Caddy runs on the same Docker network as Armaria; otherwise use
+the server's address, such as `localhost:8080`.
+
+## nginx
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 443 ssl;
+    server_name books.example.com;
+    ssl_certificate     /etc/ssl/books.example.com/fullchain.pem;
+    ssl_certificate_key /etc/ssl/books.example.com/privkey.pem;
+
+    # Cover uploads (nginx allows 1 MB by default).
+    client_max_body_size 20m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # WebSockets
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+    }
+}
+```
+
+## Cloudflare Tunnel
+
+A tunnel gives you an HTTPS address without opening any ports: a small `cloudflared`
+container connects out to Cloudflare, and Cloudflare sends visitors through it. You need a
+domain on Cloudflare.
+
+1. In the Cloudflare dashboard, create a tunnel (Zero Trust → Networks → Tunnels) and copy
+   its token.
+2. Add `cloudflared` to your `compose.yaml`, with the token in an `.env` file next to it
+   (`TUNNEL_TOKEN=...`):
+
+   ```yaml
+   services:
+     cloudflared:
+       image: cloudflare/cloudflared:latest
+       command: tunnel --no-autoupdate run
+       environment:
+         TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+       restart: unless-stopped
+   ```
+
+3. In the tunnel's settings, add a public hostname (for example `books.example.com`) whose
+   service is `http://armaria:8080`.
+
+Cloudflare passes WebSockets and the forwarded headers through, and `cloudflared` reaches
+Armaria over the Docker network, so its headers are believed.
+
+Don't put a Cloudflare Access sign-in page (or any other login screen) in front of
+Armaria. E-readers, and the app's own background requests, can't get through it.

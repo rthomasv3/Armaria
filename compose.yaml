@@ -1,60 +1,15 @@
-# Armaria with Docker Compose (or as a Portainer stack). The server speaks plain HTTP.
-# Put HTTPS in front of it (a reverse proxy with a certificate, or a Cloudflare Tunnel)
-# even on the home network: browsers only offer to install the app over HTTPS, and
-# offline reading needs it too.
-# The proxy must pass WebSockets through (live updates at /api/live/v1). Its
-# X-Forwarded-For / X-Forwarded-Proto headers are believed when it connects from a private
-# address (the Docker network, the LAN or the host), so sign-in limits see each visitor.
+# Setup, settings and HTTPS: docs/install.md
 services:
   armaria:
-    # Also published as ghcr.io/rthomasv3/armaria.
-    image: rthomasv3/armaria:latest
+    image: rthomasv3/armaria:1
     ports:
       - "8080:8080"
     environment:
-      # Time zone for log times (any tz database name, e.g. America/Chicago). Without
-      # it, logs are in UTC.
-      TZ: ${TZ:-UTC}
-      # Log detail: debug, info (default), warn or error.
-      # ARMARIA_LOG_LEVEL: info
-      # Days of daily log files to keep in /data/logs (default 30).
-      # ARMARIA_LOG_RETENTION_DAYS: 30
-      # Minutes between scheduled scans of every library (default 60; 0 = off). New
-      # books are usually found sooner: by a file watcher on local folders, or by listing
-      # each library's top folder every minute on network shares.
-      # ARMARIA_SCAN_INTERVAL: 60
-      # Your email, sent to Open Library with metadata lookups so they allow 3 requests
-      # a second instead of 1 (and can reach you if something goes wrong). Optional.
-      # ARMARIA_CONTACT_EMAIL: ${ARMARIA_CONTACT_EMAIL}
-      # First-run setup code (set it in an .env file or the stack's environment
-      # variables). Without it the server logs a generated code on each start until the
-      # admin exists. Ignored once setup is done, so leaving it set is harmless.
-      # ARMARIA_SETUP_CODE: ${ARMARIA_SETUP_CODE}
+      TZ: Etc/UTC
     volumes:
-      # Database, covers, thumbnails, logs, upload staging. MUST be local disk - never a
-      # network share (SQLite locking is unreliable over SMB/NFS; WAL doesn't work).
       - armaria-data:/data
-      # Book and comic folders. Libraries are added in the app pointing inside this
-      # path (e.g. /library/Books, /library/Manga). Needs write access for uploads.
-      - armaria-library:/library
+      - ./library:/library:ro
     restart: unless-stopped
 
 volumes:
-  # Named volumes pick up the container user's ownership (uid 1654) on their own.
   armaria-data:
-
-  # Default: a plain local volume, so the stack works with no NAS.
-  armaria-library:
-
-  # NAS alternative: replace the armaria-library volume above with this SMB share.
-  # Set NAS_USER / NAS_PASSWORD in an .env file or your stack's environment variables
-  # (never in this file). Use the NAS's IP: the host mounts the share and usually can't
-  # resolve .local names. uid/gid make the files appear owned by the container user.
-  # The Docker host may need the cifs-utils package.
-  #
-  # armaria-library:
-  #   driver: local
-  #   driver_opts:
-  #     type: cifs
-  #     device: "//NAS_IP/storage/Armaria"
-  #     o: "addr=NAS_IP,username=${NAS_USER},password=${NAS_PASSWORD},uid=1654,gid=1654,file_mode=0664,dir_mode=0775,vers=3.0"

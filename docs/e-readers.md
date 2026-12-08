@@ -13,7 +13,8 @@ Other reading apps that support OPDS (Moon+ Reader, Librera, Panels, Thorium, �
 the catalog too. Progress sync is KOReader only.
 
 Your e-reader needs to reach the server's address. If you use Armaria away from home, that
-means your HTTPS address (for example through a Cloudflare Tunnel or a reverse proxy).
+means your HTTPS address (for example through a Cloudflare Tunnel or a reverse proxy; see
+[HTTPS](https.md)).
 
 ## 1. Add the e-reader in Armaria
 
@@ -105,8 +106,8 @@ It uses the server and login you set up in step 3, so there's nothing else to se
 4. Check it's there: **Tools** (🔧) → **Armaria status sync**.
 
 Statuses you set with Wi-Fi off are sent when it's back on. **Armaria status sync → Send
-now** sends them straight away, and shows how many are waiting. To update the plugin, download
-the zip again and copy its `armaria.koplugin` folder over the old one.
+now** sends them straight away, and shows how many are waiting. To update the plugin,
+download the zip again and copy its `armaria.koplugin` folder over the old one.
 
 ## Comics
 

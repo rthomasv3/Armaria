@@ -11,7 +11,7 @@ public sealed class ServerConfig
     public const int DefaultLogRetentionDays = 30;
     public const int DefaultScanIntervalMinutes = 60;
 
-    // Where the database, covers, logs and upload staging live. Must be local disk.
+    // Where the database, covers and logs live. Must be local disk.
     public string DataDirectory { get; set; }
 
     public string DatabasePath => Path.Combine(DataDirectory, "armaria.db");
