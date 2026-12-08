@@ -277,13 +277,17 @@ function formatLink(file) {
 
 const authors = computed(() => book.data.value?.contributors.filter((c) => c.role === 'aut') ?? []);
 
-// Everyone else by role, in the order roles first appear ("Translator: ...").
+// Everyone else by role, in the order roles first appear ("Translator: ..."). Roles without
+// a name of their own share "Contributor", where a person with several of them is listed once.
 const otherContributors = computed(() => {
   const roles = new Map();
   for (const person of book.data.value?.contributors ?? []) {
     if (person.role !== 'aut') {
       const label = roleNames[person.role] ?? 'Contributor';
-      roles.set(label, [...(roles.get(label) ?? []), person]);
+      const people = roles.get(label) ?? [];
+      if (!people.some((p) => p.id === person.id)) {
+        roles.set(label, [...people, person]);
+      }
     }
   }
   return [...roles.entries()];

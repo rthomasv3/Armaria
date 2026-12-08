@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Formats;
 using Armaria.Server.Formats.Mobi;
@@ -25,7 +26,7 @@ public sealed class MobiReaderTests
     }
 
     [Fact]
-    public void Exth_TitleAuthorsAndSoftwareSignature()
+    public void Exth_TitleAuthorsAndContributors()
     {
         using MemoryStream mobi = TestBooks.Mobi(0, 6, "Full Name", new Dictionary<int, byte[]>
         {
@@ -39,7 +40,9 @@ public sealed class MobiReaderTests
 
         Assert.Equal(FileFormat.Mobi, info.Format);
         Assert.Equal("Updated Title", info.Title);
-        Assert.Equal("Fritz Leiber", Assert.Single(info.Contributors).Name);
+        Assert.Equal(
+            new[] { ("Fritz Leiber", "aut"), ("calibre (2.6.0) [http://calibre-ebook.com]", "ctb") },
+            info.Contributors.Select(c => (c.Name, c.Role)));
         Assert.Equal("9780441791590", info.Isbn);
     }
 

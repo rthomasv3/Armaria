@@ -97,8 +97,8 @@ public sealed class EpubReaderTests
         Assert.Equal("Roshar is a world & more.\n\nSecond.", info.Description);
     }
 
-    // What Calibre writes into EPUB 2 files: opf: attributes, its own meta tags, a "bkp"
-    // contributor for itself, several dates and identifiers, and the cover by manifest id.
+    // What Calibre writes into EPUB 2 files: opf: attributes, its own meta tags, itself as a
+    // "bkp" contributor, several dates and identifiers, and the cover by manifest id.
     [Fact]
     public void Epub2_CalibreMetadataAndCover()
     {
@@ -141,8 +141,9 @@ public sealed class EpubReaderTests
 
         Assert.Equal("The Valley of Fear", info.Title);
         Assert.Equal("Valley of Fear, The", info.SortTitle);
-        ContributorInfo author = Assert.Single(info.Contributors);
-        Assert.Equal(("Arthur Conan Doyle", "Doyle, Arthur Conan", "aut"), (author.Name, author.SortName, author.Role));
+        Assert.Equal(
+            new[] { ("Arthur Conan Doyle", "Doyle, Arthur Conan", "aut"), ("calibre (7.0.0) [https://calibre-ebook.com]", null, "bkp") },
+            info.Contributors.Select(c => (c.Name, c.SortName, c.Role)));
         Assert.Equal("George H. Doran", info.Publisher);
         Assert.Equal(1915, info.PublishedYear);
         Assert.Equal("en", info.Language);
@@ -205,6 +206,45 @@ public sealed class EpubReaderTests
         BookFileInfo info = EpubReader.Read(epub);
 
         Assert.Equal(new[] { "Sherlock Holmes|3", "Untyped Series|" }, info.Series.Select(s => s.Name + "|" + s.Position));
+    }
+
+    // A person with several roles gets them all, whatever their order: Standard Ebooks lists
+    // the author's "ann" before "aut".
+    [Fact]
+    public void People_KeepEveryRole()
+    {
+        string opf = @"<?xml version=""1.0""?>
+<package xmlns=""http://www.idpf.org/2007/opf"" version=""3.0"">
+  <metadata xmlns:dc=""http://purl.org/dc/elements/1.1/"">
+    <dc:title>The Time Machine</dc:title>
+    <dc:creator id=""author"">H. G. Wells</dc:creator>
+    <meta property=""file-as"" refines=""#author"">Wells, H. G.</meta>
+    <meta property=""role"" refines=""#author"" scheme=""marc:relators"">ann</meta>
+    <meta property=""role"" refines=""#author"" scheme=""marc:relators"">aut</meta>
+    <dc:contributor id=""producer-1"">Alex Cabal</dc:contributor>
+    <meta property=""role"" refines=""#producer-1"" scheme=""marc:relators"">bkp</meta>
+    <meta property=""role"" refines=""#producer-1"" scheme=""marc:relators"">pfr</meta>
+    <dc:contributor id=""artist"">Paul Cézanne</dc:contributor>
+    <meta property=""role"" refines=""#artist"" scheme=""marc:relators"">art</meta>
+    <dc:contributor id=""no-role"">Someone</dc:contributor>
+  </metadata>
+  <manifest/><spine/>
+</package>";
+        using MemoryStream epub = TestBooks.Epub(opf: opf);
+
+        BookFileInfo info = EpubReader.Read(epub);
+
+        Assert.Equal(
+            new[]
+            {
+                ("H. G. Wells", "Wells, H. G.", "ann"),
+                ("H. G. Wells", "Wells, H. G.", "aut"),
+                ("Alex Cabal", null, "bkp"),
+                ("Alex Cabal", null, "pfr"),
+                ("Paul Cézanne", null, "art"),
+                ("Someone", null, "ctb"),
+            },
+            info.Contributors.Select(c => (c.Name, c.SortName, c.Role)));
     }
 
     // Each way a cover is found, in the order they're tried.

@@ -100,11 +100,7 @@ public static class MobiReader
         }
         foreach (string contributor in All(exth, ExthContributor, decode))
         {
-            // Conversion tools sign the file here ("calibre (2.6.0) [http://...]").
-            if (!IsSoftwareSignature(contributor))
-            {
-                AddPerson(info, contributor, "ctb");
-            }
+            AddPerson(info, contributor, "ctb");
         }
         foreach (string subject in All(exth, ExthSubject, decode))
         {
@@ -220,14 +216,6 @@ public static class MobiReader
         {
             info.Contributors.Add(new ContributorInfo { Name = name, Role = role });
         }
-    }
-
-    private static bool IsSoftwareSignature(string contributor)
-    {
-        string value = contributor.Trim();
-        return value.StartsWith("calibre (", StringComparison.OrdinalIgnoreCase)
-            || value.StartsWith("kindlegen", StringComparison.OrdinalIgnoreCase)
-            || value.Contains("[http", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string First(Dictionary<int, List<byte[]>> exth, int type, Func<byte[], string> decode)

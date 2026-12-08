@@ -204,27 +204,33 @@ public static class EpubReader
         }
     }
 
+    // One contributor per role: a person can have several (Standard Ebooks gives an author
+    // "ann" and "aut", in that order), and every one counts.
     private static void AddPeople(XElement metadata, string element, string defaultRole,
         Dictionary<string, List<XElement>> refinements, BookFileInfo info)
     {
         foreach (XElement person in metadata.Elements(XName.Get(element, DcNamespace)))
         {
             string name = MetadataText.Clean(person.Value);
-            string role = (string)person.Attribute(XName.Get("role", OpfNamespace))
-                ?? Refinement(refinements, person, "role")
-                ?? defaultRole;
-            role = role.Trim().ToLowerInvariant();
-            // "bkp" (book producer) is the software that made the file, e.g. Calibre.
-            if (name != null && role != "bkp"
-                && !info.Contributors.Exists(c => c.Role == role && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
+            if (name == null)
             {
-                info.Contributors.Add(new ContributorInfo
+                continue;
+            }
+            string sortName = MetadataText.Clean((string)person.Attribute(XName.Get("file-as", OpfNamespace))
+                ?? Refinement(refinements, person, "file-as"));
+            List<string> roles = Refinements(refinements, person, "role");
+            roles.Insert(0, (string)person.Attribute(XName.Get("role", OpfNamespace)));
+            roles = roles.Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r.Trim().ToLowerInvariant()).ToList();
+            if (roles.Count == 0)
+            {
+                roles.Add(defaultRole);
+            }
+            foreach (string role in roles)
+            {
+                if (!info.Contributors.Exists(c => c.Role == role && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
                 {
-                    Name = name,
-                    SortName = MetadataText.Clean((string)person.Attribute(XName.Get("file-as", OpfNamespace))
-                        ?? Refinement(refinements, person, "file-as")),
-                    Role = role,
-                });
+                    info.Contributors.Add(new ContributorInfo { Name = name, SortName = sortName, Role = role });
+                }
             }
         }
     }
@@ -285,6 +291,17 @@ public static class EpubReader
             value = list.FirstOrDefault(m => (string)m.Attribute("property") == property)?.Value.Trim();
         }
         return value;
+    }
+
+    private static List<string> Refinements(Dictionary<string, List<XElement>> refinements, XElement element, string property)
+    {
+        List<string> values = new List<string>();
+        string id = (string)element.Attribute("id");
+        if (id != null && refinements.TryGetValue(id, out List<XElement> list))
+        {
+            values.AddRange(list.Where(m => (string)m.Attribute("property") == property).Select(m => m.Value.Trim()));
+        }
+        return values;
     }
 
     // One resource per spine item, in reading order, sized by its uncompressed bytes.
