@@ -95,10 +95,16 @@ public sealed class KoReaderPointerOracleTests
     private static TheoryData<string, string> Load(string list, string field)
     {
         TheoryData<string, string> data = new TheoryData<string, string>();
+        // Each pair once: a chapter's first page starts at the same place at both font sizes.
+        HashSet<(string, string)> seen = new HashSet<(string, string)>();
         using JsonDocument fixtures = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, "koreader-pointers.json")));
         foreach (JsonElement entry in fixtures.RootElement.GetProperty(list).EnumerateArray())
         {
-            data.Add(entry.GetProperty("xpointer").GetString(), entry.GetProperty(field).GetString());
+            (string, string) pair = (entry.GetProperty("xpointer").GetString(), entry.GetProperty(field).GetString());
+            if (seen.Add(pair))
+            {
+                data.Add(pair.Item1, pair.Item2);
+            }
         }
         return data;
     }
