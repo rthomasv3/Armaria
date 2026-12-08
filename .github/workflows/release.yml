@@ -1,0 +1,226 @@
+# Releases the version in src/Directory.Build.props (<Version>): run by hand from the Actions
+# tab, on main. Runs CI first, builds the image for linux/amd64 and linux/arm64 (each on its
+# own architecture's runner: Native AOT compiles for the machine it runs on), then pushes one
+# multi-architecture image to Docker Hub and GHCR.
+#
+# Tags: a release (1.2.3) gets 1.2.3, 1.2, 1 and latest; a pre-release (1.3.0-rc.1) gets
+# only its own tag, so latest never points at one.
+#
+# Needs the repository secret DOCKERHUB_TOKEN: a Docker Hub access token with read and
+# write access for the rthomasv3 account. GHCR uses the workflow's own token.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (test and build everything, publish nothing)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One release at a time, never cancelled halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOCKERHUB_USERNAME: rthomasv3
+  DOCKERHUB_IMAGE: rthomasv3/armaria
+  GHCR_IMAGE: ghcr.io/rthomasv3/armaria
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read and check the version
+        id: read
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Releases are made from main, not $GITHUB_REF."
+            exit 1
+          fi
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Directory.Build.props | head -n 1)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::src/Directory.Build.props has no usable <Version> (found '$version')."
+            exit 1
+          fi
+          # A version is released once: bump <Version> before releasing again.
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "::warning::v$version is already released; a real run would stop here."
+            else
+              echo "::error::v$version is already released. Bump <Version> in src/Directory.Build.props first."
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  ci:
+    name: CI
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    name: Image (${{ matrix.arch }})
+    needs: [version, ci]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Sign in to Docker Hub
+        if: ${{ !inputs.dry_run }}
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Sign in to GHCR
+        if: ${{ !inputs.dry_run }}
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Only the labels are used here (source repository, version, commit, license); the
+      # tags go on when the two architectures are joined.
+      - name: Image labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            ${{ env.DOCKERHUB_IMAGE }}
+            ${{ env.GHCR_IMAGE }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.version.outputs.version }}
+
+      # Pushed by digest only, untagged; the merge job tags the multi-architecture image.
+      # No provenance or SBOM manifests: registries list those as "unknown" platforms.
+      - name: Build
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            ARMARIA_RELEASE=true
+            ARMARIA_COMMIT=${{ github.sha }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: ${{ inputs.dry_run && 'type=cacheonly' || format('type=image,"name={0},{1}",push-by-digest=true,name-canonical=true,push=true', env.DOCKERHUB_IMAGE, env.GHCR_IMAGE) }}
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=image-${{ matrix.arch }}
+
+      - name: Save the digest
+        if: ${{ !inputs.dry_run }}
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+
+      - name: Upload the digest
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-image:
+    name: Publish image
+    needs: [version, image]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download the digests
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Sign in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Sign in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pre-releases get only {{version}}, and latest only goes on releases (latest=auto).
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index
+        with:
+          images: |
+            ${{ env.DOCKERHUB_IMAGE }}
+            ${{ env.GHCR_IMAGE }}
+          flavor: latest=auto
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.version.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.version.outputs.version }}
+            type=semver,pattern={{major}},value=${{ needs.version.outputs.version }}
+
+      # Joins the two architectures under each tag, per registry, from that registry's copy.
+      - name: Tag and push the multi-architecture image
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          mapfile -t annotations < <(jq -r '.annotations[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          annotation_args=()
+          for annotation in "${annotations[@]}"; do
+            annotation_args+=(--annotation "$annotation")
+          done
+          for image in "$DOCKERHUB_IMAGE" "$GHCR_IMAGE"; do
+            mapfile -t tags < <(jq -r --arg image "$image" '.tags[] | select(startswith($image + ":"))' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+            tag_args=()
+            for tag in "${tags[@]}"; do
+              tag_args+=(--tag "$tag")
+            done
+            sources=()
+            for digest in *; do
+              sources+=("$image@sha256:$digest")
+            done
+            docker buildx imagetools create "${annotation_args[@]}" "${tag_args[@]}" "${sources[@]}"
+            docker buildx imagetools inspect "$image:${{ needs.version.outputs.version }}"
+          done

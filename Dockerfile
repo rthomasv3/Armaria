@@ -7,8 +7,13 @@
 ARG ARMARIA_COMMIT=
 ARG ARMARIA_RELEASE=
 
+# Images are built for linux/amd64 and linux/arm64, each on a machine of that architecture:
+# Native AOT compiles for the machine it runs on (cross-compiling needs another toolchain,
+# and emulating the other architecture makes the AOT step very slow).
+
 # ---- 1. Web app: Vue + Vite build into the server's wwwroot ----------------------
-FROM docker.io/library/node:24-alpine AS web
+# The same files for every architecture, so it always runs on the build machine's own.
+FROM --platform=$BUILDPLATFORM docker.io/library/node:24-alpine AS web
 WORKDIR /source/src/Armaria.Web
 # Dependencies first, so source edits don't re-run npm ci.
 COPY src/Armaria.Web/package.json src/Armaria.Web/package-lock.json ./
@@ -28,19 +33,27 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends clang zlib1g-dev tzdata \
     && rm -rf /var/lib/apt/lists/*
+# The .NET runtime identifier for the target architecture (linux-x64 or linux-arm64).
+# TARGETARCH comes from the builder (BuildKit, Podman); without one, the machine's own.
+ARG TARGETARCH
+RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
+        amd64) echo linux-x64 ;; \
+        arm64) echo linux-arm64 ;; \
+        *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac > /rid
 WORKDIR /source
 COPY Directory.Packages.props LICENSE.txt THIRD-PARTY-NOTICES.txt ./
 COPY src/Directory.Build.props src/Directory.Build.targets src/
 # Restore first (cached unless the project file changes).
 COPY src/Armaria.Server/Armaria.Server.csproj src/Armaria.Server/
-RUN dotnet restore src/Armaria.Server -r linux-x64
+RUN dotnet restore src/Armaria.Server -r "$(cat /rid)"
 COPY src/Armaria.Server/ src/Armaria.Server/
 COPY --from=web /source/src/Armaria.Server/wwwroot/ src/Armaria.Server/wwwroot/
 # Debug symbols (~30 MB) and the static-asset manifest aren't needed at runtime. The version
 # arguments only here, so a new commit reuses every layer above.
 ARG ARMARIA_COMMIT
 ARG ARMARIA_RELEASE
-RUN dotnet publish src/Armaria.Server -c Release -r linux-x64 --no-restore -o /app \
+RUN dotnet publish src/Armaria.Server -c Release -r "$(cat /rid)" --no-restore -o /app \
     && rm -f /app/*.dbg /app/*.staticwebassets.endpoints.json \
     && mkdir /seed-data /seed-library
 
