@@ -3,7 +3,9 @@
 # CI, builds the image for linux/amd64 and linux/arm64 (each on its own architecture's
 # runner: Native AOT compiles for the machine it runs on) and starts each one to check it
 # serves, pushes one multi-architecture image to Docker Hub and GHCR, then creates the tag
-# v<version> and the GitHub release with the CHANGELOG.md notes.
+# v<version> and the GitHub release with the CHANGELOG.md notes and the KOReader plugin as
+# armaria.koplugin.zip (always that name, so .../releases/latest/download/armaria.koplugin.zip
+# is the newest release's plugin).
 #
 # Tags: a release (1.2.3) gets 1.2.3, 1.2, 1 and latest; a pre-release (1.3.0-rc.1) gets
 # only its own tag, so latest never points at one. A pre-release is marked as one on GitHub
@@ -107,6 +109,28 @@ jobs:
     name: CI
     needs: version
     uses: ./.github/workflows/ci.yml
+
+  # The armaria.koplugin folder, zipped with the folder itself inside, so unzipping it into
+  # KOReader's plugins folder gives the right layout. A dry run keeps it on the run's page.
+  plugin:
+    name: KOReader plugin
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Zip the plugin
+        working-directory: src/Armaria.KOReader
+        run: |
+          zip -r -X "$RUNNER_TEMP/armaria.koplugin.zip" armaria.koplugin
+          unzip -l "$RUNNER_TEMP/armaria.koplugin.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: armaria.koplugin
+          path: ${{ runner.temp }}/armaria.koplugin.zip
+          if-no-files-found: error
 
   image:
     name: Image (${{ matrix.arch }})
@@ -316,13 +340,19 @@ jobs:
   # commit this run built.
   release:
     name: GitHub release
-    needs: [version, publish-image]
+    needs: [version, plugin, publish-image]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - name: Download the plugin
+        uses: actions/download-artifact@v8
+        with:
+          name: armaria.koplugin
+          path: ${{ runner.temp }}/plugin
+
       - name: Create the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -336,4 +366,4 @@ jobs:
           else
             args+=(--latest)
           fi
-          gh release create "v$VERSION" "${args[@]}"
+          gh release create "v$VERSION" "${args[@]}" "$RUNNER_TEMP/plugin/armaria.koplugin.zip"

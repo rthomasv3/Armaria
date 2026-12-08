@@ -92,19 +92,21 @@ that:
 
 It uses the server and login you set up in step 3, so there's nothing else to set up.
 
-1. Connect the e-reader to a computer and copy the `armaria.koplugin` folder into
-   KOReader's `plugins` folder:
+1. Download [armaria.koplugin.zip](https://github.com/rthomasv3/Armaria/releases/latest/download/armaria.koplugin.zip)
+   from the latest release and unzip it. You get an `armaria.koplugin` folder.
+2. Connect the e-reader to a computer and copy that folder into KOReader's `plugins`
+   folder:
    - **Kobo:** `.adds/koreader/plugins/` on the Kobo's drive. `.adds` is a hidden folder,
      so you may need to show hidden files.
    - **Android:** `koreader/plugins/` in the device's storage.
    - **PocketBook:** `applications/koreader/plugins/`.
    - **Kindle:** `koreader/plugins/`.
-2. Eject the e-reader and restart KOReader.
-3. Check it's there: **Tools** (🔧) → **Armaria status sync**.
+3. Eject the e-reader and restart KOReader.
+4. Check it's there: **Tools** (🔧) → **Armaria status sync**.
 
 Statuses you set with Wi-Fi off are sent when it's back on. **Armaria status sync → Send
-now** sends them straight away, and shows how many are waiting. To update the plugin, copy
-the new folder over the old one.
+now** sends them straight away, and shows how many are waiting. To update the plugin, download
+the zip again and copy its `armaria.koplugin` folder over the old one.
 
 ## Comics
 
