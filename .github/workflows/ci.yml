@@ -1,0 +1,84 @@
+# Builds and tests everything: the server (build with warnings as errors, unit and
+# integration tests), the web app (lint and production build) and the KOReader plugin
+# (LuaJIT syntax check). Runs on pull requests into main, by hand from the Actions tab,
+# and from the release workflow before anything is published.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build Armaria.slnx -warnaserror
+
+      - name: Test
+        run: dotnet test Armaria.slnx --no-build
+
+      # Each test project's last run (src/tests/Directory.Build.props): every failure with
+      # its message, stack trace and, for integration tests, the test server's log.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: ignore
+
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/Armaria.Web
+    steps:
+      - uses: actions/checkout@v7
+
+      # The same Node as the Dockerfile's web stage.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Armaria.Web/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  koreader:
+    name: KOReader plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # KOReader runs plugins on LuaJIT; compiling each file catches syntax errors.
+      - name: Check Lua syntax
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends luajit
+          for file in src/Armaria.KOReader/armaria.koplugin/*.lua; do
+            luajit -b "$file" /dev/null
+          done
