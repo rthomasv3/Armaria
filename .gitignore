@@ -19,3 +19,5 @@ src/Armaria.Server/wwwroot/
 /TestResults/
 # Private build-and-push script for the author's own registry
 /deploy.sh
+# Public-domain books and comics for screenshots and the demo - never commit
+/demo-library/

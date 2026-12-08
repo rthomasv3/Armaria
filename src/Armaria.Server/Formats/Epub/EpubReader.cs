@@ -185,12 +185,14 @@ public static class EpubReader
             }
         }
 
-        // Series: EPUB 3 collections first, then Calibre's EPUB 2 tags.
+        // Series: EPUB 3 collections first, then Calibre's EPUB 2 tags. Only collections typed
+        // "series", or untyped: Standard Ebooks types its reading lists "set" ("The Guardian's
+        // 100 Best Novels"), and those aren't series.
         foreach (XElement collection in collections)
         {
             string type = Refinement(refinements, collection, "collection-type");
             string name = MetadataText.Clean(collection.Value);
-            if (name != null && (type == null || type == "series" || type == "set"))
+            if (name != null && (type == null || type == "series"))
             {
                 AddSeries(info, name, MetadataText.ParsePosition(Refinement(refinements, collection, "group-position")));
             }

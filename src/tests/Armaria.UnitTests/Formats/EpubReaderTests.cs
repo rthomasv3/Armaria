@@ -180,6 +180,33 @@ public sealed class EpubReaderTests
         Assert.Equal(expected, EpubReader.Read(epub).Isbn);
     }
 
+    // As Standard Ebooks marks them: a real series, and reading lists typed "set".
+    [Fact]
+    public void Collections_OnlySeriesTypedOrUntypedAreSeries()
+    {
+        string opf = @"<?xml version=""1.0""?>
+<package xmlns=""http://www.idpf.org/2007/opf"" version=""3.0"">
+  <metadata xmlns:dc=""http://purl.org/dc/elements/1.1/"">
+    <dc:title>The Adventures of Sherlock Holmes</dc:title>
+    <meta id=""collection-1"" property=""belongs-to-collection"">Sherlock Holmes</meta>
+    <meta property=""collection-type"" refines=""#collection-1"">series</meta>
+    <meta property=""group-position"" refines=""#collection-1"">3</meta>
+    <meta id=""collection-2"" property=""belongs-to-collection"">Haycraft-Queen Cornerstones</meta>
+    <meta property=""collection-type"" refines=""#collection-2"">set</meta>
+    <meta id=""collection-3"" property=""belongs-to-collection"">Mystery Writers of America Top 100 Mysteries of All Time</meta>
+    <meta property=""collection-type"" refines=""#collection-3"">set</meta>
+    <meta property=""group-position"" refines=""#collection-3"">3</meta>
+    <meta id=""collection-4"" property=""belongs-to-collection"">Untyped Series</meta>
+  </metadata>
+  <manifest/><spine/>
+</package>";
+        using MemoryStream epub = TestBooks.Epub(opf: opf);
+
+        BookFileInfo info = EpubReader.Read(epub);
+
+        Assert.Equal(new[] { "Sherlock Holmes|3", "Untyped Series|" }, info.Series.Select(s => s.Name + "|" + s.Position));
+    }
+
     // Each way a cover is found, in the order they're tried.
     [Theory]
     [InlineData(@"<item id=""a"" href=""art.png"" media-type=""image/png"" properties=""cover-image""/>", "", "OEBPS/art.png")]
