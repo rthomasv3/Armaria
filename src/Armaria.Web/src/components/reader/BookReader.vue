@@ -1428,7 +1428,7 @@ function close() {
         <div class="flex items-baseline gap-4 text-secondary text-on-frame-muted">
           <span class="flex min-w-0 flex-1">
             <TextButton v-if="jumpedFrom" :icon="IconUndo" @click="goBack">Back to {{ jumpedFrom.label }}</TextButton>
-            <span v-else class="ellipsis">{{ chapter }}</span>
+            <span v-else class="min-w-0 ellipsis">{{ chapter }}</span>
           </span>
           <span v-if="chapterLeft">{{ chapterLeft }}</span>
         </div>
