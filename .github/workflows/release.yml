@@ -1,10 +1,13 @@
 # Releases the version in src/Directory.Build.props (<Version>): run by hand from the Actions
-# tab, on main. Runs CI first, builds the image for linux/amd64 and linux/arm64 (each on its
-# own architecture's runner: Native AOT compiles for the machine it runs on), then pushes one
-# multi-architecture image to Docker Hub and GHCR.
+# tab, on main. Checks the version hasn't been released and has notes in CHANGELOG.md, runs
+# CI, builds the image for linux/amd64 and linux/arm64 (each on its own architecture's
+# runner: Native AOT compiles for the machine it runs on) and starts each one to check it
+# serves, pushes one multi-architecture image to Docker Hub and GHCR, then creates the tag
+# v<version> and the GitHub release with the CHANGELOG.md notes.
 #
 # Tags: a release (1.2.3) gets 1.2.3, 1.2, 1 and latest; a pre-release (1.3.0-rc.1) gets
-# only its own tag, so latest never points at one.
+# only its own tag, so latest never points at one. A pre-release is marked as one on GitHub
+# and never becomes the latest release there either.
 #
 # Needs the repository secret DOCKERHUB_TOKEN: a Docker Hub access token with read and
 # write access for the rthomasv3 account. GHCR uses the workflow's own token.
@@ -38,6 +41,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.read.outputs.version }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@v7
 
@@ -66,6 +70,38 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Releasing $version from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      # The text under "## <version>" (up to the next "## "), without blank lines around it.
+      - name: Read the release notes
+        id: notes
+        env:
+          VERSION: ${{ steps.read.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          notes=$(awk -v version="$VERSION" '
+            /^## / { if (found) exit; found = ($2 == version); next }
+            found { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}')
+          if [ -z "$(tr -d '[:space:]' <<< "$notes")" ]; then
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "::warning::CHANGELOG.md has no notes under '## $VERSION'; a real run would stop here."
+            else
+              echo "::error::CHANGELOG.md has no notes under '## $VERSION'. Add them in the commit that bumps the version."
+              exit 1
+            fi
+          fi
+          delimiter="notes_$(openssl rand -hex 8)"
+          {
+            echo "notes<<$delimiter"
+            echo "$notes"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo
+            echo "### Release notes"
+            echo
+            echo "$notes"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   ci:
     name: CI
@@ -119,10 +155,8 @@ jobs:
           tags: |
             type=semver,pattern={{version}},value=${{ needs.version.outputs.version }}
 
-      # Pushed by digest only, untagged; the merge job tags the multi-architecture image.
-      # No provenance or SBOM manifests: registries list those as "unknown" platforms.
+      # Into the runner's own Docker first, to try it out.
       - name: Build
-        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -131,11 +165,64 @@ jobs:
             ARMARIA_RELEASE=true
             ARMARIA_COMMIT=${{ github.sha }}
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: ${{ inputs.dry_run && 'type=cacheonly' || format('type=image,"name={0},{1}",push-by-digest=true,name-canonical=true,push=true', env.DOCKERHUB_IMAGE, env.GHCR_IMAGE) }}
+          load: true
+          tags: armaria:smoke-test
           provenance: false
           sbom: false
           cache-from: type=gha,scope=image-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=image-${{ matrix.arch }}
+
+      # On this architecture's own hardware: the image is this architecture, the server
+      # starts and logs the release version, and the web app is served.
+      - name: Smoke test
+        env:
+          ARCH: ${{ matrix.arch }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          architecture=$(docker image inspect armaria:smoke-test --format '{{.Architecture}}')
+          if [ "$architecture" != "$ARCH" ]; then
+            echo "::error::The image is $architecture, not $ARCH."
+            exit 1
+          fi
+          docker run -d --name armaria-smoke -p 18080:8080 armaria:smoke-test
+          served=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/ | grep -qi '<!doctype html>'; then
+              served=true
+              break
+            fi
+            sleep 1
+          done
+          log=$(docker logs armaria-smoke 2>&1)
+          docker rm -f armaria-smoke > /dev/null
+          echo "$log"
+          if [ "$served" != "true" ]; then
+            echo "::error::The server didn't serve the web app within 30 seconds."
+            exit 1
+          fi
+          if ! grep -qF "Armaria $VERSION starting" <<< "$log"; then
+            echo "::error::The server's log doesn't say 'Armaria $VERSION starting'."
+            exit 1
+          fi
+
+      # Pushed by digest only, untagged; the publish job tags the multi-architecture image.
+      # Every layer comes from the build above. No provenance or SBOM manifests: registries
+      # list those as "unknown" platforms.
+      - name: Push
+        id: build
+        if: ${{ !inputs.dry_run }}
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            ARMARIA_RELEASE=true
+            ARMARIA_COMMIT=${{ github.sha }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,"name=${{ env.DOCKERHUB_IMAGE }},${{ env.GHCR_IMAGE }}",push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
 
       - name: Save the digest
         if: ${{ !inputs.dry_run }}
@@ -224,3 +311,29 @@ jobs:
             docker buildx imagetools create "${annotation_args[@]}" "${tag_args[@]}" "${sources[@]}"
             docker buildx imagetools inspect "$image:${{ needs.version.outputs.version }}"
           done
+
+  # Last, so a release never points at images that aren't there. Creates the tag on the
+  # commit this run built.
+  release:
+    name: GitHub release
+    needs: [version, publish-image]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+          NOTES: ${{ needs.version.outputs.notes }}
+        run: |
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Armaria $VERSION" --notes-file "$RUNNER_TEMP/notes.md")
+          if [[ "$VERSION" == *-* ]]; then
+            args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
+          fi
+          gh release create "v$VERSION" "${args[@]}"
