@@ -197,28 +197,28 @@ public static class LibraryEndpoints
     }
 
     // GET /api/libraries/v1/{id}/scan - whether it's scanning, and how the last scan went.
-    public static IResult GetScan(long id, ILibraryService libraries, IScanQueue scans, IChangeMonitor changes)
+    public static IResult GetScan(long id, ILibraryService libraries, IScanQueue scans)
     {
         IResult result = libraries.GetLibrary(id) == null
             ? ApiProblems.NotFound()
-            : Results.Ok(ToScanResponse(scans.GetStatus(id), changes.GetChangeDetection(id)));
+            : Results.Ok(ToScanResponse(scans.GetStatus(id)));
         return result;
     }
 
     // POST /api/libraries/v1/{id}/scan - the Scan button. Queues a scan (or a single
     // follow-up when one is running) and answers right away.
-    public static IResult StartScan(long id, ILibraryService libraries, IScanQueue scans, IChangeMonitor changes)
+    public static IResult StartScan(long id, ILibraryService libraries, IScanQueue scans)
     {
         IResult result = ApiProblems.NotFound();
         if (libraries.GetLibrary(id) != null)
         {
             scans.Request(id, "Scan button");
-            result = Results.Accepted($"/api/libraries/v1/{id}/scan", ToScanResponse(scans.GetStatus(id), changes.GetChangeDetection(id)));
+            result = Results.Accepted($"/api/libraries/v1/{id}/scan", ToScanResponse(scans.GetStatus(id)));
         }
         return result;
     }
 
-    private static ScanStatusResponse ToScanResponse(LibraryScanStatus status, ChangeDetection detection)
+    private static ScanStatusResponse ToScanResponse(LibraryScanStatus status)
     {
         ScanStatusResponse response = new ScanStatusResponse
         {
@@ -227,12 +227,6 @@ public static class LibraryEndpoints
                 ScanState.Queued => "queued",
                 ScanState.Scanning => "scanning",
                 _ => "idle",
-            },
-            ChangeDetection = detection switch
-            {
-                ChangeDetection.Watcher => "watcher",
-                ChangeDetection.Listing => "listing",
-                _ => "none",
             },
         };
         LastScan last = status.LastScan;

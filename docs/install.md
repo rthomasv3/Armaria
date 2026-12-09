@@ -142,8 +142,8 @@ server's own disk (a file watcher), and within a few minutes on a network share.
 share can't report changes (nor can a FUSE mount, such as mergerfs or an Unraid user
 share), so there Armaria lists the library's top folder every minute: a new
 author or series folder shows up there, and so does a new book in an existing author
-folder, since that changes the folder's date. A file added deeper than that waits for the
-next scheduled scan. Every library is scanned when the server starts and then every hour,
+folder or a new volume in an existing series folder, since that changes the folder's
+date. A file added deeper than that waits for the next scheduled scan. Every library is scanned when the server starts and then every hour,
 and **Scan** in **Settings → Libraries** scans one straight away.
 
 Files Armaria can't import (DRM, a password-protected PDF, a format it doesn't read, a

@@ -158,12 +158,11 @@ public sealed class LibraryEndpointsTests
         libraries.Libraries.Add(new LibraryData { Id = 3, Name = "Books", RootPath = "/b", Type = LibraryType.Books });
         FakeScanQueue scans = new FakeScanQueue { Status = new LibraryScanStatus { State = ScanState.Queued } };
 
-        IResult result = LibraryEndpoints.StartScan(3, libraries, scans, new FakeChangeMonitor { Detection = ChangeDetection.Listing });
+        IResult result = LibraryEndpoints.StartScan(3, libraries, scans);
 
         Accepted<ScanStatusResponse> accepted = Assert.IsType<Accepted<ScanStatusResponse>>(result);
         Assert.Equal("/api/libraries/v1/3/scan", accepted.Location);
         Assert.Equal("queued", accepted.Value.State);
-        Assert.Equal("listing", accepted.Value.ChangeDetection);
         Assert.Null(accepted.Value.LastScan);
         Assert.Equal(new[] { (3L, "Scan button") }, scans.Requests);
     }
@@ -173,8 +172,8 @@ public sealed class LibraryEndpointsTests
     {
         FakeScanQueue scans = new FakeScanQueue();
 
-        Assert.IsType<ProblemHttpResult>(LibraryEndpoints.StartScan(9, new FakeLibraryService(), scans, new FakeChangeMonitor()));
-        Assert.IsType<ProblemHttpResult>(LibraryEndpoints.GetScan(9, new FakeLibraryService(), scans, new FakeChangeMonitor()));
+        Assert.IsType<ProblemHttpResult>(LibraryEndpoints.StartScan(9, new FakeLibraryService(), scans));
+        Assert.IsType<ProblemHttpResult>(LibraryEndpoints.GetScan(9, new FakeLibraryService(), scans));
         Assert.Empty(scans.Requests);
     }
 
@@ -197,10 +196,9 @@ public sealed class LibraryEndpointsTests
             },
         };
 
-        Ok<ScanStatusResponse> ok = Assert.IsType<Ok<ScanStatusResponse>>(LibraryEndpoints.GetScan(3, libraries, scans, new FakeChangeMonitor()));
+        Ok<ScanStatusResponse> ok = Assert.IsType<Ok<ScanStatusResponse>>(LibraryEndpoints.GetScan(3, libraries, scans));
 
         Assert.Equal("idle", ok.Value.State);
-        Assert.Equal("watcher", ok.Value.ChangeDetection);
         Assert.Equal("root-missing", ok.Value.LastScan.Result);
         Assert.Equal(20, ok.Value.LastScan.FinishedAt);
     }

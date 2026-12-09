@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Armaria.Server.DataAccess.Abstractions;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Logging.Abstractions;
-using Armaria.Server.Scanning.Models;
 using Armaria.Server.Storage;
 using Armaria.Server.Storage.Abstractions;
 
@@ -20,12 +19,16 @@ namespace Armaria.Server.Scanning;
 // - on network and FUSE shares, where a watcher can't see changes made from other
 //   computers, a listing of the library root every 60 s instead: a new or removed author
 //   or book folder changes it, and a scan starts once a listing shows no further change.
+//   A top folder that changed has the files inside it listed too for a while, so a file
+//   still being copied into it holds the scan back.
 // Each library uses the watcher or the listing, never both, chosen from the filesystem
 // type of its root and logged once.
 public sealed class ScanScheduler : BackgroundService, IChangeMonitor
 {
     public static readonly TimeSpan Settle = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(5);
+    // How long the files inside a changed top folder go on being listed after their last change.
+    public static readonly TimeSpan Quiet = TimeSpan.FromMinutes(10);
 
     // Filesystem types (or prefixes) where inotify doesn't see other machines' changes.
     private static readonly string[] SharedFileSystems =
@@ -65,8 +68,8 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
         return shared;
     }
 
-    // Synced straight away (rather than at the next tick), so the library's status shows
-    // its change detection as soon as it exists.
+    // Synced straight away (rather than at the next tick), so the library is watched before
+    // its scan starts.
     public void LibraryChanged(long libraryId)
     {
         lock (_lock)
@@ -83,14 +86,6 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
         {
             _dirty = false;
             Sync();
-        }
-    }
-
-    public ChangeDetection GetChangeDetection(long libraryId)
-    {
-        lock (_lock)
-        {
-            return _monitors.TryGetValue(libraryId, out LibraryWatch monitor) ? monitor.Mode : ChangeDetection.None;
         }
     }
 
@@ -111,7 +106,7 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
 
         foreach (LibraryWatch monitor in monitors)
         {
-            if (monitor.Mode == ChangeDetection.Watcher)
+            if (monitor.Watch != null)
             {
                 CheckWatcher(monitor, now);
             }
@@ -179,16 +174,65 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
     }
 
     // A changed listing waits for one more listing without changes, so a copy in progress
-    // isn't scanned halfway.
+    // isn't scanned halfway. The root's listing can't show a file growing inside a folder,
+    // so a top folder that's new or changed has the files inside it listed as well, until
+    // they've gone Quiet. That outlasts the scan on purpose: some copies only change the file
+    // when they end (the full size from the start, the date set last), and that change then
+    // brings a second scan.
     private void CheckListing(LibraryWatch monitor, DateTimeOffset now)
     {
         if (now - monitor.LastListedAt >= Settle)
         {
             monitor.LastListedAt = now;
-            string listing = ListRoot(monitor.RootPath);
-            if (listing != monitor.Listing)
+            RootListing root = ListRoot(monitor.RootPath);
+            bool changed = root?.Text != monitor.Listing;
+            monitor.Listing = root?.Text;
+
+            // While the root can't be listed, the folders stay as they were last seen, so a
+            // share that comes back doesn't make every folder look new.
+            if (root != null)
             {
-                monitor.Listing = listing;
+                foreach (KeyValuePair<string, string> folder in root.Folders)
+                {
+                    if (!monitor.Folders.TryGetValue(folder.Key, out string before) || before != folder.Value)
+                    {
+                        if (!monitor.Changing.TryGetValue(folder.Key, out ChangingFolder changing))
+                        {
+                            changing = new ChangingFolder();
+                            monitor.Changing[folder.Key] = changing;
+                        }
+                        changing.ChangedAt = now;
+                    }
+                }
+                monitor.Folders = root.Folders;
+
+                foreach (string name in new List<string>(monitor.Changing.Keys))
+                {
+                    ChangingFolder changing = monitor.Changing[name];
+                    if (!root.Folders.ContainsKey(name))
+                    {
+                        monitor.Changing.Remove(name);
+                    }
+                    else
+                    {
+                        string files = ListTree(Path.Combine(monitor.RootPath, name));
+                        if (!changing.Listed || files != changing.Files)
+                        {
+                            changing.Listed = true;
+                            changing.Files = files;
+                            changing.ChangedAt = now;
+                            changed = true;
+                        }
+                        else if (now - changing.ChangedAt >= Quiet)
+                        {
+                            monitor.Changing.Remove(name);
+                        }
+                    }
+                }
+            }
+
+            if (changed)
+            {
                 monitor.ListingChanged = true;
             }
             else if (monitor.ListingChanged)
@@ -201,33 +245,63 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
 
     // Names, sizes and dates of the root's entries; folder dates change when something is
     // added to, renamed in or removed from them. Null when the root can't be listed.
-    private string ListRoot(string root)
+    private RootListing ListRoot(string root)
     {
-        string listing = null;
+        RootListing listing = null;
         try
         {
-            StringBuilder builder = new StringBuilder();
+            RootListing found = new RootListing();
             List<string> entries = new List<string>();
             foreach (FileDetails folder in _files.ListDirectories(root))
             {
-                entries.Add($"d|{folder.Name}|{folder.ModifiedAt}");
+                string entry = $"d|{folder.Name}|{folder.ModifiedAt}";
+                entries.Add(entry);
+                found.Folders[folder.Name] = entry;
             }
             foreach (FileDetails file in _files.ListFiles(root))
             {
                 entries.Add($"f|{file.Name}|{file.SizeBytes}|{file.ModifiedAt}");
             }
             entries.Sort(StringComparer.Ordinal);
-            foreach (string entry in entries)
-            {
-                builder.Append(entry).Append('\n');
-            }
-            listing = _files.DirectoryExists(root) ? builder.ToString() : null;
+            found.Text = string.Join('\n', entries);
+            listing = _files.DirectoryExists(root) ? found : null;
         }
-        catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
         {
             listing = null;
         }
         return listing;
+    }
+
+    // Names, sizes and dates of everything under a folder. Null when it can't be listed.
+    private string ListTree(string folder)
+    {
+        string listing = null;
+        try
+        {
+            List<string> entries = new List<string>();
+            AddTree(folder, "", entries);
+            entries.Sort(StringComparer.Ordinal);
+            listing = string.Join('\n', entries);
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+        {
+            listing = null;
+        }
+        return listing;
+    }
+
+    private void AddTree(string folder, string prefix, List<string> entries)
+    {
+        foreach (FileDetails file in _files.ListFiles(folder))
+        {
+            entries.Add($"f|{prefix}{file.Name}|{file.SizeBytes}|{file.ModifiedAt}");
+        }
+        foreach (FileDetails child in _files.ListDirectories(folder))
+        {
+            entries.Add($"d|{prefix}{child.Name}|{child.ModifiedAt}");
+            AddTree(Path.Combine(folder, child.Name), $"{prefix}{child.Name}/", entries);
+        }
     }
 
     // Brings the monitors in line with the libraries: new ones start, removed ones stop, and
@@ -237,10 +311,7 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
         Dictionary<long, LibraryData> current = new Dictionary<long, LibraryData>();
         foreach (LibraryData library in _libraries.GetAll())
         {
-            if (library.Type == LibraryType.Books)
-            {
-                current[library.Id] = library;
-            }
+            current[library.Id] = library;
         }
 
         foreach (long id in new List<long>(_monitors.Keys))
@@ -280,10 +351,9 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
             try
             {
                 monitor.Watch = _files.Watch(library.RootPath, () => monitor.Touch(_time.GetUtcNow()), e => WatcherFailed(monitor, e));
-                monitor.Mode = ChangeDetection.Watcher;
                 _log.Info($"Library \"{library.Name}\": watching {library.RootPath} for changes ({type})");
             }
-            catch (Exception e) when (e is System.IO.IOException || e is ArgumentException || e is UnauthorizedAccessException
+            catch (Exception e) when (e is IOException || e is ArgumentException || e is UnauthorizedAccessException
                 || e is PlatformNotSupportedException)
             {
                 _log.Warn($"Library \"{library.Name}\": can't watch {library.RootPath} ({e.Message}), "
@@ -296,8 +366,9 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
 
     private void StartListing(LibraryWatch monitor)
     {
-        monitor.Mode = ChangeDetection.Listing;
-        monitor.Listing = ListRoot(monitor.RootPath);
+        RootListing root = ListRoot(monitor.RootPath);
+        monitor.Listing = root?.Text;
+        monitor.Folders = root?.Folders ?? monitor.Folders;
         monitor.LastListedAt = _time.GetUtcNow();
     }
 
@@ -316,12 +387,16 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
         public LibraryData Library { get; set; }
         // The root it was started on; a different root starts a new watch.
         public string RootPath { get; set; }
-        public ChangeDetection Mode { get; set; }
+        // The file watcher; null when the root is listed instead.
         public IDisposable Watch { get; set; }
-        // Listing mode only (touched by the tick only).
+        // When listing only (touched by the tick only).
         public string Listing { get; set; }
         public bool ListingChanged { get; set; }
         public DateTimeOffset LastListedAt { get; set; }
+        // The root's folders as last listed, by name.
+        public Dictionary<string, string> Folders { get; set; } = new Dictionary<string, string>();
+        // The top folders whose files are being listed too, by name.
+        public Dictionary<string, ChangingFolder> Changing { get; } = new Dictionary<string, ChangingFolder>();
 
         // From the watcher's thread.
         public void Touch(DateTimeOffset now)
@@ -351,5 +426,21 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
         {
             Watch?.Dispose();
         }
+    }
+
+    private sealed class RootListing
+    {
+        public string Text { get; set; }
+        // Each folder's entry in the listing, by name.
+        public Dictionary<string, string> Folders { get; } = new Dictionary<string, string>();
+    }
+
+    // A top folder that changed lately.
+    private sealed class ChangingFolder
+    {
+        // False until its files have been listed once.
+        public bool Listed { get; set; }
+        public string Files { get; set; }
+        public DateTimeOffset ChangedAt { get; set; }
     }
 }

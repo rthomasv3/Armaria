@@ -146,11 +146,6 @@ function scanLine(library) {
   return `Last scanned ${ago(lastScan.finishedAt)}: ${counts.length ? counts.join(', ') : 'no changes'}`;
 }
 
-const detection = {
-  watcher: 'Watching for changes',
-  listing: 'Checking every minute (network share)',
-};
-
 // "10,000 books"; only a Comics library names its type ("Comics, 12 books").
 function summary(library) {
   const count = `${library.bookCount.toLocaleString()} ${library.bookCount === 1 ? 'book' : 'books'}`;
@@ -178,7 +173,6 @@ function summary(library) {
           <p class="text-body" :class="library.scan.state === 'idle' ? 'text-on-surface-muted' : 'text-accent'" aria-live="polite">
             {{ scanLine(library) }}
           </p>
-          <p v-if="detection[library.scan.changeDetection]" class="text-secondary">{{ detection[library.scan.changeDetection] }}</p>
         </div>
         <div class="flex items-center gap-2">
           <Button

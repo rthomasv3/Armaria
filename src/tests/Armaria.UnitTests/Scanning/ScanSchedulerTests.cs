@@ -3,7 +3,6 @@ using System.Linq;
 using Armaria.Server;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Scanning;
-using Armaria.Server.Scanning.Models;
 using Armaria.UnitTests.Fakes;
 using Xunit;
 
@@ -51,7 +50,6 @@ public sealed class ScanSchedulerTests
         ScanScheduler scheduler = Create();
         scheduler.Tick();
 
-        Assert.Equal(ChangeDetection.Watcher, scheduler.GetChangeDetection(_id));
         Assert.Contains(_log.Entries, e => e.Message == "Library \"Books\": watching /library/Books for changes (ext4)");
         FakeFileSystem.FakeWatch watch = _files.Watches[Root];
 
@@ -86,7 +84,6 @@ public sealed class ScanSchedulerTests
         ScanScheduler scheduler = Create();
         scheduler.Tick();
 
-        Assert.Equal(ChangeDetection.Listing, scheduler.GetChangeDetection(_id));
         Assert.Empty(_files.Watches);
         Assert.Contains(_log.Entries, e => e.Message == "Library \"Books\": cifs detected at /library/Books, falling back to listing change detection (every 60 s)");
 
@@ -118,14 +115,108 @@ public sealed class ScanSchedulerTests
     }
 
     [Fact]
+    public void Share_AFileStillBeingCopied_HoldsTheScanBack()
+    {
+        _files.FileSystemType = "cifs";
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+        string file = Root + "/Dune Messiah/Dune Messiah.epub";
+
+        // The new folder shows in the root's listing; the file growing inside it doesn't.
+        _files.WriteAllBytes(file, new byte[1]);
+        Advance(60);
+        _files.WriteAllBytes(file, new byte[2]);
+        Advance(60);
+        _files.WriteAllBytes(file, new byte[3]);
+        Advance(60);
+        Assert.Empty(_queue.Requests);
+
+        Advance(60);
+        Assert.Equal(new[] { (_id, "library folder changed") }, _queue.Requests);
+    }
+
+    [Fact]
+    public void Share_AFileThatChangesAfterTheScan_IsScannedAgain()
+    {
+        _files.FileSystemType = "cifs";
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+        string file = Root + "/Dune Messiah/Dune Messiah.epub";
+
+        _files.WriteAllBytes(file, new byte[1]);
+        Advance(60);
+        Advance(60);
+        Assert.Single(_queue.Requests);
+
+        // A copy that had its full size from the start, and sets the file's date when it ends.
+        Advance(60);
+        Advance(60);
+        _files.ModifiedTimes[file] = 5000;
+        Advance(60);
+        Assert.Single(_queue.Requests);
+        Advance(60);
+        Assert.Equal(2, _queue.Requests.Count);
+    }
+
+    [Fact]
+    public void Share_AFolderThatHasGoneQuiet_IsNoLongerListedInside()
+    {
+        _files.FileSystemType = "cifs";
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+        string file = Root + "/Dune Messiah/Dune Messiah.epub";
+
+        _files.WriteAllBytes(file, new byte[1]);
+        Advance(60);
+        Advance(60);
+        for (int minute = 0; minute < 10; minute++)
+        {
+            Advance(60);
+        }
+
+        _files.ModifiedTimes[file] = 5000;
+        Advance(60);
+        Advance(60);
+        Assert.Single(_queue.Requests);
+    }
+
+    [Fact]
+    public void Share_ThatGoesAwayAndComesBack_IsScanned_WithoutEveryFolderLookingNew()
+    {
+        _files.FileSystemType = "cifs";
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+
+        _files.FailList = true;
+        Advance(60);
+        Advance(60);
+        Assert.Single(_queue.Requests);
+
+        _files.FailList = false;
+        Advance(60);
+        Advance(60);
+        Assert.Equal(2, _queue.Requests.Count);
+
+        // Dune was there before, so it isn't listed inside: a change in it goes unseen.
+        _files.ModifiedTimes[Root + "/Dune/Dune.epub"] = 5000;
+        Advance(60);
+        Advance(60);
+        Assert.Equal(2, _queue.Requests.Count);
+    }
+
+    [Fact]
     public void WatcherThatCantStart_FallsBackToListing()
     {
         _files.FailWatch = true;
         ScanScheduler scheduler = Create();
         scheduler.Tick();
 
-        Assert.Equal(ChangeDetection.Listing, scheduler.GetChangeDetection(_id));
         Assert.Contains(_log.Entries, e => e.Message.StartsWith("Library \"Books\": can't watch /library/Books (inotify limit reached)"));
+
+        _files.WriteAllBytes(Root + "/Dune Messiah/Dune Messiah.epub", new byte[1]);
+        Advance(60);
+        Advance(60);
+        Assert.Equal(new[] { (_id, "library folder changed") }, _queue.Requests);
     }
 
     [Fact]
@@ -166,17 +257,49 @@ public sealed class ScanSchedulerTests
         scheduler.LibraryRemoved(_id);
         scheduler.Tick();
         Assert.True(_files.Watches["/library/Novels"].Disposed);
-        Assert.Equal(ChangeDetection.None, scheduler.GetChangeDetection(_id));
     }
 
     [Fact]
-    public void ComicsLibraries_AreNotWatched()
+    public void ComicsLibrary_IsWatched_AndScannedOnceChangesSettle()
     {
-        long manga = _libraries.Add(new LibraryData { Name = "Manga", RootPath = "/library/Manga", Type = LibraryType.Comics });
+        long manga = AddManga();
         ScanScheduler scheduler = Create();
         scheduler.Tick();
 
-        Assert.Equal(ChangeDetection.None, scheduler.GetChangeDetection(manga));
+        Assert.Contains(_log.Entries, e => e.Message == "Library \"Manga\": watching /library/Manga for changes (ext4)");
+
+        _files.Watches[MangaRoot].Changed();
+        Advance(65);
+
+        Assert.Equal(new[] { (manga, "files changed") }, _queue.Requests);
+    }
+
+    [Fact]
+    public void ComicsLibrary_OnAShare_IsListed_AndANewVolumeInASeriesIsFound()
+    {
+        _files.FileSystemType = "cifs";
+        long manga = AddManga();
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+
+        Assert.Empty(_files.Watches);
+
+        // A new volume in a series folder changes that folder's date.
+        _files.WriteAllBytes(MangaRoot + "/One Piece/One Piece v02.cbz", new byte[1]);
+        _files.ModifiedTimes[MangaRoot + "/One Piece"] = 5000;
+        Advance(60);
+        Assert.Empty(_queue.Requests);
+        Advance(60);
+
+        Assert.Equal(new[] { (manga, "library folder changed") }, _queue.Requests);
+    }
+
+    private const string MangaRoot = "/library/Manga";
+
+    private long AddManga()
+    {
+        _files.WriteAllBytes(MangaRoot + "/One Piece/One Piece v01.cbz", new byte[1]);
+        return _libraries.Add(new LibraryData { Name = "Manga", RootPath = MangaRoot, Type = LibraryType.Comics });
     }
 
     private ScanScheduler _scheduler;

@@ -36,7 +36,6 @@ public sealed class ScanApiTests
         JsonElement first = await WaitForScanAsync(server, id, 0);
         Assert.Equal("complete", first.GetProperty("lastScan").GetProperty("result").GetString());
         Assert.Equal(1, first.GetProperty("lastScan").GetProperty("added").GetInt32());
-        Assert.Equal("watcher", first.GetProperty("changeDetection").GetString());
 
         SampleFiles.Epub(Path.Combine(root, "Mary Shelley", "Frankenstein", "Frankenstein.epub"),
             new SampleFiles.Book { Title = "Frankenstein", Author = "Mary Shelley" });

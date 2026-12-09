@@ -22,9 +22,9 @@ export function updateLibrary(id, name, rootPath) {
 }
 
 // Admin only. GET /api/libraries/v1/{id}/scan -> { state: idle | queued | scanning,
-// changeDetection: watcher | listing | none, lastScan: null | { startedAt, finishedAt,
-// result, added, changed, moved, regrouped, nowMissing, returned, removedBooks,
-// removedMissing, problems } }. lastScan is kept in memory (null after a restart).
+// lastScan: null | { startedAt, finishedAt, result, added, changed, moved, regrouped,
+// nowMissing, returned, removedBooks, removedMissing, problems } }. lastScan is kept in
+// memory (null after a restart).
 export function getScanStatus(id) {
   return apiGet(`/api/libraries/v1/${id}/scan`);
 }
