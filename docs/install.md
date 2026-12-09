@@ -89,6 +89,18 @@ volumes:
 Then mount it in the service with `- armaria-library:/library:ro`, in place of
 `./library`.
 
+### Fedora, RHEL and Podman
+
+Two changes to `compose.yaml` are needed on these:
+
+- **With SELinux (Fedora, RHEL and their relatives), add `z` to a folder you mount from
+  the host:** `./library:/library:ro,z`. Without it the container isn't allowed to read
+  the folder at all. `z` gives the folder a label that lets containers in, so use it on
+  your library folder, not on a whole home or system folder. Named volumes, like `armaria-data`, don't need it.
+- **With Podman, give the image's full name:** `docker.io/rthomasv3/armaria:1`. Podman
+  doesn't assume Docker Hub the way Docker does, so the short name makes it ask which
+  registry you mean, or fail when it can't ask.
+
 ## 3. Create the admin account
 
 Open Armaria in a browser. The first page asks for a **setup code**, a username and a
@@ -111,25 +123,30 @@ it, set `ARMARIA_SETUP_CODE` (see below); it's ignored once the admin exists.
 
 ## 4. Add your libraries
 
-In **Settings → Libraries**, choose **Add library**. A library is a folder and a type:
+In **Settings → Libraries**, choose **Add library**. A library has a name, a folder and a
+type:
 
 - **Books**: EPUB, AZW3, MOBI and PDF, organized by title.
 - **Comics**: CBZ and PDF, organized by series. Manga goes here too.
 
-Pick the folder (for example `/library/Books`), and Armaria scans it straight away. Books
-appear as they're found; covers fill in over the next minutes. Libraries can't overlap, and
-a library's type can't be changed after it's added.
+Pick the folder (for example `/library/Books`), and Armaria scans it straight away. The
+first scan reads every file before any book shows up, which takes a while for a big
+library or a network share. Then the books appear, and covers fill in over the next
+minutes. Libraries can't overlap, and a library's type can't be changed after it's added.
 
 After that, new files are found on their own: within a minute or so for a folder on the
 server's own disk (a file watcher), and within a few minutes on a network share. A network
-share can't report changes, so Armaria lists the library's top folder every minute: a new
+share can't report changes (nor can a FUSE mount, such as mergerfs or an Unraid user
+share), so there Armaria lists the library's top folder every minute: a new
 author or series folder shows up there, and so does a new book in an existing author
 folder, since that changes the folder's date. A file added deeper than that waits for the
 next scheduled scan. Every library is scanned when the server starts and then every hour,
 and **Scan** in **Settings → Libraries** scans one straight away.
 
-Files Armaria can't import (DRM, a password-protected PDF, an unsupported format, a damaged
-file, a name that doesn't fit the rules) are listed in **Settings → Logs**, with the reason.
+Files Armaria can't import (DRM, a password-protected PDF, a format it doesn't read, a
+damaged file, a comic nested too deep in folders) are listed in **Settings → Logs** with
+the reason: search there for "Can't import". The full list is in
+[Libraries](libraries.md#files-that-arent-imported).
 
 ## Settings
 
@@ -151,13 +168,19 @@ services:
 | `ARMARIA_SETUP_CODE` | generated | The first-run setup code. Ignored once the admin account exists, so it's harmless to leave set. |
 | `ARMARIA_CONTACT_EMAIL` | none | Your email address, sent to Open Library with metadata lookups. Open Library then allows 3 requests a second instead of 1, and can reach you if something goes wrong. |
 | `ARMARIA_SCAN_INTERVAL` | `60` | Minutes between scheduled scans of every library. `0` turns them off (new files are still found as described above). |
-| `ARMARIA_LOG_LEVEL` | `info` | How much goes in the log: `debug`, `info`, `warn` or `error`. |
+| `ARMARIA_LOG_LEVEL` | `info` | How much goes in the log: `debug`, `info`, `warn` or `error`. `warn` and `error` leave out routine lines, such as who signed in. |
 | `ARMARIA_LOG_RETENTION_DAYS` | `30` | Days of daily log files to keep. |
 
 A value that isn't valid is ignored, with a warning in the log, and the default is used.
 
-`ARMARIA_DATA_DIR` sets where the data folder is when you run the server outside a
-container; in the container it's always `/data`.
+`ARMARIA_DATA_DIR` moves the data folder. In the container it's `/data` unless you set
+this, and there's no reason to: mount your volume at `/data`.
+
+**What Armaria contacts.** The server reaches the internet for one thing:
+[Open Library](https://openlibrary.org), to look up books by ISBN after a scan, and when
+you use Identify or choose an Open Library cover. It sends the ISBN or your search, and
+your email address only if you set `ARMARIA_CONTACT_EMAIL`. There's no setting to turn the
+lookups off.
 
 ## A fuller example
 

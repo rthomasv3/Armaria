@@ -8,9 +8,10 @@ Armaria never changes, moves or deletes the files in a library. Everything it le
 in its own database, and editing a book in the app doesn't touch its files.
 
 The naming rules below are strict, on purpose: Armaria doesn't guess at names that don't
-follow them. A file that's named wrong is either a book of its own (Books) or listed in
-**Settings → Logs** with the reason (Comics), and renaming it puts it right on the next
-scan.
+follow them. A file that doesn't follow them usually still shows up, just not where you
+meant: as a book of its own, a comic Special, or an edition you didn't intend. Only comics
+in folders nested too deep are skipped, and listed in **Settings → Logs**. Renaming puts it
+right on the next scan.
 
 ## Books libraries
 
@@ -42,8 +43,15 @@ Books/
 - Names are matched ignoring case.
 
 **The book's details come from the file**, not its name: the title, authors, series,
-description, cover and so on that are stored inside the EPUB, AZW3, MOBI or PDF. The file's
-name is only used as the title when the file has none.
+description, cover and so on that are stored inside it. The file's name is only used as the
+title when the file has none.
+
+- An EPUB can hold all of these. A MOBI or AZW3 has no series.
+- A PDF gives only its title, author and page count. Armaria never takes a cover or an
+  ISBN from a PDF, so a PDF has no cover until you choose one with **Change cover** or
+  **Identify**.
+- When a book has several files, its title, authors, series and description come from the
+  first one imported. Found together, that's the Standard edition's, EPUB first.
 
 ### Files that aren't in a book's folder
 
@@ -124,12 +132,20 @@ At most four levels, with the series folder directly in the library's folder:
 |---|---|
 | `Series/file` | the series' Standard edition |
 | `Series/Edition/file` | another edition of the whole series, such as `Berserk/Deluxe/` |
-| `Series/Vol 01/file` | a volume folder: the files in it are volume 1 (usually its chapters) |
+| `Series/Vol 01/file` | a volume folder: the chapters of volume 1 |
 | `Series/Edition/Vol 01/file` | both |
 | `file` | a file directly in the library's folder (below) |
 
 - **A subfolder named like a volume** (`Vol 01`, `Vol. 01`, `Volume 1`, `v01`,
-  `One Piece v01`) is a volume folder. Any other subfolder name is a series edition.
+  `One Piece v01`) is a volume folder. A file in it gets that volume number unless its own
+  name has a volume or issue number, which wins. Give every file in it a chapter number:
+  files with no number at all are each taken for the volume itself, and become one book
+  with several files.
+- **Any other subfolder name is a series edition,** whatever you meant by it:
+  `Series/Extras/` and `Series/Chapter 1/` are editions called "Extras" and "Chapter 1".
+- **Nothing goes above the series folder.** In `Marvel/X-Men/X-Men #001.cbz` the series is
+  "Marvel" and "X-Men" is an edition of it. For a publisher level, make a library per
+  publisher.
 - **Series editions** are different printings of a whole series that don't line up volume
   for volume (Standard vs. Deluxe). Each has its own volumes and reading progress. Files
   directly in the series folder are the **Standard** edition; a `Standard/` subfolder
@@ -142,13 +158,14 @@ At most four levels, with the series folder directly in the library's folder:
   whose series names come out the same are one series, wherever they are: loose
   `Akira v01.cbz` and `Akira v02.cbz` are the series "Akira", and they join an `Akira/`
   folder if there is one.
-- **One-shots:** `Watchmen.cbz` on its own is a series of one, and its tile opens the book
-  directly. To keep two printings of a one-shot, use folders: `Watchmen/Watchmen.cbz` and
-  `Watchmen/Absolute/Watchmen.cbz`.
+- **One-shots:** `Watchmen.cbz` on its own is a series of one, and its tile opens the
+  book's page instead of a series page. To keep two printings of a one-shot, use folders:
+  `Watchmen/Watchmen.cbz` and `Watchmen/Absolute/Watchmen.cbz` are a series with two
+  editions.
 
 ### Specials
 
-A file with no number in its name (and none in its ComicInfo) is a **Special**: it's
+A file with no number in its name, its volume folder or its ComicInfo is a **Special**: it's
 listed after the numbered books on the series page, sorted by title. In a name with no
 number, ` - ` is just part of the title: `Berserk - Prototype.cbz` is a Special called
 "Berserk - Prototype". Setting a number on it in the app moves it into the main order.
@@ -161,7 +178,7 @@ and language. **`Manga` set to `YesAndRightToLeft` makes the volume read right t
 
 ComicInfo's `Volume` and `Number` are only used when the file name and folders have no
 number at all, because tagging tools put the volume in `Number` as often as the chapter.
-The name always wins.
+`Volume` is then the volume and `Number` the chapter. The name always wins.
 
 Comics aren't looked up online automatically, but you can use **Identify** on one (see
 [Where details come from](#where-details-come-from)).
@@ -172,18 +189,19 @@ Comics aren't looked up online automatically, but you can use **Identify** on on
 on [Open Library](https://openlibrary.org) in the background and **fills in only what's
 missing**: description, genres, tags, publisher, year, page count, and the cover if the
 file has none. It never changes the title, authors or series, and once a book has been
-found (or not found) it isn't looked up again on its own. Books without an ISBN (most PDFs
-and many homemade EPUBs) keep what's in the file. For those, or to correct a wrong match,
+found (or not found) it isn't looked up again on its own. Books without an ISBN (every
+PDF, and many homemade EPUBs) keep what's in the file. For those, or to correct a wrong match,
 use **Identify** on the book's page: it searches Open Library and takes the title,
 description, genres and edition details from the match you pick (authors, series and tags
 are only filled in when the book has none).
 
-On a book's page you can also **Edit metadata**, **Change cover** (the file's own, Open
-Library's, or an image you upload) and **Refresh metadata**. None of these touch the file.
+From a book's page or its ⋮ menu you can also edit its details, **Change cover** (the
+file's own, Open Library's, or an image you upload) and **Refresh metadata**, which fetches
+the book's Open Library record again. None of these touch the file.
 
-Subjects become genres when they're in Armaria's genre list (Fantasy, Science Fiction,
-Mystery, Romance, Classics and so on, including common spellings like "Sci-Fi"), and tags
-otherwise.
+A file's subjects become genres when they're in Armaria's genre list (Fantasy, Science
+Fiction, Mystery, Romance, Classics and so on, including common spellings like "Sci-Fi")
+or match a genre you already have, and tags otherwise.
 
 **Comics:** from ComicInfo, or the file name when there's none. Armaria doesn't look
 comics up on its own, but **Identify**, **Edit metadata**, **Change cover** and **Refresh
@@ -205,23 +223,30 @@ so Identify is worth a try.
   - When two separate books are put in one folder as formats of the same book, the one
     Armaria added first is kept. The other file joins it, and the place you had in the
     other book is gone.
-- **Removed:** the book is hidden, and forgotten after 7 days unless the file comes back.
-  If a library's whole folder can't be reached (a share that's offline or not mounted),
-  nothing is marked missing.
+- **Removed:** a book with no files left is hidden, and forgotten after 7 days unless a
+  file comes back. A book that has lost one of several files stays, with that file shown
+  as "Missing from disk". If a library's whole folder can't be reached or is empty (a
+  share that's offline or not mounted), nothing is marked missing.
 - **Changed in place** (same path, new contents): it's the same book, with the same
-  progress.
-- **Copied:** a copy at another path is a separate book.
+  progress. Its details aren't read again, so re-tagging a file in Calibre or ComicTagger
+  doesn't change what Armaria shows. Use **Edit metadata** for that.
+- **Copied:** a copy is a file of its own, placed by its name like any other. Usually
+  that's a separate book, but `Dune/Dune - Copy.epub` is an edition called "Copy".
 
 ## Files that aren't imported
 
-These are listed in **Settings → Logs** with the reason, when they're first found and
-again whenever they change:
+These are listed in **Settings → Logs** with the reason, when they're first found, again
+whenever they change, and once more each time the server starts:
 
 - **DRM:** EPUBs with Adobe or Apple DRM, encrypted MOBI and AZW3. Font obfuscation, which
   many DRM-free EPUBs use, is fine.
 - **PDFs that need a password to open.** PDFs that only restrict printing or copying open
   normally.
-- **Formats Armaria doesn't read:** old Kindle AZW, KFX, DjVu, FB2, LIT, CBR, CB7.
+- **Formats Armaria doesn't read:** CBR and CB7 in any library, and old Kindle AZW, KFX,
+  DjVu, FB2 and LIT in a Books library. A Comics library ignores those five without a
+  message.
+- **CBZ files it can't show:** one with any page in AVIF, HEIC, JPEG XL, BMP or TIFF, or
+  with pages behind a zip password.
 - **Files in the wrong type of library:** a CBZ in a Books library, or an EPUB, AZW3 or
   MOBI in a Comics library.
 - **Damaged files,** and files still being copied: those import on a later scan, once
@@ -229,3 +254,4 @@ again whenever they change:
 
 Files and folders whose names start with `.` (`.DS_Store`, `.caltrash`) are skipped, and
 other files (`cover.jpg`, `metadata.opf`, `.nfo`, `.txt`) are ignored without a message.
+Folders that are symbolic links aren't followed.

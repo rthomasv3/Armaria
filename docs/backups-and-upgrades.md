@@ -87,5 +87,6 @@ database as it is. To undo an upgrade, go back to the image you had and restore 
 you made before upgrading.
 
 **The app on phones and computers updates itself.** After the server is upgraded, an
-installed app picks up the new version the next time it's opened. If a device still has
-the old one, **Settings → About** says so, with **Update now**.
+installed app downloads the new version the next time it's opened, and switches to it once
+the app has been closed and opened again. Until then **Settings → About** says the device
+has a different version, with **Update now** to switch straight away.

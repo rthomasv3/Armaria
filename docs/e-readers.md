@@ -23,13 +23,15 @@ remove one without touching the others.
 
 1. In Armaria, open **Settings → Devices** and choose **Add e-reader**.
 2. Give it a name, such as "Kobo". The name shows in your devices list and beside your
-   reading progress ("Last read on Kobo").
+   reading progress ("Last read yesterday on Kobo").
 3. Armaria shows your **username**, a **password**, the **OPDS catalog** address and the
-   **KOReader sync server** address, each with a Copy button.
+   **KOReader sync server** address, each with a Copy button. The addresses are the ones
+   your browser is using, so do this with Armaria open at the address the e-reader will
+   use: your HTTPS address, if you read away from home.
 
 **The password is shown only once.** Keep the dialog open until the e-reader is set up. If
-you lose it, choose **New password** on that e-reader's row: the old one stops working at
-once, and your reading history stays.
+you lose it, choose **New password** in that e-reader's ⋮ menu: the old one stops working
+at once, and your reading history stays.
 
 Give each e-reader its own password. The catalog and sync both use the same one.
 
@@ -41,6 +43,8 @@ Give each e-reader its own password. The catalog and sync both use the same one.
    - **Username:** your Armaria username
    - **Password:** the e-reader's password
 3. Tap the new catalog. You should see **Continue Reading** and one entry per library.
+   Each library lists what was recently added, all its books (or series, for comics),
+   authors and genres, and the catalog can be searched.
 
 Opening a book shows its formats. Tap one to download it to the e-reader, and KOReader
 offers to open it. Downloaded books then appear in KOReader's file browser like any other
@@ -112,13 +116,15 @@ download the zip again and copy its `armaria.koplugin` folder over the old one.
 
 ## Comics
 
-A comic volume in the catalog offers two choices:
+A CBZ volume in the catalog offers two choices:
 
 - **Stream:** pages are fetched one at a time, sized for the e-reader's screen, so nothing
   big is stored on it. Your place is saved as you turn pages, and reaching the last page
   marks the volume finished.
-- **Download (CBZ):** the whole file goes on the e-reader and syncs like a book. Big
-  volumes take a while over Wi-Fi and use space.
+- **Download:** the whole file goes on the e-reader and syncs like a book. Big volumes
+  take a while over Wi-Fi and use space.
+
+A comic that's a PDF can only be downloaded.
 
 **Manga direction is set in KOReader.** KOReader doesn't read the reading direction
 Armaria has for a series. For right-to-left manga, turn on **Invert page turn taps and
@@ -135,6 +141,17 @@ same either way, so sync isn't affected.
 | CBZ (downloaded) | Exact page | Exact page |
 | MOBI | Close (by percentage) | Not sent: KOReader stays where it is |
 
+- **Your place is in one file.** Sync matches the exact file, so formats don't share a
+  place: if you read a book's EPUB in the web app and download its PDF to the e-reader,
+  the e-reader starts from its own place, and what you read there replaces the EPUB's.
+  Read the same format on both.
+- **Exact means the same word,** in nearly every EPUB. Where a place can't be matched
+  (a chapter with broken markup, say), it falls back to the start of the chapter.
+- **MOBI is approximate, and needs the web app first.** Armaria places a MOBI from
+  KOReader's percentage, which it can only do once the book has been opened in the web
+  app. Before that, a place from KOReader is kept as the start of the book. A place read
+  in the web app is never sent to KOReader. Two KOReader e-readers do sync a MOBI exactly
+  with each other.
 - **Your place can land on the last line of the e-reader's page.** KOReader always shows
   the whole page that contains your place. Its pages break in different places from the web
   app's, so the first words of the web app's page can be anywhere on the e-reader's page,
@@ -146,8 +163,9 @@ same either way, so sync isn't affected.
   seen, so an e-reader left open at an old page doesn't take over. It's different once
   the e-reader has been offered a newer place and stays where it is (you answered No to
   "Sync to latest location?"): that page is then your place again.
-- **AZW3 books don't show in KOReader's catalog,** because KOReader can't open them. Other
-  OPDS apps see every format.
+- **AZW3 files aren't offered to KOReader,** which can't open them. A book shows its other
+  formats there, and a book that only has an AZW3 doesn't show at all. Other OPDS apps see
+  every format.
 
 ### Finishing a book
 
@@ -179,10 +197,12 @@ same either way, so sync isn't affected.
 
 - **The catalog shows an error or asks to sign in again:** check the address (ending
   `/opds`), your username and the e-reader's password. After 10 wrong passwords within a
-  minute, Armaria refuses sign-ins from that address for 15 minutes.
+  minute, Armaria refuses e-reader sign-ins from that network address for 15 minutes.
+  That covers every e-reader at the address, so one with an old password can lock out the
+  others.
 - **Sync login fails:** the address must end `/kosync`, and you need Login, not Register.
-- **You renamed your Armaria username:** e-readers sign in with it, so change it on each
-  e-reader too.
+- **Your Armaria username was changed** (an admin can do that in **Settings → Users**):
+  e-readers sign in with it, so change it on each e-reader too.
 - **You removed the e-reader in Settings → Devices:** its password stops working. Add it
   again for a new one.
 - **Behind Cloudflare, nothing loads on the e-reader but the web app works:** Cloudflare's

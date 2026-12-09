@@ -19,19 +19,31 @@ Cloudflare Tunnel. Examples for three of them follow.
 ## What any proxy needs to do
 
 - **Forward to port 8080** of the Armaria container.
+- **Give Armaria a host name of its own.** It has to be at the root of its address
+  (`https://books.example.com/`); it can't be served from a sub-path such as
+  `https://example.com/armaria/`.
 - **Pass WebSockets through.** The app gets live updates over a WebSocket at
   `/api/live/v1`.
+- **Keep the `Host` header as the browser sent it,** port included. Armaria refuses the
+  live-updates connection when it doesn't match the address in the browser; the rest of
+  the app still works, but pages stop updating on their own.
 - **Send `X-Forwarded-For` and `X-Forwarded-Proto`.** Armaria uses them to see each
   visitor's own address (sign-in limits and the log) and to know the visitor used HTTPS
   (the session cookie is then marked Secure). It only believes these headers from a private
   or local address: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`,
   `169.254.0.0/16` and their IPv6 equivalents. That covers a proxy on the same machine, on
-  the Docker network or on your home network, and stops anyone else from faking their
-  address. A proxy that reaches Armaria from a public address isn't believed.
+  the Docker network or on your home network, and means nobody on the internet can fake
+  their address. A proxy that reaches Armaria from any other address isn't believed, and
+  that includes Tailscale's `100.x` addresses.
+- **Keep port 8080 to the proxy.** Anything on your own network that can reach port 8080
+  directly skips HTTPS, and can send those headers itself. If the proxy is in the same
+  Compose file, leave out `ports:` altogether (as in
+  [A fuller example](install.md#a-fuller-example)); if it runs on the server itself,
+  publish the port only there: `"127.0.0.1:8080:8080"`.
 - **Allow request bodies up to 20 MB**, for cover images you upload.
 
-**To check it works:** sign in, then look at **Settings → Logs**. The sign-in line ends with
-the address you signed in from. If it shows the proxy's address instead of yours, the
+**To check it works:** sign in, then look at **Settings → Logs** (with `ARMARIA_LOG_LEVEL`
+at `info`, the default). The sign-in line ends with the address you signed in from. If it shows the proxy's address instead of yours, the
 forwarded headers aren't getting through.
 
 ## Caddy
@@ -69,7 +81,7 @@ server {
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
+        proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         # WebSockets
@@ -85,8 +97,8 @@ A tunnel gives you an HTTPS address without opening any ports: a small `cloudfla
 container connects out to Cloudflare, and Cloudflare sends visitors through it. You need a
 domain on Cloudflare.
 
-1. In the Cloudflare dashboard, create a tunnel (Zero Trust → Networks → Tunnels) and copy
-   its token.
+1. Create a tunnel in your Cloudflare account and copy its token. It's the kind
+   `cloudflared` runs from a token alone, with its routes kept at Cloudflare.
 2. Add `cloudflared` to your `compose.yaml`, with the token in an `.env` file next to it
    (`TUNNEL_TOKEN=...`):
 
@@ -100,8 +112,11 @@ domain on Cloudflare.
        restart: unless-stopped
    ```
 
-3. In the tunnel's settings, add a public hostname (for example `books.example.com`) whose
-   service is `http://armaria:8080`.
+3. Give the tunnel a route to Armaria: a hostname (for example `books.example.com`) and
+   the service it goes to, `http://armaria:8080`. `cloudflared` calls this an ingress
+   rule.
+
+Cloudflare's Tunnel documentation has the current steps for 1 and 3.
 
 Cloudflare passes WebSockets and the forwarded headers through, and `cloudflared` reaches
 Armaria over the Docker network, so its headers are believed.
