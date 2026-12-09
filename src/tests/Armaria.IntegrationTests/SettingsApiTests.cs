@@ -32,8 +32,9 @@ public sealed class SettingsApiTests
         JsonElement about = await ReadJson(await server.Client.GetAsync("/api/about/v1", Cancel));
 
         Assert.Equal(ServerVersion.Current, about.GetProperty("version").GetString());
-        // <Version>, with "+<commit>" unless it's a release build (Directory.Build.targets).
-        Assert.Matches(@"^\d+\.\d+\.\d+(\+[0-9A-Za-z.-]+)?$", ServerVersion.Current);
+        // <Version> ("1.2.0", or a pre-release's "1.2.0-rc.1"), with "+<commit>" unless it's a
+        // release build (Directory.Build.targets).
+        Assert.Matches(@"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$", ServerVersion.Current);
     }
 
     [Fact]
