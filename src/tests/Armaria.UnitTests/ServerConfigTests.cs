@@ -114,4 +114,25 @@ public sealed class ServerConfigTests
         Assert.Equal(minutes, config.ScanIntervalMinutes);
         Assert.Equal(warnings, config.Warnings.Count);
     }
+
+    [Theory]
+    [InlineData(null, true, 0)]
+    [InlineData("", true, 0)]
+    [InlineData("on", true, 0)]
+    [InlineData("off", false, 0)]
+    [InlineData(" OFF ", false, 0)]
+    // What an unquoted on / off in a compose file can arrive as.
+    [InlineData("False", false, 0)]
+    [InlineData("True", true, 0)]
+    [InlineData("no", false, 0)]
+    [InlineData("0", false, 0)]
+    [InlineData("1", true, 0)]
+    [InlineData("never", true, 1)]
+    public void UpdateCheck(string value, bool on, int warnings)
+    {
+        ServerConfig config = From(new Dictionary<string, string> { ["ARMARIA_DATA_DIR"] = "/d", ["ARMARIA_UPDATE_CHECK"] = value });
+
+        Assert.Equal(on, config.UpdateCheck);
+        Assert.Equal(warnings, config.Warnings.Count);
+    }
 }

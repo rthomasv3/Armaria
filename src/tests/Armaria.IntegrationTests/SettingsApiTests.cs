@@ -9,10 +9,12 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Armaria.Server;
 using Armaria.Server.DataAccess;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Services;
+using Armaria.Server.Updates;
 using Xunit;
 
 namespace Armaria.IntegrationTests;
@@ -35,6 +37,44 @@ public sealed class SettingsApiTests
         // <Version> ("1.2.0", or a pre-release's "1.2.0-rc.1"), with "+<commit>" unless it's a
         // release build (Directory.Build.targets).
         Assert.Matches(@"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$", ServerVersion.Current);
+    }
+
+    [Fact]
+    public async Task Update_TellsAdminsAboutANewerRelease()
+    {
+        using ServerFixture server = new ServerFixture();
+        (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
+        UpdateChecker checker = server.Services.GetRequiredService<UpdateChecker>();
+
+        JsonElement nothing = await ReadJson(await server.Client.GetAsync("/api/about/v1/update", Cancel));
+        Assert.Equal(JsonValueKind.Null, nothing.GetProperty("available").ValueKind);
+
+        server.Releases.Publish("99.0.0");
+        await checker.CheckOnce(Cancel);
+        JsonElement update = await ReadJson(await server.Client.GetAsync("/api/about/v1/update", Cancel));
+
+        Assert.Equal("99.0.0", update.GetProperty("available").GetProperty("version").GetString());
+        Assert.Equal("https://github.com/rthomasv3/Armaria/releases/tag/v99.0.0", update.GetProperty("available").GetProperty("url").GetString());
+    }
+
+    [Fact]
+    public async Task Update_IsForAdminsOnly()
+    {
+        using ServerFixture server = new ServerFixture();
+        (await server.CompleteSetupAsync(server.CreateClient())).EnsureSuccessStatusCode();
+        new UserRepository(server.ConnectionManager).Add(new UserData
+        {
+            Username = "reader",
+            PasswordHash = new PasswordHasher(PasswordHasher.DefaultIterations).Hash("reader-password"),
+            Role = UserRole.User,
+        });
+        HttpClient reader = server.CreateClient();
+        (await reader.PostAsJsonAsync("/api/sessions/v1",
+            new { username = "reader", password = "reader-password", installId = "reader-phone" }, Cancel)).EnsureSuccessStatusCode();
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.GetAsync("/api/about/v1/update", Cancel)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await reader.GetAsync("/api/about/v1", Cancel)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await server.CreateClient().GetAsync("/api/about/v1/update", Cancel)).StatusCode);
     }
 
     [Fact]

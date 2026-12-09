@@ -1,9 +1,11 @@
 <script setup>
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import { getAbout } from '@/api/about.js';
+import { getAbout, getUpdate } from '@/api/about.js';
 import NoticesDialog from '@/components/settings/NoticesDialog.vue';
+import { useSessionStore } from '@/stores/session.js';
 import Button from '@/ui/Button.vue';
 import TextButton from '@/ui/TextButton.vue';
+import TextLink from '@/ui/TextLink.vue';
 
 // Settings -> About: the app, the version the server is running (src/Directory.Build.props,
 // with the commit for anything but a release build) and its license, and the third-party
@@ -15,6 +17,13 @@ import TextButton from '@/ui/TextButton.vue';
 // now", which switches at once and loads the page again. The switch can take a while:
 // Chromium only lets the new version take over once the old one has been idle (up to about
 // 30 s), so it waits as long as it takes.
+//
+// Admins are also told when a release newer than the server's is out ("Armaria 1.2.0 is
+// available", with its release notes on GitHub): the server checks once a day, and this
+// asks it what it found.
+const session = useSessionStore();
+// { version, url } once the server says a newer release is out; null otherwise.
+const newRelease = ref(null);
 const deviceVersion = import.meta.env.APP_VERSION;
 // Null while loading; stays null if the server can't be reached (offline), when the header
 // shows this device's version and nothing is compared.
@@ -94,6 +103,13 @@ onMounted(async () => {
   if (differs.value) {
     checkForUpdate().catch(() => {});
   }
+  if (session.isAdmin) {
+    try {
+      newRelease.value = (await getUpdate()).available;
+    } catch {
+      // Not worth a message: About stays as it is.
+    }
+  }
 });
 </script>
 
@@ -107,6 +123,10 @@ onMounted(async () => {
           <span class="text-secondary">Version {{ loaded ? (serverVersion ?? deviceVersion) : '…' }} · MIT License</span>
         </div>
       </div>
+      <p v-if="newRelease" class="text-body">
+        Armaria {{ newRelease.version }} is available.
+        <TextLink :href="newRelease.url">Release notes</TextLink>
+      </p>
       <p class="text-body">
         Free and open source. View the
         <TextButton @click="noticesOpen = true">third-party notices</TextButton>

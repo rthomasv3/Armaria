@@ -12,6 +12,7 @@ using Armaria.Server.DataAccess.Migrations;
 using Armaria.Server.Logging;
 using Armaria.Server.Metadata.Abstractions;
 using Armaria.Server.Storage;
+using Armaria.Server.Updates.Abstractions;
 using Armaria.UnitTests.Fakes;
 using Xunit;
 
@@ -42,6 +43,9 @@ public sealed class ServerFixture : IDisposable
     // What metadata lookups get back: nothing is found unless a test adds matches.
     public FakeMetadataSource Metadata { get; } = new FakeMetadataSource();
 
+    // What the update check gets back: no release is out unless a test publishes one.
+    public FakeReleaseSource Releases { get; } = new FakeReleaseSource();
+
     public ServerFixture()
     {
         TempRoot = Path.Combine(Path.GetTempPath(), $"armaria-it-{Guid.NewGuid():N}");
@@ -62,9 +66,13 @@ public sealed class ServerFixture : IDisposable
         // The real log, writing data/logs files; the console copy is dropped to keep test
         // output readable.
         _log = new LogService(config, new FileSystem(), TimeProvider.System, TextWriter.Null);
-        // Metadata lookups never reach Open Library from tests.
+        // Metadata lookups never reach Open Library from tests, nor the update check GitHub.
         _app = ServerApp.Create(config, ConnectionManager, _log, new[] { "--webroot", WebRoot },
-            services => services.AddSingleton<IMetadataSource>(Metadata));
+            services =>
+            {
+                services.AddSingleton<IMetadataSource>(Metadata);
+                services.AddSingleton<IReleaseSource>(Releases);
+            });
         _app.Urls.Add("http://127.0.0.1:0");
         _app.StartAsync().GetAwaiter().GetResult();
 

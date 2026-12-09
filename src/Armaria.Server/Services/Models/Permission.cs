@@ -15,4 +15,7 @@ public enum Permission
 
     // Add, rename, change the role of, reset the password of and delete other users.
     ManageUsers,
+
+    // Be told that a newer release of Armaria is out.
+    ViewUpdates,
 }

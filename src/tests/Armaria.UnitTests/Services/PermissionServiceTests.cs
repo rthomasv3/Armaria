@@ -33,4 +33,13 @@ public sealed class PermissionServiceTests
         Assert.True(permissions.Can(new UserData { Role = UserRole.Admin }, Permission.ManageUsers));
         Assert.False(permissions.Can(new UserData { Role = UserRole.User }, Permission.ManageUsers));
     }
+
+    [Fact]
+    public void ViewUpdates_AdminOnly()
+    {
+        PermissionService permissions = new PermissionService();
+
+        Assert.True(permissions.Can(new UserData { Role = UserRole.Admin }, Permission.ViewUpdates));
+        Assert.False(permissions.Can(new UserData { Role = UserRole.User }, Permission.ViewUpdates));
+    }
 }

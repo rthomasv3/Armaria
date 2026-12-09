@@ -193,17 +193,23 @@ services:
 | `ARMARIA_SCAN_INTERVAL` | `60` | Minutes between scheduled scans of every library. `0` turns them off (new files are still found as described above). |
 | `ARMARIA_LOG_LEVEL` | `info` | How much goes in the log: `debug`, `info`, `warn` or `error`. `warn` and `error` leave out routine lines, such as who signed in. |
 | `ARMARIA_LOG_RETENTION_DAYS` | `30` | Days of daily log files to keep. |
+| `ARMARIA_UPDATE_CHECK` | `on` | Once a day, the server asks GitHub whether a newer release of Armaria is out, and tells admins in **Settings → About**. `off` stops it. |
 
 A value that isn't valid is ignored, with a warning in the log, and the default is used.
 
 `ARMARIA_DATA_DIR` moves the data folder. In the container it's `/data` unless you set
 this, and there's no reason to: mount your volume at `/data`.
 
-**What Armaria contacts.** The server reaches the internet for one thing:
-[Open Library](https://openlibrary.org), to look up books by ISBN after a scan, and when
-you use Identify or choose an Open Library cover. It sends the ISBN or your search, and
-your email address only if you set `ARMARIA_CONTACT_EMAIL`. There's no setting to turn the
-lookups off.
+**What Armaria contacts.** The server reaches the internet for two things:
+
+- [Open Library](https://openlibrary.org), to look up books by ISBN after a scan, and when
+  you use Identify or choose an Open Library cover. It sends the ISBN or your search, and
+  your email address only if you set `ARMARIA_CONTACT_EMAIL`. There's no setting to turn
+  the lookups off.
+- GitHub, to ask whether a newer release of Armaria is out: once when the server starts,
+  then once a day. The request carries nothing about your server, your library or the
+  people using it, not even the version you run. `ARMARIA_UPDATE_CHECK: "off"` turns it
+  off.
 
 ## A fuller example
 

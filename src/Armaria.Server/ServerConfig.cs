@@ -39,6 +39,12 @@ public sealed class ServerConfig
     // Library allows 3 requests a second instead of 1. Null when unset (anonymous).
     public string ContactEmail { get; set; }
 
+    // ARMARIA_UPDATE_CHECK: on (default) or off. On, the server asks GitHub once a day
+    // whether a newer release of Armaria is out, and tells admins in Settings -> About.
+    // true / false, yes / no and 1 / 0 mean the same: an unquoted off in a compose file
+    // reaches the server as "false" or "False" with some compose tools.
+    public bool UpdateCheck { get; set; } = true;
+
     // The reader's dictionary (WordNet 3.1), read-only, shipped beside the server binary.
     public string DictionaryPath { get; set; } = Path.Combine(AppContext.BaseDirectory, "Dictionary", "wordnet.sqlite");
 
@@ -122,6 +128,21 @@ public sealed class ServerConfig
             else
             {
                 config.Warnings.Add("ARMARIA_CONTACT_EMAIL doesn't look like an email address; metadata lookups stay anonymous (1 request a second).");
+            }
+        }
+
+        string updateCheck = variable("ARMARIA_UPDATE_CHECK");
+        if (!string.IsNullOrWhiteSpace(updateCheck))
+        {
+            string choice = updateCheck.Trim().ToLowerInvariant();
+            bool on = choice == "on" || choice == "true" || choice == "yes" || choice == "1";
+            if (on || choice == "off" || choice == "false" || choice == "no" || choice == "0")
+            {
+                config.UpdateCheck = on;
+            }
+            else
+            {
+                config.Warnings.Add($"ARMARIA_UPDATE_CHECK \"{updateCheck}\" isn't on or off; using on.");
             }
         }
 

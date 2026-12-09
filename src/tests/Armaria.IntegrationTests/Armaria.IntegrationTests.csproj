@@ -14,6 +14,7 @@
   <ItemGroup>
     <!-- Shared with the unit tests: the fake metadata source the server gets in tests. -->
     <Compile Include="..\Armaria.UnitTests\Fakes\FakeMetadataSource.cs" Link="Fakes\FakeMetadataSource.cs" />
+    <Compile Include="..\Armaria.UnitTests\Fakes\FakeReleaseSource.cs" Link="Fakes\FakeReleaseSource.cs" />
     <!-- The book, comic and PDF builders, for SampleFiles. -->
     <Compile Include="..\Armaria.UnitTests\Formats\TestBooks.cs" Link="Formats\TestBooks.cs" />
     <Compile Include="..\Armaria.UnitTests\Formats\TestComics.cs" Link="Formats\TestComics.cs" />

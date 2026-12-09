@@ -57,6 +57,9 @@ progress.
 
 ## Upgrading
 
+**Settings → About** tells admins when a newer release is out; the server checks once a
+day.
+
 1. Read the release notes on the
    [releases page](https://github.com/rthomasv3/Armaria/releases) (also in
    [CHANGELOG.md](../CHANGELOG.md)).

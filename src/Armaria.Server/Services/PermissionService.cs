@@ -16,6 +16,7 @@ public sealed class PermissionService : IPermissionService
             case Permission.ManageLibraries:
             case Permission.ViewLogs:
             case Permission.ManageUsers:
+            case Permission.ViewUpdates:
                 allowed = user.Role == UserRole.Admin;
                 break;
             case Permission.EditMetadata:

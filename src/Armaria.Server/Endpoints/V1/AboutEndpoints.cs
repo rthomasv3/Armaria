@@ -2,7 +2,11 @@ using System.IO;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Armaria.Server.Endpoints.Auth;
 using Armaria.Server.Endpoints.V1.Responses;
+using Armaria.Server.Services.Models;
+using Armaria.Server.Updates.Abstractions;
+using Armaria.Server.Updates.Models;
 
 namespace Armaria.Server.Endpoints.V1;
 
@@ -14,12 +18,28 @@ public static class AboutEndpoints
         RouteGroupBuilder group = app.MapGroup("/api/about/v1");
         group.MapGet("", GetAbout);
         group.MapGet("/notices", GetNotices);
+        group.MapGet("/update", GetUpdate).RequirePermission(Permission.ViewUpdates);
     }
 
     // GET /api/about/v1 -> { version }
     public static IResult GetAbout()
     {
         IResult result = Results.Ok(new AboutResponse { Version = ServerVersion.Current });
+        return result;
+    }
+
+    // GET /api/about/v1/update -> { available: null | { version, url } }: the newer release
+    // the update check last found (UpdateChecker), with the page of its release notes.
+    // Admins only.
+    public static IResult GetUpdate(IUpdateStatus updates)
+    {
+        AvailableRelease available = updates.Available;
+        UpdateResponse response = new UpdateResponse();
+        if (available != null)
+        {
+            response.Available = new AvailableUpdateResponse { Version = available.Version, Url = available.Url };
+        }
+        IResult result = Results.Ok(response);
         return result;
     }
 

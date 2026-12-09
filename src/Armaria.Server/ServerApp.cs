@@ -26,6 +26,8 @@ using Armaria.Server.Services.Abstractions;
 using Armaria.Server.Services.Search;
 using Armaria.Server.Storage;
 using Armaria.Server.Storage.Abstractions;
+using Armaria.Server.Updates;
+using Armaria.Server.Updates.Abstractions;
 
 namespace Armaria.Server;
 
@@ -133,6 +135,13 @@ public static class ServerApp
         builder.Services.AddSingleton<LookupWorker>();
         builder.Services.AddSingleton<ILookupQueue>(services => services.GetRequiredService<LookupWorker>());
         builder.Services.AddHostedService(services => services.GetRequiredService<LookupWorker>());
+
+        // Updates: whether a newer release is out, asked at startup and once a day.
+        builder.Services.AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(GitHubReleaseSource.CreateHttpClient()));
+        builder.Services.AddSingleton(services => new UpdateChecker(
+            services.GetRequiredService<IReleaseSource>(), config, log, TimeProvider.System, ServerVersion.Current));
+        builder.Services.AddSingleton<IUpdateStatus>(services => services.GetRequiredService<UpdateChecker>());
+        builder.Services.AddHostedService(services => services.GetRequiredService<UpdateChecker>());
 
         configureServices?.Invoke(builder.Services);
 

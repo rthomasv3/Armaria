@@ -9,6 +9,13 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.0.0-rc.2 - 2026-12-09
+
+The second release candidate for 1.0.0.
+
+- The server checks GitHub once a day for a newer release of Armaria and tells admins in
+  **Settings → About**. Setting `ARMARIA_UPDATE_CHECK` to `off` turns the check off.
+
 ## 1.0.0-rc.1 - 2026-12-09
 
 The first release candidate for 1.0.0.
