@@ -14,9 +14,15 @@ use it at home:
 without HTTPS.)
 
 The usual ways are a reverse proxy with a certificate (Caddy, nginx, Traefik, ...) or a
-Cloudflare Tunnel. Examples for three of them follow.
+Cloudflare Tunnel, and examples for three of them follow. They all need a domain name of
+your own. If you don't have one, [Tailscale](#tailscale) gives you an HTTPS address that
+only your own devices can reach.
 
 ## What any proxy needs to do
+
+Caddy and a Cloudflare Tunnel, set up as shown further down, take care of the WebSocket,
+header and upload-size points here on their own. The list is for other proxies, and for
+working out what's wrong when something doesn't.
 
 - **Forward to port 8080** of the Armaria container.
 - **Give Armaria a host name of its own.** It has to be at the root of its address
@@ -33,17 +39,19 @@ Cloudflare Tunnel. Examples for three of them follow.
   or local address: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`,
   `169.254.0.0/16` and their IPv6 equivalents. That covers a proxy on the same machine, on
   the Docker network or on your home network, and means nobody on the internet can fake
-  their address. A proxy that reaches Armaria from any other address isn't believed, and
-  that includes Tailscale's `100.x` addresses.
-- **Keep port 8080 to the proxy.** Anything on your own network that can reach port 8080
-  directly skips HTTPS, and can send those headers itself. If the proxy is in the same
-  Compose file, leave out `ports:` altogether (as in
+  their address. This is about the address the proxy itself connects from: a proxy that
+  reaches Armaria from any other address (from another machine over Tailscale, for one)
+  isn't believed, and every visitor then appears to come from the proxy's address.
+- **Don't leave port 8080 open to the rest of your network.** Anything there that can
+  reach port 8080 directly skips HTTPS, and can send those headers itself. If the proxy is
+  in the same Compose file, leave out `ports:` altogether (as in
   [A fuller example](install.md#a-fuller-example)); if it runs on the server itself,
   publish the port only there: `"127.0.0.1:8080:8080"`.
 - **Allow request bodies up to 20 MB**, for cover images you upload.
 
 **To check it works:** sign in, then look at **Settings → Logs** (with `ARMARIA_LOG_LEVEL`
-at `info`, the default). The sign-in line ends with the address you signed in from. If it shows the proxy's address instead of yours, the
+at `info`, the default). The sign-in line ends with the address you signed in from. If it
+shows the proxy's address instead of yours, the
 forwarded headers aren't getting through.
 
 ## Caddy
@@ -123,3 +131,19 @@ Armaria over the Docker network, so its headers are believed.
 
 Don't put a Cloudflare Access sign-in page (or any other login screen) in front of
 Armaria. E-readers, and the app's own background requests, can't get through it.
+
+## Tailscale
+
+[Tailscale](https://tailscale.com) gets you HTTPS without a domain name and without
+opening any ports. It joins your own devices into a private network, and its Serve feature
+gives Armaria an HTTPS address on that network, ending in `.ts.net`, that only those
+devices can reach.
+
+Install Tailscale on the server and on each phone, tablet or computer you read on, then
+have Tailscale Serve forward to port 8080 on the server. The steps are in Tailscale's
+[Serve documentation](https://tailscale.com/docs/reference/tailscale-cli/serve).
+
+Serve runs on the server and reaches Armaria from there, so its headers are believed.
+
+An e-reader that can't run Tailscale can keep using the plain `http://<your server>:8080`
+address at home: the catalog and progress sync work without HTTPS.

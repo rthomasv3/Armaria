@@ -1,8 +1,8 @@
 # Install
 
-Armaria runs as a container. You need Docker or Podman on a 64-bit Linux machine, Intel/AMD
-(amd64) or ARM (arm64), such as a home server, a NAS that runs containers, or a Raspberry Pi
-4 or 5. The same image works on both: Docker picks the right one.
+Armaria runs as a container. You need Docker or Podman. The image runs on 64-bit Intel/AMD
+(amd64) and ARM (arm64), such as a home server, a NAS that runs containers, or a Raspberry
+Pi 4 or 5. The same image name works on both: Docker picks the right one.
 
 The image is published in two places, with the same tags:
 
@@ -24,7 +24,7 @@ services:
       TZ: Etc/UTC
     volumes:
       - armaria-data:/data
-      - ./library:/library:ro
+      - ./library:/library
     restart: unless-stopped
 
 volumes:
@@ -37,8 +37,10 @@ show your local time, add any other [settings](#settings) you want, and run
 `docker compose up -d`.
 In Portainer, paste it as a new stack instead.
 
-Armaria is now at `http://<your server>:8080`. Before you sign in for real, read
-[HTTPS](https.md): the app only installs on phones and reads offline over HTTPS.
+Armaria is now at `http://<your server>:8080`, and you can set it up and read in a browser
+straight away. Installing the app on a phone and reading offline need HTTPS, and so does
+using Armaria safely away from home: see [HTTPS](https.md). Adding HTTPS later changes
+nothing about your account or your libraries.
 
 **Which tag:** `1` follows every 1.x release, `1.2` only fixes within 1.2, and `latest` is
 always the newest release, including a future 2.0 that may need you to change something
@@ -50,7 +52,7 @@ first. Pre-releases (like `1.3.0-rc.1`) only ever get their own tag. See
 | In the container | What it is |
 |---|---|
 | `/data` | Armaria's own data: the database, covers and logs. Back this up. |
-| `/library` | Your books and comics. Armaria only reads them. |
+| `/library` | Your books and comics. Armaria never changes, moves or deletes them. |
 
 **`/data` must be on a local disk, never a network share (SMB, NFS).** The database is
 SQLite, whose file locking doesn't work reliably over a network share, and its write-ahead
@@ -65,10 +67,11 @@ With rootless Podman, run it as `podman unshare chown -R 1654:1654 /srv/armaria-
 instead.
 
 **`/library` can be anywhere, including a NAS share.** Armaria never changes, moves or
-deletes your files, so the library can be mounted read-only (`:ro`); it only needs to be
-readable by uid 1654. You don't have to use `/library`: mount as many folders as you like,
-wherever you like, and point each library at its folder when you add it (step 4). How to
-name the files inside is in [Libraries](libraries.md).
+deletes your files. If you want that enforced, mount the library read-only by adding `:ro`
+(`./library:/library:ro`). The folder needs to be readable by uid 1654. You don't have to
+use `/library`: mount as many folders as you like, wherever you like, and point each
+library at its folder when you add it (step 4). How to name the files inside is in
+[Libraries](libraries.md).
 
 To use an SMB share as the library without mounting it on the host first, let Docker mount
 it. Put the user name and password in an `.env` file next to `compose.yaml` (`NAS_USER=...`,
@@ -86,17 +89,17 @@ volumes:
       o: "addr=192.168.1.10,username=${NAS_USER},password=${NAS_PASSWORD},uid=1654,gid=1654,file_mode=0664,dir_mode=0775,vers=3.0"
 ```
 
-Then mount it in the service with `- armaria-library:/library:ro`, in place of
-`./library`.
+Then mount it in the service with `- armaria-library:/library`, in place of `./library`.
 
 ### Fedora, RHEL and Podman
 
 Two changes to `compose.yaml` are needed on these:
 
 - **With SELinux (Fedora, RHEL and their relatives), add `z` to a folder you mount from
-  the host:** `./library:/library:ro,z`. Without it the container isn't allowed to read
-  the folder at all. `z` gives the folder a label that lets containers in, so use it on
-  your library folder, not on a whole home or system folder. Named volumes, like `armaria-data`, don't need it.
+  the host:** `./library:/library:z`. Without it the container isn't allowed to read the
+  folder at all. `z` gives the folder a label that lets containers in, so use it on your
+  library folder, not on a whole home or system folder. Named volumes, like
+  `armaria-data`, don't need it.
 - **With Podman, give the image's full name:** `docker.io/rthomasv3/armaria:1`. Podman
   doesn't assume Docker Hub the way Docker does, so the short name makes it ask which
   registry you mean, or fail when it can't ask.
@@ -197,8 +200,8 @@ services:
       ARMARIA_CONTACT_EMAIL: ${CONTACT_EMAIL}
     volumes:
       - armaria-data:/data
-      - nas-books:/library/Books:ro
-      - nas-comics:/library/Comics:ro
+      - nas-books:/library/Books
+      - nas-comics:/library/Comics
     restart: unless-stopped
 
   cloudflared:
@@ -240,6 +243,8 @@ In Armaria, add a Books library at `/library/Books` and a Comics library at
 ## Next
 
 - [HTTPS](https.md): needed for the phone app, offline reading and use away from home.
+- [Phones and offline reading](phones-and-offline.md): installing the app and downloading
+  books.
 - [Libraries](libraries.md): how to name and organize books and comics.
 - [E-readers](e-readers.md): the catalog and progress sync in KOReader.
 - [Backups and upgrades](backups-and-upgrades.md).

@@ -8,10 +8,15 @@ Armaria never changes, moves or deletes the files in a library. Everything it le
 in its own database, and editing a book in the app doesn't touch its files.
 
 The naming rules below are strict, on purpose: Armaria doesn't guess at names that don't
-follow them. A file that doesn't follow them usually still shows up, just not where you
-meant: as a book of its own, a comic Special, or an edition you didn't intend. Only comics
-in folders nested too deep are skipped, and listed in **Settings → Logs**. Renaming puts it
-right on the next scan.
+follow them. What happens to a file that doesn't follow them depends on the library:
+
+- **In a Books library** it's still imported, as a book of its own.
+- **In a Comics library** it's still imported, but not where you meant: as a Special, or
+  in an edition you didn't intend.
+- **Only comics in folders nested too deep are skipped.** Those are listed in
+  **Settings → Logs**.
+
+Renaming puts it right on the next scan.
 
 ## Books libraries
 
@@ -50,8 +55,9 @@ title when the file has none.
 - A PDF gives only its title, author and page count. Armaria never takes a cover or an
   ISBN from a PDF, so a PDF has no cover until you choose one with **Change cover** or
   **Identify**.
-- When a book has several files, its title, authors, series and description come from the
-  first one imported. Found together, that's the Standard edition's, EPUB first.
+- When a book has several files, its title, authors, series and description come from a
+  single file, the first one Armaria imported. When the files are found together, that's
+  the Standard edition's, and its EPUB if it has one.
 
 ### Files that aren't in a book's folder
 
@@ -71,6 +77,12 @@ is grouped:
   "Dune" and "Dune Messiah". Give each book its own folder instead.
 
 Moving such a file into a folder of its own later keeps the book and your place in it.
+
+**Calibre libraries.** A Calibre library's folder can be used as a Books library as it is.
+Calibre names a book's folder `Title (123)` and its files `Title - Author`, so every file
+is a book of its own, and a book kept in two formats shows as two books. Armaria reads the
+details and cover inside each file. Calibre's own `metadata.opf` and `cover.jpg` are
+ignored, and so are its `.caltrash` and `.calnotes` folders.
 
 ## Comics libraries
 

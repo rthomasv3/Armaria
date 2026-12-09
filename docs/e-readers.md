@@ -10,7 +10,8 @@ jailbreak needed), PocketBook, Android and jailbroken Kindles:
   directions.
 
 Other reading apps that support OPDS (Moon+ Reader, Librera, Panels, Thorium, …) can use
-the catalog too. Progress sync is KOReader only.
+the catalog too, and an app that supports KOReader's progress sync can sync with Armaria
+the same way. This guide uses KOReader.
 
 Your e-reader needs to reach the server's address. If you use Armaria away from home, that
 means your HTTPS address (for example through a Cloudflare Tunnel or a reverse proxy; see
@@ -159,10 +160,11 @@ same either way, so sync isn't affected.
 - **The newest reading wins.** When KOReader asks "Sync to latest location?", that place
   came from another device after your last reading here.
 - **Opening and closing a book without reading doesn't count.** KOReader sends your place
-  every time a book closes or the e-reader sleeps; Armaria ignores a place it has already
-  seen, so an e-reader left open at an old page doesn't take over. It's different once
-  the e-reader has been offered a newer place and stays where it is (you answered No to
-  "Sync to latest location?"): that page is then your place again.
+  every time a book closes or the e-reader sleeps. Armaria ignores a place it has already
+  seen, so an e-reader left open at an old page doesn't take over.
+- **Answering No to "Sync to latest location?" keeps the e-reader's page.** KOReader asks
+  that when another device has read further. If you say No and stay where you are, that
+  page becomes your place on every device.
 - **AZW3 files aren't offered to KOReader,** which can't open them. A book shows its other
   formats there, and a book that only has an AZW3 doesn't show at all. Other OPDS apps see
   every format.
