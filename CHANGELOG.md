@@ -9,6 +9,30 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.0.0 - 2026-12-09
+
+The first release of Armaria: your ebooks and comics, on your own server.
+
+- **Formats:** books in EPUB, AZW3, MOBI and PDF, and comics and manga in CBZ and PDF.
+- **Reading:** read in the browser, or install the app on a phone or computer. Books have
+  themes, fonts, bookmarks, search and a built-in English dictionary. Comics have single
+  and double pages, right to left for manga, and scrolling for webtoons.
+- **Offline:** download books to read without a connection. Your place, statuses and
+  bookmarks are sent when you're back online.
+- **E-readers:** an OPDS catalog for e-readers and reading apps, progress sync with
+  KOReader to the same spot in the chapter, and a KOReader plugin that sends statuses
+  (`armaria.koplugin.zip`, attached to this release).
+- **Your library:** books by title, with their formats and editions together, and comics
+  by series. Details and covers come from the files, and for books the gaps are filled in
+  from Open Library. New files are picked up on their own, and Armaria never changes,
+  moves or deletes your files.
+- **Users:** everyone has their own account, progress, bookmarks and statuses, and shares
+  the same libraries.
+- **Running it:** one container with its database built in, for 64-bit Intel/AMD and ARM,
+  on Docker Hub (`rthomasv3/armaria`) and GitHub (`ghcr.io/rthomasv3/armaria`).
+
+To get started, see the [quick start](https://github.com/rthomasv3/Armaria#quick-start).
+
 ## 1.0.0-rc.2 - 2026-12-09
 
 The second release candidate for 1.0.0.
