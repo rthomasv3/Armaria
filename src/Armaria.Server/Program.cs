@@ -38,6 +38,13 @@ internal static class Program
 
             ServerApp.Create(config, connectionManager, log, args).Run();
         }
+        catch (DatabaseTooNewException e)
+        {
+            // An older version started on a newer one's data: the message says what to do,
+            // and a stack trace would only bury it.
+            log.Error(e.Message);
+            exitCode = 1;
+        }
         catch (Exception e)
         {
             log.Error("Armaria stopped because of an error.", e);

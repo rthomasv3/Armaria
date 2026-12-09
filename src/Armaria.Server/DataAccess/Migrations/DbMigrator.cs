@@ -5,7 +5,8 @@ using Microsoft.Data.Sqlite;
 namespace Armaria.Server.DataAccess.Migrations;
 
 // Applies numbered migrations in order, each in its own transaction, and records the
-// version reached in schema_version.
+// version reached in schema_version. A database already past the newest migration here was
+// migrated by a newer version: it's left untouched and refused (DatabaseTooNewException).
 public sealed class DbMigrator
 {
     private readonly List<IMigration> _migrations = new List<IMigration>();
@@ -29,6 +30,12 @@ public sealed class DbMigrator
         bool created = current == 0;
 
         _migrations.Sort((a, b) => a.Version.CompareTo(b.Version));
+        int newest = _migrations.Count == 0 ? 0 : _migrations[_migrations.Count - 1].Version;
+        if (current > newest)
+        {
+            throw new DatabaseTooNewException(current, newest);
+        }
+
         foreach (IMigration migration in _migrations)
         {
             if (migration.Version > current)
