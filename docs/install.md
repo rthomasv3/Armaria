@@ -102,10 +102,11 @@ docker compose logs armaria | grep "setup code"
 ```
 
 ```
-[warn] Setup required: open Armaria in a browser and enter setup code 3WT2-RXTM-BNN8
+[2026-12-09 07:33:46.541 +00:00] [setup] Open Armaria in a browser and enter setup code 3WT2-RXTM-BNN8
 ```
 
-A new code is made each time the server starts, until setup is done. If you'd rather choose
+The `[setup]` line is logged whatever `ARMARIA_LOG_LEVEL` is. A new code is made each time
+the server starts, until setup is done. If you'd rather choose
 it, set `ARMARIA_SETUP_CODE` (see below); it's ignored once the admin exists.
 
 ## 4. Add your libraries

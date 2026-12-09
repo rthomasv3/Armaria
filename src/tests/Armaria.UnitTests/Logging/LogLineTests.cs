@@ -19,6 +19,7 @@ public sealed class LogLineTests
     [InlineData(LogSeverity.Info, "info")]
     [InlineData(LogSeverity.Warn, "warn")]
     [InlineData(LogSeverity.Error, "error")]
+    [InlineData(LogSeverity.Setup, "setup")]
     public void Format_LevelNames(LogSeverity severity, string name)
     {
         Assert.Contains($"] [{name}] ", LogLine.Format(Time, severity, "m", null));
@@ -46,6 +47,7 @@ public sealed class LogLineTests
     [Theory]
     [InlineData("verbose")]
     [InlineData("warning")]
+    [InlineData("setup")]
     [InlineData("")]
     [InlineData(null)]
     public void Parse_UnknownNames_AreNull(string name)

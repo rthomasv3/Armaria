@@ -81,9 +81,10 @@ The database is updated automatically when the new version starts.
 
 Pre-releases (`1.3.0-rc.1`) only ever get their own tag, so none of these move to one.
 
-**Going back to an older version doesn't work** once a newer one has started with your
-data: the older one doesn't know the newer database. To undo an upgrade, go back to the
-image you had and restore the backup you made before upgrading.
+**An older version won't start on a database a newer version has changed.** It stops, with
+"This database was last used by a newer version of Armaria" in the log, and leaves the
+database as it is. To undo an upgrade, go back to the image you had and restore the backup
+you made before upgrading.
 
 **The app on phones and computers updates itself.** After the server is upgraded, an
 installed app picks up the new version the next time it's opened. If a device still has

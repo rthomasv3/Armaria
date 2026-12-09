@@ -37,7 +37,7 @@ public sealed class LogsApiTests
         Assert.True(response.Headers.CacheControl?.NoStore);
         string text = await response.Content.ReadAsStringAsync(Cancel);
         Assert.Matches(new Regex(@"^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} [+-]\d\d:\d\d\] \[info\] Microsoft\.Hosting\.Lifetime: Now listening on", RegexOptions.Multiline), text);
-        Assert.Contains("[warn] Setup required: open Armaria in a browser and enter the setup code from ARMARIA_SETUP_CODE.", text);
+        Assert.Contains("[setup] Open Armaria in a browser and enter the setup code from ARMARIA_SETUP_CODE.", text);
         Assert.Contains("[info] Setup complete: created admin admin", text);
         Assert.DoesNotContain(ServerFixture.SetupCode, text);
         Assert.DoesNotContain(ServerFixture.AdminPassword, text);

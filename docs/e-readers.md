@@ -87,7 +87,8 @@ that:
 
 - **Finished** in KOReader marks the book finished in Armaria, whether you mark it from
   the end-of-book pop-up, the book's status screen or the file browser.
-- **Reading** on a finished book puts it back in progress in Armaria, at your place.
+- **Reading** on a finished book puts it back in progress in Armaria, at the place
+  progress sync last sent (or unread, if it never sent one).
 - **Reset** in KOReader's file browser makes the book unread in Armaria and forgets your
   place there too.
 
@@ -142,7 +143,9 @@ same either way, so sync isn't affected.
   came from another device after your last reading here.
 - **Opening and closing a book without reading doesn't count.** KOReader sends your place
   every time a book closes or the e-reader sleeps; Armaria ignores a place it has already
-  seen, so an e-reader left open at an old page never takes over.
+  seen, so an e-reader left open at an old page doesn't take over. It's different once
+  the e-reader has been offered a newer place and stays where it is (you answered No to
+  "Sync to latest location?"): that page is then your place again.
 - **AZW3 books don't show in KOReader's catalog,** because KOReader can't open them. Other
   OPDS apps see every format.
 
@@ -158,7 +161,8 @@ same either way, so sync isn't affected.
   looking something up in a book you've finished leaves it out of Continue Reading. To
   read it again, mark it **Reading** in KOReader (with the plugin): it's back in progress
   at your place.
-- **On hold isn't sent,** and statuses set in Armaria don't reach KOReader.
+- **On hold changes nothing in Armaria,** and statuses set in Armaria don't reach
+  KOReader.
 
 ## Known limitations
 

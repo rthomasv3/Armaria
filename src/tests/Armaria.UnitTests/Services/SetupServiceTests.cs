@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Armaria.Server;
 using Armaria.Server.DataAccess.Data;
+using Armaria.Server.Logging;
 using Armaria.Server.Services;
 using Armaria.Server.Services.Models;
 using Armaria.UnitTests.Fakes;
@@ -115,6 +116,19 @@ public sealed class SetupServiceTests
         Assert.True(match.Success, logger.LastMessage);
         Assert.DoesNotMatch("[01OIL]", match.Value);
         Assert.Equal(SetupStatus.Success, service.CompleteSetup(match.Value, "a", "password1", "i", null).Status);
+    }
+
+    [Fact]
+    public void TheSetupMessage_IsLoggedWhateverTheLogLevel()
+    {
+        FakeLogService logger = new FakeLogService { Minimum = LogSeverity.Error };
+        SetupService service = new SetupService(new ServerConfig(), _users, _hasher, _sessions, logger);
+
+        service.AnnounceIfRequired();
+
+        (LogSeverity severity, string message, _) = Assert.Single(logger.Entries);
+        Assert.Equal(LogSeverity.Setup, severity);
+        Assert.StartsWith("Open Armaria in a browser and enter setup code ", message);
     }
 
     [Fact]

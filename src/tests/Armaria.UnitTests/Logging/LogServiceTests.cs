@@ -50,6 +50,21 @@ public sealed class LogServiceTests
         Assert.Contains("[warn] careful", _files.ReadText(Today));
     }
 
+    // The first-run setup message is how the admin gets in: no minimum level hides it.
+    [Fact]
+    public void SetupLines_AreWrittenAtEveryLevel()
+    {
+        using LogService log = Create(minimum: LogSeverity.Error);
+
+        log.Warn("careful");
+        log.Write(LogSeverity.Setup, "Open Armaria in a browser");
+        log.Flush();
+
+        Assert.True(log.IsEnabled(LogSeverity.Setup));
+        Assert.Equal("[2026-11-27 15:15:03.123 -06:00] [setup] Open Armaria in a browser\n", _console.ToString());
+        Assert.Equal(_console.ToString(), _files.ReadText(Today));
+    }
+
     [Fact]
     public void Exception_IsWrittenAfterItsMessage()
     {

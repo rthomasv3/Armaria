@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Armaria.Server.DataAccess.Abstractions;
 using Armaria.Server.DataAccess.Data;
+using Armaria.Server.Logging;
 using Armaria.Server.Logging.Abstractions;
 using Armaria.Server.Services.Abstractions;
 using Armaria.Server.Services.Models;
@@ -10,7 +11,8 @@ namespace Armaria.Server.Services;
 
 // The setup code closes the window where someone else could claim an internet-exposed
 // server first. It comes from ARMARIA_SETUP_CODE, or is generated per process start and
-// logged. Once an admin exists, setup is closed and the code is ignored.
+// logged, as a [setup] line that every log level shows. Once an admin exists, setup is
+// closed and the code is ignored.
 public sealed class SetupService : ISetupService
 {
     // No 0/O, 1/I/L: easy to read out of a log and type.
@@ -52,11 +54,11 @@ public sealed class SetupService : ISetupService
         {
             if (_codeFromEnvironment)
             {
-                _log.Warn("Setup required: open Armaria in a browser and enter the setup code from ARMARIA_SETUP_CODE.");
+                _log.Write(LogSeverity.Setup, "Open Armaria in a browser and enter the setup code from ARMARIA_SETUP_CODE.");
             }
             else
             {
-                _log.Warn($"Setup required: open Armaria in a browser and enter setup code {_setupCode}");
+                _log.Write(LogSeverity.Setup, $"Open Armaria in a browser and enter setup code {_setupCode}");
             }
         }
     }

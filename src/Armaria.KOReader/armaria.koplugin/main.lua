@@ -4,8 +4,9 @@ Armaria status sync.
 KOReader's own progress sync (kosync) sends only the place in a book. This sends the book
 statuses set in KOReader to Armaria's PUT /kosync/syncs/status, in KOReader's words:
 "complete" (Finished), "reading", "abandoned" (On hold), and "new" for Reset. The server
-decides what each one means (today: Finished finishes the book, Reset makes it unread, the
-rest change nothing), so this plugin never needs updating for that.
+decides what each one means (today: Finished finishes the book, Reading puts a finished
+book back in progress, Reset makes it unread, On hold changes nothing), so this plugin never
+needs updating for that.
 
   - Every status change goes through BookList.setBookInfoCacheProperty(file, "status", ...):
     the reader's "Mark as finished" and end-of-book pop-up, the book status screen, and the
@@ -260,7 +261,7 @@ function Armaria:addToMainMenu(menu_items)
                 keep_menu_open = true,
                 callback = function()
                     UIManager:show(InfoMessage:new{
-                        text = _([[Books you mark Finished, or Reset, are sent to your Armaria server, using the server and login from Progress sync. Changes made while Wi-Fi is off are sent when it's back on.]]),
+                        text = _([[The status you set on a book (Finished, Reading, On hold or Reset) is sent to your Armaria server, using the server and login from Progress sync. Changes made while Wi-Fi is off are sent when it's back on.]]),
                     })
                 end,
             },

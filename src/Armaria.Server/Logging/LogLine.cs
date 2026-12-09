@@ -34,12 +34,14 @@ public static class LogLine
             LogSeverity.Debug => "debug",
             LogSeverity.Warn => "warn",
             LogSeverity.Error => "error",
+            LogSeverity.Setup => "setup",
             _ => "info",
         };
         return name;
     }
 
-    // "debug", "info", "warn" or "error" (any case); null for anything else.
+    // A minimum level: "debug", "info", "warn" or "error" (any case); null for anything
+    // else, "setup" included.
     public static LogSeverity? Parse(string name)
     {
         LogSeverity? severity = (name ?? "").Trim().ToLowerInvariant() switch

@@ -27,10 +27,6 @@ Books/
       Dune - Collector's Edition.epub
     Dune Messiah/
       Dune Messiah.epub
-  Short Stories/
-    The Machine Stops.epub
-    The Star.pdf
-  Neuromancer.epub
 ```
 
 - **A file named exactly like its folder is that book:** `Dune/Dune.epub`.
@@ -41,17 +37,32 @@ Books/
   the edition "Collector's Edition", and the file named just `Dune` is the **Standard**
   edition. Editions are kept apart, each with its own reading progress, and the book shows
   them as a choice.
-- **Any other file is a book of its own.** In `Short Stories/` above, each file is a
-  separate book, and so is `Neuromancer.epub` directly in the library's folder. So is
-  `Dune/Dune Messiah.epub`: it doesn't match the folder's name, and it isn't
-  `Dune - ...`.
 - **The folders above a book's folder don't matter.** `Frank Herbert/Dune/` and plain
   `Dune/` work the same; author folders are only for you.
 - Names are matched ignoring case.
 
 **The book's details come from the file**, not its name: the title, authors, series,
-description, cover and so on that are stored inside the EPUB, AZW3, MOBI or PDF. The folder
-or file name is only used as the title when the file has none.
+description, cover and so on that are stored inside the EPUB, AZW3, MOBI or PDF. The file's
+name is only used as the title when the file has none.
+
+### Files that aren't in a book's folder
+
+A file that isn't named like its folder (or `<folder> - <name>`) is still imported, as a
+book of its own. That covers a file directly in the library's folder
+(`Books/Neuromancer.epub`), a folder of loose files (`Short Stories/The Star.epub`) and a
+differently named file in a book's folder (`Dune/Dune Messiah.epub`). It works, but nothing
+is grouped:
+
+- **Formats aren't joined.** `Short Stories/The Star.epub` and `Short Stories/The Star.pdf`
+  are two books, each with one format.
+- **Editions aren't recognized.** `Short Stories/The Star - Illustrated.epub` is a third
+  book, not an edition of The Star.
+- **`<folder> - <name>` is an edition whatever the folder is.** In an author folder,
+  `Frank Herbert/Frank Herbert - Dune.epub` and
+  `Frank Herbert/Frank Herbert - Dune Messiah.epub` become one book with two editions,
+  "Dune" and "Dune Messiah". Give each book its own folder instead.
+
+Moving such a file into a folder of its own later keeps the book and your place in it.
 
 ## Comics libraries
 
@@ -152,7 +163,8 @@ ComicInfo's `Volume` and `Number` are only used when the file name and folders h
 number at all, because tagging tools put the volume in `Number` as often as the chapter.
 The name always wins.
 
-Comics are never looked up online.
+Comics aren't looked up online automatically, but you can use **Identify** on one (see
+[Where details come from](#where-details-come-from)).
 
 ## Where details come from
 
@@ -173,13 +185,26 @@ Subjects become genres when they're in Armaria's genre list (Fantasy, Science Fi
 Mystery, Romance, Classics and so on, including common spellings like "Sci-Fi"), and tags
 otherwise.
 
-**Comics:** from ComicInfo, or the file name when there's none. They can be edited in the
-app too.
+**Comics:** from ComicInfo, or the file name when there's none. Armaria doesn't look
+comics up on its own, but **Identify**, **Edit metadata**, **Change cover** and **Refresh
+metadata** work on a volume the same way they do on a book. Open Library has some comics,
+so Identify is worth a try.
 
 ## What happens when files change
 
-- **Moved or renamed:** a file is recognized by its content, so a move keeps the book and
-  its reading progress. Rename freely to fix grouping.
+- **Moved or renamed:** a file is recognized by its content, so the book and your place in
+  it are kept as long as the file is still the same edition of the same book. Renaming a
+  book's folder and files together, moving the folder elsewhere in the library, renaming a
+  comic series or giving a volume another number all keep it.
+- **Renamed to mean something else:** a file's name says which book and edition it is, so
+  a new name that says something different starts unread:
+  - `Dune.mobi` renamed to `Dune - Kindle.mobi` becomes the "Kindle" edition.
+  - Renaming an edition makes a new one: after `Dune - Deluxe.epub` becomes
+    `Dune - Illustrated.epub`, the place you had in "Deluxe" is gone.
+  - A file moved out of its book's folder is a book of its own.
+  - When two separate books are put in one folder as formats of the same book, the one
+    Armaria added first is kept. The other file joins it, and the place you had in the
+    other book is gone.
 - **Removed:** the book is hidden, and forgotten after 7 days unless the file comes back.
   If a library's whole folder can't be reached (a share that's offline or not mounted),
   nothing is marked missing.
