@@ -11,6 +11,20 @@ The image is published in two places, with the same tags:
 
 ## 1. Start it
 
+Armaria is one container, so one command starts it. Put the folder your books and comics
+are in where it says `/path/to/library`:
+
+```sh
+docker run -d --name armaria -p 8080:8080 -e TZ=Etc/UTC \
+  -v armaria-data:/data -v /path/to/library:/library \
+  --restart unless-stopped rthomasv3/armaria:1
+```
+
+A compose file says the same thing in a file you can keep and change, and it's what the
+rest of these pages use. It needs a compose tool: Docker Desktop and Docker's own Linux
+packages come with one (`docker compose version` tells you), and for Podman see
+[Fedora, RHEL and Podman](#fedora-rhel-and-podman).
+
 Save this as `compose.yaml` (it's the [`compose.yaml`](../compose.yaml) in this
 repository):
 
@@ -93,7 +107,7 @@ Then mount it in the service with `- armaria-library:/library`, in place of `./l
 
 ### Fedora, RHEL and Podman
 
-Two changes to `compose.yaml` are needed on these:
+Two changes are needed on these, in `compose.yaml` or in the `docker run` command:
 
 - **With SELinux (Fedora, RHEL and their relatives), add `z` to a folder you mount from
   the host:** `./library:/library:z`. Without it the container isn't allowed to read the
@@ -103,6 +117,10 @@ Two changes to `compose.yaml` are needed on these:
 - **With Podman, give the image's full name:** `docker.io/rthomasv3/armaria:1`. Podman
   doesn't assume Docker Hub the way Docker does, so the short name makes it ask which
   registry you mean, or fail when it can't ask.
+
+With Podman the commands are `podman` and `podman compose`, in place of `docker` and
+`docker compose`. `podman compose` needs a compose tool installed as well:
+`podman-compose` or `docker-compose`.
 
 ## 3. Create the admin account
 
@@ -115,6 +133,8 @@ The setup code is in the server's log until the admin account exists:
 ```sh
 docker compose logs armaria | grep "setup code"
 ```
+
+(`docker logs armaria | grep "setup code"`, if you started it with `docker run`.)
 
 ```
 [2026-12-09 07:33:46.541 +00:00] [setup] Open Armaria in a browser and enter setup code 3WT2-RXTM-BNN8
