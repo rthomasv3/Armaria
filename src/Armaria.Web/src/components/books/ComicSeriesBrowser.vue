@@ -87,6 +87,7 @@ watch(
 
 <template>
   <PageHeader :title="library.name">
+    <template v-if="$slots.beside" #beside><slot name="beside" /></template>
     <template #meta>{{ listing.loading.value || listing.error.value ? ' ' : headerCount }}</template>
   </PageHeader>
 

@@ -53,9 +53,9 @@ public sealed class ScanSchedulerTests
         Assert.Contains(_log.Entries, e => e.Message == "Library \"Books\": watching /library/Books for changes (ext4)");
         FakeFileSystem.FakeWatch watch = _files.Watches[Root];
 
-        watch.Changed();
+        watch.Changed("Dune Messiah/Dune Messiah.epub");
         Advance(40);
-        watch.Changed();
+        watch.Changed("Dune Messiah/Dune Messiah.epub");
         Advance(40);
         Assert.Empty(_queue.Requests);
 
@@ -111,6 +111,54 @@ public sealed class ScanSchedulerTests
         Advance(60);
         Advance(60);
 
+        Assert.Single(_queue.Requests);
+    }
+
+    // Hidden files and folders are never imported, so a change to one is no reason to scan:
+    // the uploads' staging folder, a copy tool's temporary file.
+    [Fact]
+    public void Watcher_IgnoresHiddenFilesAndFolders()
+    {
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+        FakeFileSystem.FakeWatch watch = _files.Watches[Root];
+
+        watch.Changed(".armaria-uploads");
+        watch.Changed(".armaria-uploads/0123abcd.part");
+        watch.Changed("Frank Herbert/Dune/.Dune.epub.Xy12ab");
+        watch.Changed(".DS_Store");
+        Advance(65);
+        Assert.Empty(_queue.Requests);
+
+        // The temporary file renamed into place is a visible file.
+        watch.Changed("Frank Herbert/Dune/Dune.epub");
+        Advance(65);
+        Assert.Equal(new[] { (_id, "files changed") }, _queue.Requests);
+    }
+
+    [Fact]
+    public void Share_IgnoresHiddenFilesAndFolders()
+    {
+        _files.FileSystemType = "cifs";
+        ScanScheduler scheduler = Create();
+        scheduler.Tick();
+
+        // An upload being staged, at the root; a hidden file in a folder that's being listed.
+        _files.WriteAllBytes(Root + "/.armaria-uploads/0123abcd.part", new byte[1]);
+        _files.WriteAllBytes(Root + "/.DS_Store", new byte[1]);
+        Advance(60);
+        _files.WriteAllBytes(Root + "/.armaria-uploads/0123abcd.part", new byte[2]);
+        Advance(60);
+        Advance(60);
+        Assert.Empty(_queue.Requests);
+
+        _files.WriteAllBytes(Root + "/Dune Messiah/Dune Messiah.epub", new byte[1]);
+        Advance(60);
+        Advance(60);
+        Assert.Single(_queue.Requests);
+        _files.WriteAllBytes(Root + "/Dune Messiah/.Dune Messiah.epub.tmp", new byte[1]);
+        Advance(60);
+        Advance(60);
         Assert.Single(_queue.Requests);
     }
 
@@ -268,7 +316,7 @@ public sealed class ScanSchedulerTests
 
         Assert.Contains(_log.Entries, e => e.Message == "Library \"Manga\": watching /library/Manga for changes (ext4)");
 
-        _files.Watches[MangaRoot].Changed();
+        _files.Watches[MangaRoot].Changed("Akira/Akira v02.cbz");
         Advance(65);
 
         Assert.Equal(new[] { (manga, "files changed") }, _queue.Requests);

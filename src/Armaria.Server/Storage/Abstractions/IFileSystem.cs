@@ -35,12 +35,19 @@ public interface IFileSystem
     string GetFileSystemType(string path);
 
     // Watches a folder and everything below it. changed runs on any create, change, delete
-    // or rename; failed when the watcher itself breaks (e.g. its event buffer overflowed).
-    // Throws when the folder can't be watched. Dispose to stop.
-    System.IDisposable Watch(string directory, System.Action changed, System.Action<System.Exception> failed);
+    // or rename, with the path of what changed relative to the folder ("Dune/Dune.epub"; a
+    // rename runs it for the old and the new path); failed when the watcher itself breaks
+    // (e.g. its event buffer overflowed). Throws when the folder can't be watched. Dispose
+    // to stop.
+    System.IDisposable Watch(string directory, System.Action<string> changed, System.Action<System.Exception> failed);
 
     // No error when the file is already gone.
     void DeleteFile(string path);
+
+    // Moves a file to a path nothing has yet, making that path's folders as needed. Never
+    // replaces a file: throws an IOException when something is already there (on a share
+    // that ignores capitals, also under a name that differs only in them).
+    void MoveFile(string source, string destination);
 
     // A write-only stream at the end of the file, created along with its parent folders
     // as needed. Others may read the file while it's open.

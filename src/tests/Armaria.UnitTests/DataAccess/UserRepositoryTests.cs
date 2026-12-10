@@ -113,12 +113,12 @@ public sealed class UserRepositoryTests
         repository.AddFirstAdmin(new UserData { Username = "admin", PasswordHash = "h" });
         long id = repository.Add(new UserData { Username = "reader", PasswordHash = "h", Role = UserRole.User });
 
-        Assert.True(repository.Update(id, "Reader Two", UserRole.Admin));
+        Assert.True(repository.Update(id, "Reader Two", UserRole.Admin, false));
 
         UserData user = repository.Get(id);
         Assert.Equal("Reader Two", user.Username);
         Assert.Equal(UserRole.Admin, user.Role);
-        Assert.False(repository.Update(999, "nobody", UserRole.User));
+        Assert.False(repository.Update(999, "nobody", UserRole.User, false));
     }
 
     [Fact]
@@ -129,12 +129,12 @@ public sealed class UserRepositoryTests
         long first = repository.AddFirstAdmin(new UserData { Username = "first", PasswordHash = "h" });
         long second = repository.Add(new UserData { Username = "second", PasswordHash = "h", Role = UserRole.Admin });
 
-        Assert.True(repository.Update(second, "second", UserRole.User));
-        Assert.False(repository.Update(first, "first", UserRole.User));
+        Assert.True(repository.Update(second, "second", UserRole.User, false));
+        Assert.False(repository.Update(first, "first", UserRole.User, false));
 
         Assert.Equal(UserRole.Admin, repository.Get(first).Role);
         // Renaming the last admin is still fine.
-        Assert.True(repository.Update(first, "only", UserRole.Admin));
+        Assert.True(repository.Update(first, "only", UserRole.Admin, false));
     }
 
     [Fact]
@@ -145,7 +145,30 @@ public sealed class UserRepositoryTests
         repository.AddFirstAdmin(new UserData { Username = "admin", PasswordHash = "h" });
         long id = repository.Add(new UserData { Username = "reader", PasswordHash = "h", Role = UserRole.User });
 
-        Assert.Throws<SqliteException>(() => repository.Update(id, "ADMIN", UserRole.User));
+        Assert.Throws<SqliteException>(() => repository.Update(id, "ADMIN", UserRole.User, false));
+    }
+
+    [Fact]
+    public void CanUpload_IsOffUntilSet_AndReadBack()
+    {
+        using InMemoryDatabase db = new InMemoryDatabase();
+        UserRepository repository = new UserRepository(db.ConnectionManager);
+        long admin = repository.AddFirstAdmin(new UserData { Username = "admin", PasswordHash = "h" });
+        long reader = repository.Add(new UserData { Username = "reader", PasswordHash = "h", Role = UserRole.User });
+        long uploader = repository.Add(new UserData { Username = "uploader", PasswordHash = "h", Role = UserRole.User, CanUpload = true });
+
+        Assert.False(repository.Get(admin).CanUpload);
+        Assert.False(repository.Get(reader).CanUpload);
+        Assert.True(repository.Get(uploader).CanUpload);
+        Assert.True(repository.GetByUsername("UPLOADER").CanUpload);
+        Assert.True(repository.GetSummary(uploader).CanUpload);
+
+        Assert.True(repository.Update(reader, "reader", UserRole.User, true));
+        Assert.True(repository.Update(uploader, "uploader", UserRole.User, false));
+
+        Assert.True(repository.Get(reader).CanUpload);
+        Assert.False(repository.Get(uploader).CanUpload);
+        Assert.Equal(new[] { false, true, false }, repository.List().ConvertAll(u => u.CanUpload));
     }
 
     [Fact]

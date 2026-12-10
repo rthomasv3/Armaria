@@ -9,6 +9,7 @@ import IconRotateCcw from '~icons/lucide/rotate-ccw';
 import IconUndo2 from '~icons/lucide/undo-2';
 import IconClock from '~icons/lucide/clock';
 import IconDownload from '~icons/lucide/download';
+import IconPlus from '~icons/lucide/plus';
 import IconTrash2 from '~icons/lucide/trash-2';
 import IconWifiOff from '~icons/lucide/wifi-off';
 import IconHardDriveDownload from '~icons/lucide/hard-drive-download';
@@ -27,6 +28,8 @@ import { useResource } from '@/composables/useResource.js';
 import { names, useLiveHints } from '@/composables/useLiveHints.js';
 import { useBookActionsStore } from '@/stores/bookActions.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
+import { useSessionStore } from '@/stores/session.js';
+import { useUploadStore } from '@/stores/upload.js';
 import { libraryParents } from '@/stores/trail.js';
 import BookCover from '@/ui/BookCover.vue';
 import ActionBar from '@/ui/ActionBar.vue';
@@ -275,6 +278,19 @@ function formatLink(file) {
     : null;
 }
 
+// Add a file: the upload dialog, for this book, starting from the edition shown.
+const session = useSessionStore();
+const uploads = useUploadStore();
+function addFile() {
+  const data = book.data.value;
+  const name = edition.value?.name;
+  uploads.open({
+    libraryId: data.libraryId,
+    book: { id: data.id, title: data.title },
+    edition: name && name.toLowerCase() !== 'standard' ? name : null,
+  });
+}
+
 const authors = computed(() => book.data.value?.contributors.filter((c) => c.role === 'aut') ?? []);
 
 // Everyone else by role, in the order roles first appear ("Translator: ..."). Roles without
@@ -441,6 +457,10 @@ const filterLink = (field, value) => ({ path: `/libraries/${book.data.value.libr
               </div>
             </li>
           </ul>
+          <!-- Another format or edition of this book, for users who may upload. -->
+          <div v-if="session.canUpload">
+            <Button variant="ghost" :icon="IconPlus" @click="addFile">Add a file</Button>
+          </div>
         </Section>
       </div>
     </article>

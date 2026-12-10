@@ -63,6 +63,48 @@ public sealed class UserServiceTests
     }
 
     [Fact]
+    public void AddUser_WithTheUploadSwitch()
+    {
+        UserResult plain = _service.AddUser("ada", "ada-password", UserRole.User);
+        UserResult uploader = _service.AddUser("bea", "bea-password", UserRole.User, true);
+
+        Assert.False(plain.User.CanUpload);
+        Assert.True(uploader.User.CanUpload);
+        Assert.True(_users.Get(uploader.User.Id).CanUpload);
+    }
+
+    [Fact]
+    public void UpdateUser_UploadSwitch_IsSet_AndTellsTheirApps()
+    {
+        UserResult on = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, true);
+
+        Assert.Equal(UserStatus.Success, on.Status);
+        Assert.True(on.User.CanUpload);
+        Assert.True(_users.Get(_reader.Id).CanUpload);
+        Assert.Equal(new[] { (_reader.Id, false) }, _hints.Accounts);
+
+        UserResult off = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, false);
+
+        Assert.False(off.User.CanUpload);
+        Assert.Equal(2, _hints.Accounts.Count);
+    }
+
+    // A client that doesn't know the switch (it sends only the name and role) leaves it alone.
+    [Fact]
+    public void UpdateUser_UploadLeftOut_KeepsIt()
+    {
+        _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, true);
+        _hints.Accounts.Clear();
+
+        UserResult renamed = _service.UpdateUser(_admin, _reader.Id, "Reader", UserRole.User);
+        UserResult same = _service.UpdateUser(_admin, _reader.Id, "Reader", UserRole.User, true);
+
+        Assert.True(renamed.User.CanUpload);
+        Assert.True(same.User.CanUpload);
+        Assert.Single(_hints.Accounts);
+    }
+
+    [Fact]
     public void UpdateUser_NothingChanged_SendsNoHint()
     {
         UserResult result = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User);

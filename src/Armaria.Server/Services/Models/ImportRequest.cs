@@ -21,4 +21,9 @@ public sealed class ImportRequest
     // Comics libraries, new books only: the series, series edition and numbers the naming
     // convention gives. Null in Books libraries.
     public ComicPlacementData Comic { get; set; }
+    // New books only: the title, authors and series to use in place of the file's own.
+    // Null (every scan): the file's own.
+    public ImportDetails Details { get; set; }
+    // Who added the file from the app; null for a file a scan found.
+    public long? UploadedByUserId { get; set; }
 }

@@ -112,6 +112,20 @@ public sealed class BookGrouperTests
         Assert.Single(Assert.Single(book.Editions).Files);
     }
 
+    [Theory]
+    [InlineData("Frank Herbert/Dune", "Dune.epub", true, "Standard")]
+    [InlineData("Frank Herbert/Dune", "dune.MOBI", true, "Standard")]
+    [InlineData("Dune", "Dune - Illustrated.epub", true, "Illustrated")]
+    [InlineData("Dune", "Dune - .epub", false, null)]
+    [InlineData("Dune", "Dune Messiah.epub", false, null)]
+    [InlineData("Frank Herbert", "Dune.epub", false, null)]
+    [InlineData("", "Dune.epub", false, null)]
+    public void MatchFolder_SaysWhetherAFileIsItsFoldersBook(string folder, string fileName, bool matches, string edition)
+    {
+        Assert.Equal(matches, BookGrouper.MatchFolder(folder, fileName, out string found));
+        Assert.Equal(edition, found);
+    }
+
     private static List<FoundBook> Group(params string[] paths)
     {
         return BookGrouper.Group(paths.Select(File));

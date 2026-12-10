@@ -132,6 +132,7 @@ public sealed class ImportService : IImportService
                 KoreaderMd5 = hashes.KoreaderMd5,
                 SizeBytes = details.SizeBytes,
                 ModifiedAt = details.ModifiedAt,
+                UploadedByUserId = request.UploadedByUserId,
             },
             ExistingEditionId = request.ExistingEditionId,
             ExistingBookId = request.ExistingEditionId == null ? request.ExistingBookId : null,
@@ -166,20 +167,32 @@ public sealed class ImportService : IImportService
         }
         if (request.ExistingEditionId == null && request.ExistingBookId == null)
         {
-            string title = info.Title ?? MetadataRules.TitleFromFileName(request.RelativePath);
+            ImportDetails given = request.Details;
+            string title = given?.Title ?? info.Title ?? MetadataRules.TitleFromFileName(request.RelativePath);
             data.Book = new BookData
             {
                 Title = title,
-                SortTitle = MetadataRules.SortTitle(title, info.Title == null ? null : info.SortTitle),
+                // The file's sort title goes with the file's title only.
+                SortTitle = MetadataRules.SortTitle(title, title == info.Title ? info.SortTitle : null),
                 Subtitle = info.Subtitle,
                 Description = info.Description,
                 ReadingDirection = info.ReadingDirection,
             };
             data.Comic = request.Comic;
-            AddContributors(data, info);
-            foreach (SeriesInfo series in info.Series)
+            AddContributors(data, info, given?.Authors);
+            if (given == null)
             {
-                data.Series.Add(new SeriesEntryData { Name = series.Name, SortName = MetadataRules.SortTitle(series.Name, null), Position = series.Position });
+                foreach (SeriesInfo series in info.Series)
+                {
+                    AddSeries(data, series.Name, series.Position);
+                }
+            }
+            else
+            {
+                foreach (SeriesEdit series in given.Series)
+                {
+                    AddSeries(data, series.Name, series.Position);
+                }
             }
             SplitSubjects(data, info.Subjects);
         }
@@ -206,22 +219,48 @@ public sealed class ImportService : IImportService
         return cover;
     }
 
-    private static void AddContributors(ImportData data, BookFileInfo info)
+    // The file's contributors, or, with authors given, those authors first and then the
+    // file's contributors that aren't authors. A given author is named as given; one the
+    // file also names keeps the file's sort name for them.
+    private static void AddContributors(ImportData data, BookFileInfo info, List<string> authors)
     {
+        foreach (string author in authors ?? new List<string>())
+        {
+            ContributorInfo known = info.Contributors.Find(c => c.Role == "aut"
+                && string.Equals(MetadataRules.DisplayName(c.Name), author, StringComparison.OrdinalIgnoreCase));
+            string sortName = known == null ? null : MetadataRules.AuthorSortName(MetadataRules.DisplayName(known.Name), known.Name, known.SortName);
+            AddContributor(data, new ContributorInfo { Name = author, SortName = sortName, Role = "aut" });
+        }
         foreach (ContributorInfo contributor in info.Contributors)
         {
-            string display = MetadataRules.DisplayName(contributor.Name);
-            bool duplicate = data.Contributors.Exists(c => c.Role == contributor.Role
-                && string.Equals(c.Name, display, StringComparison.OrdinalIgnoreCase));
-            if (!duplicate)
+            if (authors == null || contributor.Role != "aut")
             {
-                data.Contributors.Add(new ContributorData
-                {
-                    Name = display,
-                    SortName = MetadataRules.AuthorSortName(display, contributor.Name, contributor.SortName),
-                    Role = contributor.Role,
-                });
+                AddContributor(data, contributor);
             }
+        }
+    }
+
+    private static void AddContributor(ImportData data, ContributorInfo contributor)
+    {
+        string display = MetadataRules.DisplayName(contributor.Name);
+        bool duplicate = data.Contributors.Exists(c => c.Role == contributor.Role
+            && string.Equals(c.Name, display, StringComparison.OrdinalIgnoreCase));
+        if (!duplicate)
+        {
+            data.Contributors.Add(new ContributorData
+            {
+                Name = display,
+                SortName = MetadataRules.AuthorSortName(display, contributor.Name, contributor.SortName),
+                Role = contributor.Role,
+            });
+        }
+    }
+
+    private static void AddSeries(ImportData data, string name, double? position)
+    {
+        if (!data.Series.Exists(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            data.Series.Add(new SeriesEntryData { Name = name, SortName = MetadataRules.SortTitle(name, null), Position = position });
         }
     }
 

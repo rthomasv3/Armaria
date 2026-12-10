@@ -57,6 +57,7 @@ import Dialog from '@/ui/Dialog.vue';
 import EmptyState from '@/ui/EmptyState.vue';
 import ErrorState from '@/ui/ErrorState.vue';
 import Field from '@/ui/Field.vue';
+import FileDrop from '@/ui/FileDrop.vue';
 import FilterChip from '@/ui/FilterChip.vue';
 import FolderBrowser from '@/ui/FolderBrowser.vue';
 import Icon from '@/ui/Icon.vue';
@@ -551,6 +552,9 @@ function retry() {
           <Field label="ISBN" error="An ISBN has 10 or 13 digits.">
             <TextInput model-value="978-0-12" inputmode="numeric" />
           </Field>
+          <Field label="Number" hint="A field that doesn’t apply right now is disabled and faded.">
+            <TextInput model-value="12" :icon="IconHash" disabled />
+          </Field>
           <div class="flex flex-wrap items-center gap-2">
             <Select v-model="sortValue" :options="sortOptions" label="Sort by" prefix="Sort" />
             <Select v-model="sortValue" :options="sortOptions" label="Sort by (small)" prefix="Sort" size="sm" />
@@ -859,6 +863,7 @@ function retry() {
           <Button @click="removeOpen = true">Remove library</Button>
           <Button @click="toast('Metadata saved')">Show a toast</Button>
           <Button @click="toast('Password changed. You’ve been signed out on your other devices.')">Show a long toast</Button>
+          <Button @click="toast('Added “Dune” to Books', { to: '/gallery', label: 'View' })">Show a toast with a link</Button>
           <Button @click="searchOpen = true">Search</Button>
         </div>
         <Dialog v-model:open="dialogOpen" title="Edit metadata" :busy="saving" @action="save">
@@ -1092,6 +1097,31 @@ function retry() {
           Browsers can clear downloads from websites that aren’t installed. Use your browser’s Install option, or on iPhone,
           Share → Add to Home Screen.
         </Notice>
+      </Section>
+
+      <Section title="File drop">
+        <template #aside>One file, dropped or chosen (the upload dialog); a check running first and a reason it can't be used take its place at the same height</template>
+        <div class="grid max-w-5xl gap-4 md:grid-cols-3">
+          <FileDrop label="Drop a book here" hint="EPUB, AZW3, MOBI or PDF, up to 1 GB" @pick="(file) => act(`Picked ${file.name}`)" />
+          <FileDrop busy="Checking this library’s folder…" />
+          <FileDrop :problem="{ title: 'Armaria can’t add files to Archive', message: 'Its folder is read-only. Whoever runs this server can change that where the folder is mounted.' }" />
+        </div>
+      </Section>
+
+      <Section title="Page header">
+        <template #aside>The title, #beside right after it (a library's Upload), the count at the right edge</template>
+        <PageHeader title="Books">
+          <template #beside>
+            <IconButton :icon="IconUpload" label="Upload" variant="secondary" @click="act('Upload')" />
+          </template>
+          <template #meta>1,204 books</template>
+        </PageHeader>
+        <PageHeader title="The Collected Works of an Author Whose Library Has a Very Long Name Indeed, Volume the First">
+          <template #beside>
+            <IconButton :icon="IconUpload" label="Upload" variant="secondary" @click="act('Upload')" />
+          </template>
+          <template #meta>12 books</template>
+        </PageHeader>
       </Section>
 
       <Section title="Loading: grid">

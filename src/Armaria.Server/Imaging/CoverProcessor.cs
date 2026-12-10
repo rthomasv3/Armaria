@@ -62,6 +62,22 @@ public static class CoverProcessor
         return cover;
     }
 
+    // Only the 300 px wide JPEG, with its pixel size: a preview of a cover that isn't stored
+    // (an upload's, before it's added). Null when the bytes aren't an image Skia can decode.
+    public static (byte[] Jpeg, int Width, int Height)? ProcessSmall(byte[] image)
+    {
+        (byte[], int, int)? small = null;
+        (byte[] pixels, int width, int height)? source = image == null || image.Length == 0 ? null : Decode(image);
+        if (source != null)
+        {
+            (byte[] pixels, int width, int height) = source.Value;
+            FlattenOntoWhite(pixels);
+            (int smallWidth, int smallHeight) = Fit(width, height, SmallWidth, int.MaxValue);
+            small = (ResizeToJpeg(pixels, width, height, smallWidth, smallHeight), smallWidth, smallHeight);
+        }
+        return small;
+    }
+
     // Unpremultiplied RGBA pixels, turned upright by the image's EXIF orientation, or null.
     private static (byte[] Pixels, int Width, int Height)? Decode(byte[] image)
     {

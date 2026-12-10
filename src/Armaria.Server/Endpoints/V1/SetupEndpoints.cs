@@ -26,7 +26,7 @@ public static class SetupEndpoints
     }
 
     // POST /api/setup/v1 - creates the first admin and signs them in (sets the session cookie).
-    public static IResult CompleteSetup(CompleteSetupRequest request, ISetupService setup, HttpContext context)
+    public static IResult CompleteSetup(CompleteSetupRequest request, ISetupService setup, IPermissionService permissions, HttpContext context)
     {
         IResult result;
         SetupResult outcome = setup.CompleteSetup(request.SetupCode, request.Username, request.Password,
@@ -36,7 +36,7 @@ public static class SetupEndpoints
             case SetupStatus.Success:
                 AuthenticatedSession session = outcome.SignIn.Session;
                 SessionCookie.Write(context, outcome.SignIn.Token, session.Session.ExpiresAt);
-                result = Results.Ok(SessionMapping.ToResponse(session.Session, session.User, session.Device));
+                result = Results.Ok(SessionMapping.ToResponse(session.Session, session.User, session.Device, permissions));
                 break;
             case SetupStatus.AlreadyComplete:
                 result = ApiProblems.Create(StatusCodes.Status409Conflict, "setup-complete", "Setup has already been completed.");

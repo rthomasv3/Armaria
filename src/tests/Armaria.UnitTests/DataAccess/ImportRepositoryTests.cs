@@ -174,6 +174,28 @@ public sealed class ImportRepositoryTests
         return new StoredFileData { LibraryId = libraryId, RelativePath = path, Sha256 = "s", KoreaderMd5 = "m", SizeBytes = 1, ModifiedAt = 1 };
     }
 
+    [Fact]
+    public void Import_RecordsWhoUploadedTheFile_AndNobodyForAScannedOne()
+    {
+        using InMemoryDatabase db = new InMemoryDatabase();
+        long libraryId = AddLibrary(db);
+        using (SqliteConnection connection = db.ConnectionManager.CreateConnection())
+        using (SqliteCommand insert = connection.CreateCommand())
+        {
+            insert.CommandText = "INSERT INTO app_user (id, username, password_hash, role, created_at) VALUES (7, 'ada', 'x', 'user', 0)";
+            insert.ExecuteNonQuery();
+        }
+        ImportRepository repository = new ImportRepository(db.ConnectionManager);
+        ImportData uploaded = NewBook(libraryId, "a.epub", "Brandon Sanderson", "The Stormlight Archive");
+        uploaded.StoredFile.UploadedByUserId = 7;
+
+        repository.Import(uploaded);
+        repository.Import(NewBook(libraryId, "b.epub", "Brandon Sanderson", "The Stormlight Archive"));
+
+        Assert.Equal("7", Query(db, "SELECT uploaded_by_user_id FROM stored_file WHERE relative_path = 'a.epub'"));
+        Assert.Equal("", Query(db, "SELECT uploaded_by_user_id FROM stored_file WHERE relative_path = 'b.epub'"));
+    }
+
     public static long AddLibrary(InMemoryDatabase db)
     {
         return new LibraryRepository(db.ConnectionManager).Add(new LibraryData { Name = "Books", RootPath = "/b", Type = LibraryType.Books });

@@ -4,8 +4,9 @@ using Armaria.Server.Services.Models;
 
 namespace Armaria.Server.Services;
 
-// v1: decided by role - admins can do everything, users nothing on this list.
-// Per-user flags (e.g. "can edit shared metadata") change only this class.
+// Admins can do everything. Users can edit metadata, and upload when an admin has switched
+// that on for them (UserData.CanUpload); the rest is for admins only. Another per-user
+// switch changes only this class.
 public sealed class PermissionService : IPermissionService
 {
     public bool Can(UserData user, Permission permission)
@@ -21,6 +22,9 @@ public sealed class PermissionService : IPermissionService
                 break;
             case Permission.EditMetadata:
                 allowed = true;
+                break;
+            case Permission.Upload:
+                allowed = user.Role == UserRole.Admin || user.CanUpload;
                 break;
             default:
                 allowed = false;

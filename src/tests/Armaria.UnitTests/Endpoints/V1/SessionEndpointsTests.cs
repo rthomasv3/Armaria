@@ -4,6 +4,7 @@ using Armaria.Server.Endpoints.Auth;
 using Armaria.Server.Endpoints.V1;
 using Armaria.Server.Endpoints.V1.Requests;
 using Armaria.Server.Endpoints.V1.Responses;
+using Armaria.Server.Services;
 using Armaria.Server.Services.Models;
 using Armaria.UnitTests.Fakes;
 using Xunit;
@@ -19,7 +20,7 @@ public sealed class SessionEndpointsTests
         DefaultHttpContext context = new DefaultHttpContext();
 
         IResult result = SessionEndpoints.CreateSession(
-            new CreateSessionRequest { Username = "robert", Password = "pw", InstallId = "abc" }, sessions, new FakeLogService(), context);
+            new CreateSessionRequest { Username = "robert", Password = "pw", InstallId = "abc" }, sessions, new PermissionService(), new FakeLogService(), context);
 
         Created<SessionResponse> created = Assert.IsType<Created<SessionResponse>>(result);
         Assert.Equal("/api/sessions/v1/current", created.Location);
@@ -41,7 +42,7 @@ public sealed class SessionEndpointsTests
         DefaultHttpContext context = new DefaultHttpContext();
         context.Request.Scheme = "https";
 
-        SessionEndpoints.CreateSession(new CreateSessionRequest(), sessions, new FakeLogService(), context);
+        SessionEndpoints.CreateSession(new CreateSessionRequest(), sessions, new PermissionService(), new FakeLogService(), context);
 
         Assert.Contains("secure", context.Response.Headers.SetCookie.ToString());
     }
@@ -55,7 +56,7 @@ public sealed class SessionEndpointsTests
         };
         DefaultHttpContext context = new DefaultHttpContext();
 
-        IResult result = SessionEndpoints.CreateSession(new CreateSessionRequest(), sessions, new FakeLogService(), context);
+        IResult result = SessionEndpoints.CreateSession(new CreateSessionRequest(), sessions, new PermissionService(), new FakeLogService(), context);
 
         ProblemHttpResult problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, problem.StatusCode);
@@ -71,7 +72,7 @@ public sealed class SessionEndpointsTests
             NextSignIn = new SignInResult { Status = SignInStatus.InvalidInstallId },
         };
 
-        IResult result = SessionEndpoints.CreateSession(new CreateSessionRequest(), sessions, new FakeLogService(), new DefaultHttpContext());
+        IResult result = SessionEndpoints.CreateSession(new CreateSessionRequest(), sessions, new PermissionService(), new FakeLogService(), new DefaultHttpContext());
 
         Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsType<ProblemHttpResult>(result).StatusCode);
     }
@@ -79,7 +80,7 @@ public sealed class SessionEndpointsTests
     [Fact]
     public void GetCurrentSession_MapsSession()
     {
-        IResult result = SessionEndpoints.GetCurrentSession(new CurrentSession(SessionFixtures.Admin()));
+        IResult result = SessionEndpoints.GetCurrentSession(new CurrentSession(SessionFixtures.Admin()), new PermissionService());
 
         Ok<SessionResponse> ok = Assert.IsType<Ok<SessionResponse>>(result);
         Assert.Equal(9, ok.Value.Id);
@@ -109,7 +110,7 @@ public sealed class SessionEndpointsTests
         DefaultHttpContext context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.5");
 
-        SessionEndpoints.CreateSession(new CreateSessionRequest { Username = "robert", Password = "hunter2", InstallId = "abc" }, sessions, log, context);
+        SessionEndpoints.CreateSession(new CreateSessionRequest { Username = "robert", Password = "hunter2", InstallId = "abc" }, sessions, new PermissionService(), log, context);
 
         Assert.Equal("robert signed in on \"Firefox on Linux\" from 10.0.0.5", log.LastMessage);
         Assert.DoesNotContain("hunter2", log.LastMessage);
@@ -124,7 +125,7 @@ public sealed class SessionEndpointsTests
         DefaultHttpContext context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.9");
 
-        SessionEndpoints.CreateSession(new CreateSessionRequest { Username = " mallory ", Password = "guess" }, sessions, log, context);
+        SessionEndpoints.CreateSession(new CreateSessionRequest { Username = " mallory ", Password = "guess" }, sessions, new PermissionService(), log, context);
 
         (Armaria.Server.Logging.LogSeverity severity, string message, System.Exception _) = Assert.Single(log.Entries);
         Assert.Equal(Armaria.Server.Logging.LogSeverity.Warn, severity);

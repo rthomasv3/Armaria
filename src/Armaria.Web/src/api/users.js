@@ -1,6 +1,7 @@
 import { apiDelete, apiGet, apiPost, apiPut } from './client.js';
 
-// User: { id, username, role: 'admin' | 'user', createdAt, lastActiveAt (null: never signed in) }
+// User: { id, username, role: 'admin' | 'user', canUpload (the admin's switch; an admin may
+// upload whatever it says), createdAt, lastActiveAt (null: never signed in) }
 
 // PUT /api/users/v1/current/password - 204. Ends every other session of the user.
 // A wrong current password is a 400 'wrong-password' (never a 401).
@@ -22,13 +23,13 @@ export function getUser(id) {
 }
 
 // POST /api/users/v1 - the new user.
-export function addUser(username, password, role) {
-  return apiPost('/api/users/v1', { username, password, role });
+export function addUser(username, password, role, canUpload) {
+  return apiPost('/api/users/v1', { username, password, role, canUpload });
 }
 
-// PUT /api/users/v1/{id} - renames and sets the role; the saved user.
-export function updateUser(id, username, role) {
-  return apiPut(`/api/users/v1/${id}`, { username, role });
+// PUT /api/users/v1/{id} - renames, sets the role and the upload switch; the saved user.
+export function updateUser(id, username, role, canUpload) {
+  return apiPut(`/api/users/v1/${id}`, { username, role, canUpload });
 }
 
 // PUT /api/users/v1/{id}/password - 204; signs them out everywhere.

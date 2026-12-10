@@ -21,6 +21,19 @@ public sealed class CoverProcessorTests
     }
 
     [Fact]
+    public void ProcessSmall_MakesOnlyTheSmallSize()
+    {
+        (byte[] Jpeg, int Width, int Height)? small = CoverProcessor.ProcessSmall(TestImages.Encode(2000, 3000, SKColors.SteelBlue, SKEncodedImageFormat.Png));
+
+        Assert.Equal((300, 450), (small.Value.Width, small.Value.Height));
+        AssertJpeg(small.Value.Jpeg, 300, 450);
+        Assert.Equal(100, CoverProcessor.ProcessSmall(TestImages.Encode(100, 150, SKColors.SteelBlue, SKEncodedImageFormat.Jpeg)).Value.Width);
+        Assert.Null(CoverProcessor.ProcessSmall(new byte[] { 1, 2, 3 }));
+        Assert.Null(CoverProcessor.ProcessSmall(new byte[0]));
+        Assert.Null(CoverProcessor.ProcessSmall(null));
+    }
+
+    [Fact]
     public void SmallCover_IsNeverUpscaled()
     {
         byte[] jpeg = TestImages.Encode(265, 400, SKColors.DarkGreen, SKEncodedImageFormat.Jpeg);

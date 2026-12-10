@@ -100,10 +100,11 @@ public sealed class ImportRepository : IImportRepository
     {
         file.CreatedAt = file.CreatedAt == 0 ? now : file.CreatedAt;
         file.Id = Insert(connection, transaction, @"
-            INSERT INTO stored_file (library_id, relative_path, sha256, koreader_md5, size_bytes, modified_at, created_at)
-            VALUES (@libraryId, @relativePath, @sha256, @md5, @size, @modifiedAt, @createdAt) RETURNING id",
+            INSERT INTO stored_file (library_id, relative_path, sha256, koreader_md5, size_bytes, modified_at, created_at, uploaded_by_user_id)
+            VALUES (@libraryId, @relativePath, @sha256, @md5, @size, @modifiedAt, @createdAt, @uploadedBy) RETURNING id",
             ("@libraryId", file.LibraryId), ("@relativePath", file.RelativePath), ("@sha256", file.Sha256),
-            ("@md5", file.KoreaderMd5), ("@size", file.SizeBytes), ("@modifiedAt", file.ModifiedAt), ("@createdAt", file.CreatedAt));
+            ("@md5", file.KoreaderMd5), ("@size", file.SizeBytes), ("@modifiedAt", file.ModifiedAt), ("@createdAt", file.CreatedAt),
+            ("@uploadedBy", file.UploadedByUserId));
         return file.Id;
     }
 

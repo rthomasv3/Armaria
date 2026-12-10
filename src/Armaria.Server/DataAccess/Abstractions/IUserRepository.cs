@@ -31,10 +31,10 @@ public interface IUserRepository
     // One user as List gives them; null when there's no such user.
     UserSummaryData GetSummary(long id);
 
-    // Renames the user and sets their role. Returns false (and changes nothing) when no user
+    // Renames the user and sets their role and whether they may upload. Returns false (and changes nothing) when no user
     // has this id, or when it would demote the last admin: checked in the same statement, so
     // two admins demoting each other at once can't leave none. Throws on a duplicate username.
-    bool Update(long id, string username, UserRole role);
+    bool Update(long id, string username, UserRole role, bool canUpload);
 
     // Deletes the user (their sessions, devices, progress, bookmarks and settings cascade).
     // Returns false when no user has this id, or when it's the last admin (same statement).

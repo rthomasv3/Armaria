@@ -9,4 +9,6 @@ public sealed class AddUserRequest
     public string Password { get; set; }
     // "admin" or "user".
     public string Role { get; set; }
+    // May add files to libraries from the app; left out means no. Admins always may.
+    public bool? CanUpload { get; set; }
 }

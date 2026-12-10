@@ -26,14 +26,17 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
     private readonly ILogService _log;
     private readonly TimeProvider _time;
     private readonly ILiveHints _hints;
+    private readonly IUploadService _uploads;
     private long? _scanning;
 
     // hints hears every change of a library's scan state (queued, scanning, idle), for the
-    // live-updates WebSocket.
+    // live-updates WebSocket. uploads clears out what's been left in the library's upload
+    // staging folder for a day, before each scan.
     public ScanQueue(ILibraryRepository libraries, ILibraryScanner scanner, ICoverService covers, ILookupQueue lookups,
-        ILogService log, TimeProvider time, ILiveHints hints)
+        ILogService log, TimeProvider time, ILiveHints hints, IUploadService uploads)
     {
         _hints = hints;
+        _uploads = uploads;
         _libraries = libraries;
         _scanner = scanner;
         _covers = covers;
@@ -164,6 +167,7 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
             if (library != null)
             {
                 ran = true;
+                _uploads.Sweep(library);
                 last.Summary = _scanner.Scan(library, stopping);
             }
         }

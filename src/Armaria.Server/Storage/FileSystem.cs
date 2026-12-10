@@ -83,17 +83,21 @@ public sealed class FileSystem : IFileSystem
         return type;
     }
 
-    public IDisposable Watch(string directory, Action changed, Action<Exception> failed)
+    public IDisposable Watch(string directory, Action<string> changed, Action<Exception> failed)
     {
         FileSystemWatcher watcher = new FileSystemWatcher(directory)
         {
             IncludeSubdirectories = true,
             NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
         };
-        watcher.Created += (_, _) => changed();
-        watcher.Changed += (_, _) => changed();
-        watcher.Deleted += (_, _) => changed();
-        watcher.Renamed += (_, _) => changed();
+        watcher.Created += (_, e) => changed(e.Name);
+        watcher.Changed += (_, e) => changed(e.Name);
+        watcher.Deleted += (_, e) => changed(e.Name);
+        watcher.Renamed += (_, e) =>
+        {
+            changed(e.OldName);
+            changed(e.Name);
+        };
         watcher.Error += (_, e) => failed(e.GetException());
         watcher.EnableRaisingEvents = true;
         return watcher;
@@ -102,6 +106,12 @@ public sealed class FileSystem : IFileSystem
     public void DeleteFile(string path)
     {
         File.Delete(path);
+    }
+
+    public void MoveFile(string source, string destination)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(destination));
+        File.Move(source, destination, overwrite: false);
     }
 
     public Stream OpenAppend(string path)

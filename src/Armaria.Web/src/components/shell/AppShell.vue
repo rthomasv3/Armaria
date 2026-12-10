@@ -10,11 +10,13 @@ import IconSearch from '~icons/lucide/search';
 import IconSettings from '~icons/lucide/settings';
 import AppMark from '@/components/AppMark.vue';
 import BookDialogs from '@/components/books/BookDialogs.vue';
+import UploadDialog from '@/components/upload/UploadDialog.vue';
 import { setScrollContainer } from '@/scroll.js';
 import { useLibrariesStore } from '@/stores/libraries.js';
 import { useLiveStore } from '@/stores/live.js';
 import { useSearchStore } from '@/stores/search.js';
 import { goToStep, useTrailStore } from '@/stores/trail.js';
+import { useUploadStore } from '@/stores/upload.js';
 import BackTitle from '@/ui/BackTitle.vue';
 import Breadcrumbs from '@/ui/Breadcrumbs.vue';
 import IconButton from '@/ui/IconButton.vue';
@@ -33,6 +35,7 @@ import { useLibraryNav } from './libraryNav.js';
 // so its scrollbar starts under the header (scroll.js scrolls it for the router).
 const libraries = useLibrariesStore();
 const search = useSearchStore();
+const uploads = useUploadStore();
 const libraryNav = useLibraryNav();
 const router = useRouter();
 
@@ -169,6 +172,7 @@ onMounted(() => {
 
     <GlobalSearch />
     <BookDialogs />
+    <UploadDialog v-if="uploads.request" :request="uploads.request" @close="uploads.close()" />
   </div>
 </template>
 

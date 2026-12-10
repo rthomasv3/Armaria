@@ -19,8 +19,8 @@ import ErrorState from '@/ui/ErrorState.vue';
 import LoadingState from '@/ui/LoadingState.vue';
 import TextLink from '@/ui/TextLink.vue';
 
-// Settings -> Users -> one user (admins): role, when they
-// joined and were last active; Edit (name and role), Reset password and Delete. On your own
+// Settings -> Users -> one user (admins): role, whether they may upload, when they
+// joined and were last active; Edit (name, role and the upload switch), Reset password and Delete. On your own
 // page the role is fixed, and there's no reset (Account changes your password) or delete:
 // another admin does those, so there's always an admin.
 const route = useRoute();
@@ -77,6 +77,7 @@ function deleted() {
   <div v-else class="flex flex-col gap-6">
     <DetailList>
       <DetailItem label="Role" :value="user.role === 'admin' ? 'Admin' : 'User'" />
+      <DetailItem label="Uploading" :value="user.role === 'admin' || user.canUpload ? 'Allowed' : 'Not allowed'" />
       <DetailItem label="Added" :value="dateText(user.createdAt)" />
       <DetailItem v-if="!self" label="Last active" :value="lastActive" />
     </DetailList>

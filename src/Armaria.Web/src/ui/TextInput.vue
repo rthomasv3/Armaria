@@ -48,7 +48,7 @@ defineExpose({
 
 <template>
   <div
-    class="flex min-w-0 items-center gap-2 rounded-control bg-control pl-3 text-body text-on-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+    class="flex min-w-0 items-center gap-2 rounded-control bg-control pl-3 text-body text-on-surface has-disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
     :class="[controlHeight[size], isInvalid ? 'outline-2 -outline-offset-2 outline-danger' : '', clearable && model ? 'pr-0' : 'pr-3']"
   >
     <Icon v-if="icon" :icon="icon" class="text-on-frame-muted" />

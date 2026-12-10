@@ -42,4 +42,14 @@ public sealed class PermissionServiceTests
         Assert.True(permissions.Can(new UserData { Role = UserRole.Admin }, Permission.ViewUpdates));
         Assert.False(permissions.Can(new UserData { Role = UserRole.User }, Permission.ViewUpdates));
     }
+
+    [Fact]
+    public void Upload_Admins_AndUsersWithTheSwitch()
+    {
+        PermissionService permissions = new PermissionService();
+
+        Assert.True(permissions.Can(new UserData { Role = UserRole.Admin }, Permission.Upload));
+        Assert.True(permissions.Can(new UserData { Role = UserRole.User, CanUpload = true }, Permission.Upload));
+        Assert.False(permissions.Can(new UserData { Role = UserRole.User }, Permission.Upload));
+    }
 }

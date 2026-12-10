@@ -18,7 +18,7 @@ import { coverBar } from './reading.js';
 import BrowseToolbar from './BrowseToolbar.vue';
 import { changeView, groupKeyOf, isFiltered, queryFromView, viewFromQuery } from './browseView.js';
 
-// A page of books: the header (title, the count on its right, #subtitle under it), the
+// A page of books: the header (title, #beside right after it, the count on its right, #subtitle under it), the
 // toolbar, and the virtual grid, grouped into sections when a grouping is picked. The
 // library, author and series pages are this with a different scope. The view lives in
 // the URL query.
@@ -129,6 +129,7 @@ watch(
   <!-- Header, toolbar and books are the Page's own blocks, so the gaps between them
        are the same. The count stays while loading, so nothing below it jumps. -->
   <PageHeader :title="title">
+    <template v-if="$slots.beside" #beside><slot name="beside" /></template>
     <template #meta>{{ listing.loading.value || listing.error.value ? ' ' : countText }}</template>
     <template v-if="$slots.subtitle" #subtitle><slot name="subtitle" /></template>
   </PageHeader>

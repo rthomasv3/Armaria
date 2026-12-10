@@ -2,8 +2,8 @@ using Microsoft.Data.Sqlite;
 
 namespace Armaria.Server.DataAccess.Migrations;
 
-// The core schema. Until the first real deployment this migration is edited in place as
-// tables are added; after that, changes go in new migrations.
+// The core schema, as 1.0.0 shipped it. It's never edited again: changes go in new
+// migrations.
 //
 // Conventions: INTEGER PRIMARY KEY ids, <table>_id foreign keys (user_id for app_user),
 // timestamps as INTEGER Unix milliseconds UTC in *_at columns, enum-like values as

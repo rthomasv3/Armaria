@@ -19,6 +19,9 @@ import { dismissToast, toasts } from './toast.js';
       @update:open="(open) => !open && dismissToast(item.id)"
     >
       <ToastDescription class="min-w-0 flex-1">{{ item.message }}</ToastDescription>
+      <RouterLink v-if="item.to" :to="item.to" class="shrink-0 rounded-control px-2 text-label underline" @click="dismissToast(item.id)">
+        {{ item.label }}
+      </RouterLink>
       <ToastClose class="-my-1.5 grid size-control-md shrink-0 place-items-center rounded-control opacity-70 hover:opacity-100" aria-label="Dismiss">
         <Icon :icon="IconX" />
       </ToastClose>

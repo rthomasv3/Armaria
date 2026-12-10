@@ -83,6 +83,7 @@ public static class ServerApp
         builder.Services.AddSingleton<IReadingSettingsRepository, ReadingSettingsRepository>();
         builder.Services.AddSingleton<IDictionaryRepository, DictionaryRepository>();
         builder.Services.AddSingleton<IKoSyncRepository, KoSyncRepository>();
+        builder.Services.AddSingleton<IUploadRepository, UploadRepository>();
 
         // Services
         builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(PasswordHasher.DefaultIterations));
@@ -93,6 +94,8 @@ public static class ServerApp
         builder.Services.AddSingleton<IDeviceSignInService, DeviceSignInService>();
         builder.Services.AddSingleton<ISetupService, SetupService>();
         builder.Services.AddSingleton<IPermissionService, PermissionService>();
+        builder.Services.AddSingleton<IUploadService, UploadService>();
+        builder.Services.AddSingleton<IUploadPlacementService, UploadPlacementService>();
         builder.Services.AddSingleton<ILibraryService, LibraryService>();
         builder.Services.AddSingleton<ICoverService, CoverService>();
         builder.Services.AddSingleton<CoverWorker>();
@@ -170,6 +173,7 @@ public static class ServerApp
         app.MapSetupEndpoints();
         app.MapSessionEndpoints();
         app.MapUserEndpoints();
+        app.MapUploadEndpoints();
         app.MapDeviceEndpoints();
         app.MapAboutEndpoints();
         app.MapLibraryEndpoints();

@@ -262,6 +262,55 @@ public sealed class ImportServiceTests
         Assert.Throws<ArgumentException>(() => Import(path));
     }
 
+    [Fact]
+    public void NewBook_WithGivenDetails_UsesThemInPlaceOfTheFilesOwn()
+    {
+        AddFile("x/x.epub", TestBooks.Epub(opf: RichOpf));
+
+        ImportResult result = _service.ImportFile(new ImportRequest
+        {
+            Library = Library,
+            RelativePath = "x/x.epub",
+            UploadedByUserId = 4,
+            Details = new ImportDetails
+            {
+                Title = "The Way of Queens",
+                Authors = new List<string> { "Jane Doe", "brandon sanderson", "Jane Doe" },
+                Series = new List<SeriesEdit> { new SeriesEdit { Name = "The Other Archive", Position = 2.5 }, new SeriesEdit { Name = "No Position" } },
+            },
+        });
+
+        Assert.Equal(ImportStatus.Imported, result.Status);
+        ImportData data = Assert.Single(_imports.Imports);
+        Assert.Equal(4, data.StoredFile.UploadedByUserId);
+        Assert.Equal("The Way of Queens", data.Book.Title);
+        Assert.Equal("Way of Queens, The", data.Book.SortTitle);
+        // The given authors, as given, in their order; one the file names keeps its sort
+        // name. The file's illustrator stays; its other author doesn't come back.
+        Assert.Equal(new[] { "Jane Doe|Doe, Jane|aut", "brandon sanderson|Sanderson, Brandon|aut", "Robin Hobb|Hobb, Robin|ill" },
+            data.Contributors.ConvertAll(c => $"{c.Name}|{c.SortName}|{c.Role}"));
+        Assert.Equal(new[] { "The Other Archive|Other Archive, The|2.5", "No Position|No Position|" },
+            data.Series.ConvertAll(s => $"{s.Name}|{s.SortName}|{s.Position?.ToString(System.Globalization.CultureInfo.InvariantCulture)}"));
+        // Everything else is still the file's.
+        Assert.Equal("Tor", data.Edition.Publisher);
+        Assert.Equal(new[] { "Science Fiction", "Fantasy" }, data.Genres);
+    }
+
+    [Fact]
+    public void GivenDetails_WithNoAuthors_LeaveTheBookWithoutAny()
+    {
+        AddFile("x/x.epub", TestBooks.Epub(opf: RichOpf));
+
+        _service.ImportFile(new ImportRequest { Library = Library, RelativePath = "x/x.epub", Details = new ImportDetails { Title = "The Way of Kings" } });
+
+        ImportData data = Assert.Single(_imports.Imports);
+        // The same title as the file's: its sort title still applies.
+        Assert.Equal("Way of Kings, The", data.Book.SortTitle);
+        Assert.Equal(new[] { "Robin Hobb|ill" }, data.Contributors.ConvertAll(c => $"{c.Name}|{c.Role}"));
+        Assert.Empty(data.Series);
+        Assert.Null(data.StoredFile.UploadedByUserId);
+    }
+
     private ImportResult Import(string relativePath)
     {
         return _service.ImportFile(new ImportRequest { Library = Library, RelativePath = relativePath });

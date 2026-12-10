@@ -3,6 +3,7 @@ using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Logging;
 using Armaria.Server.Scanning;
 using Armaria.Server.Scanning.Models;
+using Armaria.Server.Services;
 using Armaria.UnitTests.Fakes;
 using Xunit;
 
@@ -17,6 +18,7 @@ public sealed class ScanQueueTests
     private readonly FakeCoverService _covers = new FakeCoverService();
     private readonly FakeLookupQueue _lookups = new FakeLookupQueue();
     private readonly FakeLiveHints _hints = new FakeLiveHints();
+    private readonly FakeFileSystem _files = new FakeFileSystem();
     private readonly ScanQueue _queue;
     private readonly long _books;
     private readonly long _manga;
@@ -25,7 +27,8 @@ public sealed class ScanQueueTests
     {
         _books = _libraries.Add(new LibraryData { Name = "Books", RootPath = "/b", Type = LibraryType.Books });
         _manga = _libraries.Add(new LibraryData { Name = "Manga", RootPath = "/m", Type = LibraryType.Comics });
-        _queue = new ScanQueue(_libraries, _scanner, _covers, _lookups, _log, _time, _hints);
+        _queue = new ScanQueue(_libraries, _scanner, _covers, _lookups, _log, _time, _hints,
+            new UploadService(_libraries, _files, _log, _time));
     }
 
     [Fact]
@@ -38,6 +41,26 @@ public sealed class ScanQueueTests
 
         // Queued, then scanning, then idle.
         Assert.Equal(new[] { _books, _books, _books }, _hints.ScanHints);
+    }
+
+    // Each scan first clears out what's been left in the library's upload staging folder.
+    [Fact]
+    public void Scan_SweepsOldStagedUploads()
+    {
+        _files.WriteAllBytes("/b/.armaria-uploads/old.part", new byte[3]);
+        _files.ModifiedTimes["/b/.armaria-uploads/old.part"] = _time.NowMs - 25L * 60 * 60 * 1000;
+        _files.WriteAllBytes("/b/.armaria-uploads/new.part", new byte[3]);
+        _files.ModifiedTimes["/b/.armaria-uploads/new.part"] = _time.NowMs - 60 * 1000;
+        _files.WriteAllBytes("/m/.armaria-uploads/old.part", new byte[3]);
+        _files.ModifiedTimes["/m/.armaria-uploads/old.part"] = _time.NowMs - 25L * 60 * 60 * 1000;
+
+        _queue.Request(_books, "test");
+        _queue.RunQueued(System.Threading.CancellationToken.None);
+
+        Assert.False(_files.FileExists("/b/.armaria-uploads/old.part"));
+        Assert.True(_files.FileExists("/b/.armaria-uploads/new.part"));
+        // The other library's folder waits for its own scan.
+        Assert.True(_files.FileExists("/m/.armaria-uploads/old.part"));
     }
 
     [Fact]

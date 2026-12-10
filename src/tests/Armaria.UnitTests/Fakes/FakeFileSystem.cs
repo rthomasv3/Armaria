@@ -15,6 +15,8 @@ public sealed class FakeFileSystem : IFileSystem
     // Modified times (Unix ms) by path; 1000 when not set.
     public Dictionary<string, long> ModifiedTimes { get; } = new Dictionary<string, long>();
     public bool FailAppend { get; set; }
+    // Thrown by every write (WriteAllBytes, OpenAppend) while set: a read-only or full folder.
+    public System.Exception WriteFailure { get; set; }
     // Listing any folder (or only this one, when set) throws.
     public bool FailList { get; set; }
     public string FailListFolder { get; set; }
@@ -64,6 +66,10 @@ public sealed class FakeFileSystem : IFileSystem
     {
         lock (_lock)
         {
+            if (WriteFailure != null)
+            {
+                throw WriteFailure;
+            }
             Files[path] = data;
         }
     }
@@ -124,7 +130,7 @@ public sealed class FakeFileSystem : IFileSystem
         return FileSystemTypes.GetValueOrDefault(path, FileSystemType);
     }
 
-    public System.IDisposable Watch(string directory, System.Action changed, System.Action<System.Exception> failed)
+    public System.IDisposable Watch(string directory, System.Action<string> changed, System.Action<System.Exception> failed)
     {
         if (FailWatch)
         {
@@ -137,7 +143,8 @@ public sealed class FakeFileSystem : IFileSystem
 
     public sealed class FakeWatch : System.IDisposable
     {
-        public System.Action Changed { get; set; }
+        // Called with the path that changed, relative to the watched folder.
+        public System.Action<string> Changed { get; set; }
         public System.Action<System.Exception> Failed { get; set; }
         public bool Disposed { get; private set; }
 
@@ -155,6 +162,34 @@ public sealed class FakeFileSystem : IFileSystem
         }
     }
 
+    // Fails like every other write while WriteFailure is set, or only moves while MoveFailure is.
+    public System.Exception MoveFailure { get; set; }
+
+    public void MoveFile(string source, string destination)
+    {
+        lock (_lock)
+        {
+            if (WriteFailure != null || MoveFailure != null)
+            {
+                throw WriteFailure ?? MoveFailure;
+            }
+            if (!Files.TryGetValue(source, out byte[] data))
+            {
+                throw new FileNotFoundException("Could not find file", source);
+            }
+            if (Files.ContainsKey(destination))
+            {
+                throw new IOException($"The file '{destination}' already exists.");
+            }
+            Files[destination] = data;
+            Files.Remove(source);
+            if (ModifiedTimes.Remove(source, out long modified))
+            {
+                ModifiedTimes[destination] = modified;
+            }
+        }
+    }
+
     public Stream OpenAppend(string path)
     {
         lock (_lock)
@@ -162,6 +197,10 @@ public sealed class FakeFileSystem : IFileSystem
             if (FailAppend)
             {
                 throw new IOException("disk full");
+            }
+            if (WriteFailure != null)
+            {
+                throw WriteFailure;
             }
             if (!Files.ContainsKey(path))
             {

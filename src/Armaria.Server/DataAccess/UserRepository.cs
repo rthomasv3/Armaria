@@ -8,13 +8,14 @@ namespace Armaria.Server.DataAccess;
 
 public sealed class UserRepository : IUserRepository
 {
-    private const string SelectSql = "SELECT id, username, password_hash, role, created_at FROM app_user";
+    private const string SelectSql = "SELECT id, username, password_hash, role, created_at, can_upload FROM app_user";
     // Last active: the newest last-used time of the user's devices. And how many e-readers
     // they have (renaming them breaks those e-readers' sign-in).
     private const string SummarySql = @"
         SELECT u.id, u.username, u.role, u.created_at,
                (SELECT MAX(d.last_used_at) FROM device d WHERE d.user_id = u.id),
-               (SELECT COUNT(*) FROM device d WHERE d.user_id = u.id AND d.type = 'ereader')
+               (SELECT COUNT(*) FROM device d WHERE d.user_id = u.id AND d.type = 'ereader'),
+               u.can_upload
         FROM app_user u";
 
     private readonly ConnectionManager _connectionManager;
@@ -85,8 +86,8 @@ public sealed class UserRepository : IUserRepository
         using SqliteConnection connection = _connectionManager.CreateConnection();
         using SqliteCommand insert = connection.CreateCommand();
         insert.CommandText = @"
-            INSERT INTO app_user (username, password_hash, role, created_at)
-            VALUES (@username, @passwordHash, @role, @createdAt)
+            INSERT INTO app_user (username, password_hash, role, created_at, can_upload)
+            VALUES (@username, @passwordHash, @role, @createdAt, @canUpload)
             RETURNING id";
         if (user.CreatedAt == 0)
         {
@@ -96,6 +97,7 @@ public sealed class UserRepository : IUserRepository
         insert.Parameters.AddWithValue("@passwordHash", user.PasswordHash);
         insert.Parameters.AddWithValue("@role", RoleToDbValue(user.Role));
         insert.Parameters.AddWithValue("@createdAt", user.CreatedAt);
+        insert.Parameters.AddWithValue("@canUpload", user.CanUpload ? 1 : 0);
         user.Id = (long)insert.ExecuteScalar();
         return user.Id;
     }
@@ -139,20 +141,21 @@ public sealed class UserRepository : IUserRepository
         return user;
     }
 
-    public bool Update(long id, string username, UserRole role)
+    public bool Update(long id, string username, UserRole role, bool canUpload)
     {
         using SqliteConnection connection = _connectionManager.CreateConnection();
         using SqliteCommand update = connection.CreateCommand();
         // SQLite runs one write at a time, so the "another admin exists" check and the
         // update are atomic.
         update.CommandText = @"
-            UPDATE app_user SET username = @username, role = @role
+            UPDATE app_user SET username = @username, role = @role, can_upload = @canUpload
             WHERE id = @id
               AND (@role = 'admin' OR role = 'user'
                    OR EXISTS (SELECT 1 FROM app_user WHERE role = 'admin' AND id <> @id))";
         update.Parameters.AddWithValue("@id", id);
         update.Parameters.AddWithValue("@username", username);
         update.Parameters.AddWithValue("@role", RoleToDbValue(role));
+        update.Parameters.AddWithValue("@canUpload", canUpload ? 1 : 0);
         return update.ExecuteNonQuery() == 1;
     }
 
@@ -178,6 +181,7 @@ public sealed class UserRepository : IUserRepository
             CreatedAt = reader.GetInt64(3),
             LastActiveAt = reader.IsDBNull(4) ? null : reader.GetInt64(4),
             EReaders = reader.GetInt32(5),
+            CanUpload = reader.GetInt64(6) == 1,
         };
     }
 
@@ -199,6 +203,7 @@ public sealed class UserRepository : IUserRepository
                 PasswordHash = reader.GetString(2),
                 Role = RoleFromDbValue(reader.GetString(3)),
                 CreatedAt = reader.GetInt64(4),
+                CanUpload = reader.GetInt64(5) == 1,
             };
         }
         return user;

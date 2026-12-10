@@ -10,6 +10,8 @@ public sealed class UserDetailsResponse
     public string Username { get; set; }
     // "admin" or "user".
     public string Role { get; set; }
+    // The upload switch as the admin set it. An admin may upload whatever it says.
+    public bool CanUpload { get; set; }
     // Unix milliseconds UTC.
     public long CreatedAt { get; set; }
     // The newest last-used time of their devices; null when they've never signed in.

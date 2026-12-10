@@ -66,12 +66,19 @@ public static class BookGrouper
     // True when the file belongs to its folder's book, with the edition it names.
     private static bool MatchFolder(FoundFile file, out string edition)
     {
+        return MatchFolder(file.Folder, file.Name, out edition);
+    }
+
+    // The same for a folder ("Frank Herbert/Dune", "" for the library root) and a file name
+    // in it ("Dune - Illustrated.epub").
+    public static bool MatchFolder(string folder, string fileName, out string edition)
+    {
         edition = null;
         bool matched = false;
-        if (file.Folder.Length > 0)
+        if (folder.Length > 0)
         {
-            string folderName = FolderName(file.Folder);
-            string name = FileClassifier.WithoutExtension(file.Name);
+            string folderName = FolderName(folder);
+            string name = FileClassifier.WithoutExtension(fileName);
             if (string.Equals(name, folderName, StringComparison.OrdinalIgnoreCase))
             {
                 edition = FileClassifier.StandardEdition;
@@ -101,7 +108,7 @@ public static class BookGrouper
         edition.Files.Add(file);
     }
 
-    private static string FolderName(string folder)
+    public static string FolderName(string folder)
     {
         return folder.Substring(folder.LastIndexOf('/') + 1);
     }

@@ -45,6 +45,8 @@ export const useSessionStore = defineStore('session', () => {
 
   const user = computed(() => session.value?.user ?? null);
   const isAdmin = computed(() => user.value?.role === 'admin');
+  // May add files to libraries: an admin, or a user an admin switched it on for.
+  const canUpload = computed(() => user.value?.canUpload === true);
 
   function confirmed(current) {
     session.value = current;
@@ -125,5 +127,5 @@ export const useSessionStore = defineStore('session', () => {
     clear();
   }
 
-  return { session, user, isAdmin, setupRequired, loaded, loadError, offline, ensureLoaded, refresh, signedIn, clear, signOut };
+  return { session, user, isAdmin, canUpload, setupRequired, loaded, loadError, offline, ensureLoaded, refresh, signedIn, clear, signOut };
 });

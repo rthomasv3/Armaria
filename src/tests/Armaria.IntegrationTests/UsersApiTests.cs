@@ -53,6 +53,41 @@ public sealed class UsersApiTests
         Assert.Equal(HttpStatusCode.NotFound, (await server.Client.GetAsync($"/api/users/v1/{id}", Cancel)).StatusCode);
     }
 
+    // The upload switch: off for a new user, set by an admin, and each session says whether
+    // its user may upload (admins always may).
+    [Fact]
+    public async Task UploadSwitch_IsSetByAnAdmin_AndShowsInTheUsersSession()
+    {
+        using ServerFixture server = new ServerFixture();
+        (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
+        long id = await AddUser(server, "reader", "reader-password", "user");
+        HttpClient reader = await SignIn(server, "reader", "reader-password");
+
+        Assert.True((await CurrentUser(server.Client)).GetProperty("canUpload").GetBoolean());
+        Assert.False((await CurrentUser(reader)).GetProperty("canUpload").GetBoolean());
+        Assert.False((await ReadJson(await server.Client.GetAsync($"/api/users/v1/{id}", Cancel))).GetProperty("canUpload").GetBoolean());
+
+        HttpResponseMessage on = await server.Client.PutAsJsonAsync($"/api/users/v1/{id}",
+            new { username = "reader", role = "user", canUpload = true }, Cancel);
+        Assert.Equal(HttpStatusCode.OK, on.StatusCode);
+        Assert.True((await ReadJson(on)).GetProperty("canUpload").GetBoolean());
+        Assert.True((await CurrentUser(reader)).GetProperty("canUpload").GetBoolean());
+
+        // Left out of a request, it stays as it is.
+        HttpResponseMessage renamed = await server.Client.PutAsJsonAsync($"/api/users/v1/{id}",
+            new { username = "Reader", role = "user" }, Cancel);
+        Assert.True((await ReadJson(renamed)).GetProperty("canUpload").GetBoolean());
+
+        HttpResponseMessage off = await server.Client.PutAsJsonAsync($"/api/users/v1/{id}",
+            new { username = "Reader", role = "user", canUpload = false }, Cancel);
+        Assert.False((await ReadJson(off)).GetProperty("canUpload").GetBoolean());
+        Assert.False((await CurrentUser(reader)).GetProperty("canUpload").GetBoolean());
+
+        HttpResponseMessage added = await server.Client.PostAsJsonAsync("/api/users/v1",
+            new { username = "uploader", password = "uploader-password", role = "user", canUpload = true }, Cancel);
+        Assert.True((await ReadJson(added)).GetProperty("canUpload").GetBoolean());
+    }
+
     [Fact]
     public async Task ResetPassword_SignsThemOutEverywhere()
     {
@@ -178,6 +213,12 @@ public sealed class UsersApiTests
             throw new WebSocketException("Closed");
         }
         return Encoding.UTF8.GetString(buffer, 0, received.Count);
+    }
+
+    private static async Task<JsonElement> CurrentUser(HttpClient client)
+    {
+        JsonElement session = await ReadJson(await client.GetAsync("/api/sessions/v1/current", Cancel));
+        return session.GetProperty("user");
     }
 
     private static async Task<JsonElement> ReadJson(HttpResponseMessage response)

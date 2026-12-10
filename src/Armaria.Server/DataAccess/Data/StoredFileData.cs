@@ -15,4 +15,6 @@ public sealed class StoredFileData
     // Null while present.
     public long? MissingSince { get; set; }
     public long CreatedAt { get; set; }
+    // Who added the file from the app; null for a file a scan found.
+    public long? UploadedByUserId { get; set; }
 }

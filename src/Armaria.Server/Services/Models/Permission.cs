@@ -18,4 +18,8 @@ public enum Permission
 
     // Be told that a newer release of Armaria is out.
     ViewUpdates,
+
+    // Add a book or comic file to a library from the app. Admins, and users an admin has
+    // switched it on for.
+    Upload,
 }

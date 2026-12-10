@@ -14,10 +14,12 @@ public interface IUserService
     // Null when there's no such user.
     UserSummaryData GetUser(long id);
 
-    UserResult AddUser(string username, string password, UserRole role);
+    // canUpload is the upload switch (admins may upload whatever it says).
+    UserResult AddUser(string username, string password, UserRole role, bool canUpload = false);
 
-    // Renames the user and sets their role (their own role stays as it is).
-    UserResult UpdateUser(UserData admin, long id, string username, UserRole role);
+    // Renames the user and sets their role (their own role stays as it is) and, unless
+    // canUpload is null, the upload switch.
+    UserResult UpdateUser(UserData admin, long id, string username, UserRole role, bool? canUpload = null);
 
     // Sets a new password and ends every session of the user; device passwords stay.
     UserResult ResetPassword(UserData admin, long id, string password, out int signedOut);

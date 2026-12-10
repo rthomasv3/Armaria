@@ -5,18 +5,21 @@ import Button from '@/ui/Button.vue';
 import Dialog from '@/ui/Dialog.vue';
 import Field from '@/ui/Field.vue';
 import SegmentedControl from '@/ui/SegmentedControl.vue';
+import Switch from '@/ui/Switch.vue';
 import TextInput from '@/ui/TextInput.vue';
 import { focusFirstInvalid } from '@/ui/field.js';
 
 // Add user (no `user`): username, password twice and role, User picked. Edit user (`user`):
 // the username and role; an admin's own role can't change, so it shows disabled with a hint.
+// Both have the upload switch, off for a new user; for an admin it shows on and disabled,
+// since admins always can (what was set stays stored, for if they're made a user again).
 // A user with e-readers gets a hint on the username: they sign in with it.
 // `saved` with the user the server returned. Passwords aren't offered to password managers
 // (autocomplete off): they're someone else's.
 const open = defineModel('open', { type: Boolean, default: false });
 
 const props = defineProps({
-  // { id, username, role, eReaders } when editing.
+  // { id, username, role, canUpload, eReaders } when editing.
   user: { type: Object, default: null },
   // Editing yourself: the role is fixed.
   self: { type: Boolean, default: false },
@@ -30,7 +33,7 @@ const roles = [
   { value: 'user', label: 'User' },
   { value: 'admin', label: 'Admin' },
 ];
-const fields = reactive({ username: '', password: '', confirm: '', role: 'user' });
+const fields = reactive({ username: '', password: '', confirm: '', role: 'user', canUpload: false });
 const errors = reactive({ username: null, password: null, confirm: null });
 const dialogError = ref(null);
 const busy = ref(false);
@@ -46,7 +49,13 @@ const readersHint = computed(() => {
 
 watch(open, (value) => {
   if (value) {
-    Object.assign(fields, { username: props.user?.username ?? '', password: '', confirm: '', role: props.user?.role ?? 'user' });
+    Object.assign(fields, {
+      username: props.user?.username ?? '',
+      password: '',
+      confirm: '',
+      role: props.user?.role ?? 'user',
+      canUpload: props.user?.canUpload ?? false,
+    });
     Object.assign(errors, { username: null, password: null, confirm: null });
     dialogError.value = null;
   }
@@ -71,8 +80,8 @@ async function save() {
   busy.value = true;
   try {
     const saved = editing.value
-      ? await updateUser(props.user.id, fields.username, fields.role)
-      : await addUser(fields.username, fields.password, fields.role);
+      ? await updateUser(props.user.id, fields.username, fields.role, fields.canUpload)
+      : await addUser(fields.username, fields.password, fields.role, fields.canUpload);
     open.value = false;
     emit('saved', saved);
   } catch (e) {
@@ -116,6 +125,14 @@ async function save() {
       <Field label="Role" :hint="self ? 'You can’t change your own role. Another admin can.' : 'Admins manage libraries, users and the server.'">
         <SegmentedControl v-model="fields.role" :options="roles" label="Role" :disabled="self" />
       </Field>
+      <Switch
+        v-if="fields.role === 'admin'"
+        :model-value="true"
+        label="Can upload"
+        hint="Admins can always add books and comics to the libraries."
+        disabled
+      />
+      <Switch v-else v-model="fields.canUpload" label="Can upload" hint="Add books and comics to the libraries from the app." />
       <!-- Enter in a field submits; the dialog's own button is outside the form. -->
       <div class="hidden"><Button type="submit">Save</Button></div>
     </form>

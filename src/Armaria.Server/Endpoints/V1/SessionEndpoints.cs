@@ -26,7 +26,8 @@ public static class SessionEndpoints
     }
 
     // POST /api/sessions/v1 - sign in (sets the session cookie).
-    public static IResult CreateSession(CreateSessionRequest request, ISessionService sessions, ILogService log, HttpContext context)
+    public static IResult CreateSession(CreateSessionRequest request, ISessionService sessions, IPermissionService permissions,
+        ILogService log, HttpContext context)
     {
         IResult result;
         string address = RateLimits.ClientAddress(context);
@@ -37,7 +38,7 @@ public static class SessionEndpoints
                 AuthenticatedSession session = signIn.Session;
                 SessionCookie.Write(context, signIn.Token, session.Session.ExpiresAt);
                 log.Info($"{session.User.Username} signed in on \"{session.Device.Name}\" from {address}");
-                result = Results.Created(CurrentPath, SessionMapping.ToResponse(session.Session, session.User, session.Device));
+                result = Results.Created(CurrentPath, SessionMapping.ToResponse(session.Session, session.User, session.Device, permissions));
                 break;
             case SignInStatus.InvalidCredentials:
                 log.Warn($"Sign-in failed for \"{Shorten(request.Username)}\" from {address}");
@@ -59,9 +60,9 @@ public static class SessionEndpoints
     }
 
     // GET /api/sessions/v1/current - who's signed in, on which device.
-    public static IResult GetCurrentSession(CurrentSession current)
+    public static IResult GetCurrentSession(CurrentSession current, IPermissionService permissions)
     {
-        IResult result = Results.Ok(SessionMapping.ToResponse(current.Session, current.User, current.Device));
+        IResult result = Results.Ok(SessionMapping.ToResponse(current.Session, current.User, current.Device, permissions));
         return result;
     }
 

@@ -53,7 +53,7 @@ public sealed class FakeUserRepository : IUserRepository
         return user == null ? null : Summary(user);
     }
 
-    public bool Update(long id, string username, UserRole role)
+    public bool Update(long id, string username, UserRole role, bool canUpload)
     {
         UserData user = Get(id);
         bool updated = user != null && (role == UserRole.Admin || user.Role == UserRole.User || OtherAdmin(id));
@@ -61,6 +61,7 @@ public sealed class FakeUserRepository : IUserRepository
         {
             user.Username = username;
             user.Role = role;
+            user.CanUpload = canUpload;
         }
         return updated;
     }
@@ -83,7 +84,14 @@ public sealed class FakeUserRepository : IUserRepository
 
     private static UserSummaryData Summary(UserData user)
     {
-        return new UserSummaryData { Id = user.Id, Username = user.Username, Role = user.Role, CreatedAt = user.CreatedAt };
+        return new UserSummaryData
+        {
+            Id = user.Id,
+            Username = user.Username,
+            Role = user.Role,
+            CanUpload = user.CanUpload,
+            CreatedAt = user.CreatedAt,
+        };
     }
 
     public long Add(UserData user)

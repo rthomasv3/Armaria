@@ -254,13 +254,19 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
             List<string> entries = new List<string>();
             foreach (FileDetails folder in _files.ListDirectories(root))
             {
-                string entry = $"d|{folder.Name}|{folder.ModifiedAt}";
-                entries.Add(entry);
-                found.Folders[folder.Name] = entry;
+                if (!FileClassifier.IsHidden(folder.Name))
+                {
+                    string entry = $"d|{folder.Name}|{folder.ModifiedAt}";
+                    entries.Add(entry);
+                    found.Folders[folder.Name] = entry;
+                }
             }
             foreach (FileDetails file in _files.ListFiles(root))
             {
-                entries.Add($"f|{file.Name}|{file.SizeBytes}|{file.ModifiedAt}");
+                if (!FileClassifier.IsHidden(file.Name))
+                {
+                    entries.Add($"f|{file.Name}|{file.SizeBytes}|{file.ModifiedAt}");
+                }
             }
             entries.Sort(StringComparer.Ordinal);
             found.Text = string.Join('\n', entries);
@@ -295,12 +301,18 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
     {
         foreach (FileDetails file in _files.ListFiles(folder))
         {
-            entries.Add($"f|{prefix}{file.Name}|{file.SizeBytes}|{file.ModifiedAt}");
+            if (!FileClassifier.IsHidden(file.Name))
+            {
+                entries.Add($"f|{prefix}{file.Name}|{file.SizeBytes}|{file.ModifiedAt}");
+            }
         }
         foreach (FileDetails child in _files.ListDirectories(folder))
         {
-            entries.Add($"d|{prefix}{child.Name}|{child.ModifiedAt}");
-            AddTree(Path.Combine(folder, child.Name), $"{prefix}{child.Name}/", entries);
+            if (!FileClassifier.IsHidden(child.Name))
+            {
+                entries.Add($"d|{prefix}{child.Name}|{child.ModifiedAt}");
+                AddTree(Path.Combine(folder, child.Name), $"{prefix}{child.Name}/", entries);
+            }
         }
     }
 
@@ -350,7 +362,7 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
         {
             try
             {
-                monitor.Watch = _files.Watch(library.RootPath, () => monitor.Touch(_time.GetUtcNow()), e => WatcherFailed(monitor, e));
+                monitor.Watch = _files.Watch(library.RootPath, path => Changed(monitor, path), e => WatcherFailed(monitor, e));
                 _log.Info($"Library \"{library.Name}\": watching {library.RootPath} for changes ({type})");
             }
             catch (Exception e) when (e is IOException || e is ArgumentException || e is UnauthorizedAccessException
@@ -377,6 +389,27 @@ public sealed class ScanScheduler : BackgroundService, IChangeMonitor
     {
         _log.Warn($"Library \"{monitor.Library.Name}\": the file watcher reported a problem ({e?.Message}); scanning to catch up");
         monitor.Touch(_time.GetUtcNow());
+    }
+
+    // Something under a watched library changed. Hidden files and folders (a name starting
+    // with ".", at any level: the uploads' staging folder, a tool's temporary file) are never
+    // imported, so a change to one isn't a reason to scan. A rename out of a hidden name
+    // reports the new, visible path too, and that one counts. A null path (the watcher
+    // couldn't say what changed) counts.
+    private void Changed(LibraryWatch monitor, string path)
+    {
+        bool hidden = false;
+        if (path != null)
+        {
+            foreach (string part in path.Split('/', '\\'))
+            {
+                hidden = hidden || FileClassifier.IsHidden(part);
+            }
+        }
+        if (!hidden)
+        {
+            monitor.Touch(_time.GetUtcNow());
+        }
     }
 
     private sealed class LibraryWatch : IDisposable

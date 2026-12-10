@@ -8,8 +8,8 @@ using Armaria.Server.Services.Models;
 namespace Armaria.Server.Services;
 
 // Admins managing users. A change reaches the user's
-// open apps at once: a rename or role change through an "account" hint, an ended session
-// by closing its live connection.
+// open apps at once: a rename, a role change or the upload switch through an "account"
+// hint, an ended session by closing its live connection.
 public sealed class UserService : IUserService
 {
     private readonly IUserRepository _users;
@@ -38,7 +38,7 @@ public sealed class UserService : IUserService
         return _users.GetSummary(id);
     }
 
-    public UserResult AddUser(string username, string password, UserRole role)
+    public UserResult AddUser(string username, string password, UserRole role, bool canUpload = false)
     {
         UserResult result = new UserResult();
         string normalized = AccountRules.NormalizeUsername(username);
@@ -56,14 +56,20 @@ public sealed class UserService : IUserService
         }
         else
         {
-            long id = _users.Add(new UserData { Username = normalized, PasswordHash = _hasher.Hash(password), Role = role });
+            long id = _users.Add(new UserData
+            {
+                Username = normalized,
+                PasswordHash = _hasher.Hash(password),
+                Role = role,
+                CanUpload = canUpload,
+            });
             result.Status = UserStatus.Success;
             result.User = _users.GetSummary(id);
         }
         return result;
     }
 
-    public UserResult UpdateUser(UserData admin, long id, string username, UserRole role)
+    public UserResult UpdateUser(UserData admin, long id, string username, UserRole role, bool? canUpload = null)
     {
         UserResult result = new UserResult();
         UserData user = _users.Get(id);
@@ -87,8 +93,11 @@ public sealed class UserService : IUserService
         }
         else
         {
-            bool changed = normalized != user.Username || role != user.Role;
-            if (!_users.Update(id, normalized, role))
+            // E-readers sign in with the username, and their remembered sign-ins hold the role.
+            bool signInChanged = normalized != user.Username || role != user.Role;
+            bool upload = canUpload ?? user.CanUpload;
+            bool uploadChanged = upload != user.CanUpload;
+            if (!_users.Update(id, normalized, role, upload))
             {
                 result.Status = _users.Get(id) == null ? UserStatus.NotFound : UserStatus.LastAdmin;
             }
@@ -96,10 +105,12 @@ public sealed class UserService : IUserService
             {
                 result.Status = UserStatus.Success;
                 result.User = _users.GetSummary(id);
-                if (changed)
+                if (signInChanged)
                 {
-                    // E-readers sign in with the username: their remembered sign-ins go.
                     _deviceSignIn.ForgetUser(id);
+                }
+                if (signInChanged || uploadChanged)
+                {
                     _hints.AccountChanged(id, role == UserRole.Admin);
                 }
             }

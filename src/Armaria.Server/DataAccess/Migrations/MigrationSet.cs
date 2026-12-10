@@ -10,6 +10,7 @@ public static class MigrationSet
         return new IMigration[]
         {
             new Db001_CoreSchema(),
+            new Db002_Uploads(),
         };
     }
 }

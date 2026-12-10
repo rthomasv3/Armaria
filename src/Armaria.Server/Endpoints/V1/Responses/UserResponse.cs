@@ -9,4 +9,6 @@ public sealed class UserResponse
     public string Username { get; set; }
     // "admin" or "user".
     public string Role { get; set; }
+    // Whether this user may add files to libraries: an admin, or a user with the switch on.
+    public bool CanUpload { get; set; }
 }

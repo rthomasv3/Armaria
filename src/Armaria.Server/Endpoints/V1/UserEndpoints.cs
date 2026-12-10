@@ -45,7 +45,7 @@ public static class UserEndpoints
         return user == null ? ApiProblems.NotFound() : Results.Ok(ToResponse(user));
     }
 
-    // POST /api/users/v1 {username, password, role} - 201 with the new user.
+    // POST /api/users/v1 {username, password, role, canUpload} - 201 with the new user.
     public static IResult AddUser(AddUserRequest request, IUserService users, ILogService log, CurrentSession current)
     {
         IResult result;
@@ -56,7 +56,7 @@ public static class UserEndpoints
         }
         else
         {
-            UserResult outcome = users.AddUser(request.Username, request.Password, role.Value);
+            UserResult outcome = users.AddUser(request.Username, request.Password, role.Value, request.CanUpload ?? false);
             if (outcome.Status == UserStatus.Success)
             {
                 log.Info($"{current.User.Username} added {RoleName(outcome.User.Role)} {outcome.User.Username}");
@@ -70,8 +70,9 @@ public static class UserEndpoints
         return result;
     }
 
-    // PUT /api/users/v1/{id} {username, role} - renames and sets the role. An admin can rename
-    // themselves but not change their own role (409 own-account).
+    // PUT /api/users/v1/{id} {username, role, canUpload} - renames, sets the role and the upload
+    // switch (left out: unchanged). An admin can rename themselves but not change their own
+    // role (409 own-account).
     public static IResult UpdateUser(long id, UpdateUserRequest request, IUserService users, ILogService log, CurrentSession current)
     {
         IResult result;
@@ -83,7 +84,7 @@ public static class UserEndpoints
         }
         else
         {
-            UserResult outcome = users.UpdateUser(current.User, id, request.Username, role.Value);
+            UserResult outcome = users.UpdateUser(current.User, id, request.Username, role.Value, request.CanUpload);
             if (outcome.Status == UserStatus.Success)
             {
                 if (before.Username != outcome.User.Username)
@@ -93,6 +94,12 @@ public static class UserEndpoints
                 if (before.Role != outcome.User.Role)
                 {
                     log.Info($"{current.User.Username} made {outcome.User.Username} {RoleName(outcome.User.Role)}");
+                }
+                if (before.CanUpload != outcome.User.CanUpload)
+                {
+                    log.Info(outcome.User.CanUpload
+                        ? $"{current.User.Username} let {outcome.User.Username} upload"
+                        : $"{current.User.Username} stopped {outcome.User.Username} uploading");
                 }
                 result = Results.Ok(ToResponse(outcome.User));
             }
@@ -170,6 +177,7 @@ public static class UserEndpoints
             Id = user.Id,
             Username = user.Username,
             Role = RoleName(user.Role),
+            CanUpload = user.CanUpload,
             CreatedAt = user.CreatedAt,
             LastActiveAt = user.LastActiveAt,
             EReaders = user.EReaders,

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Armaria.Server.Endpoints.V1;
 using Armaria.Server.Endpoints.V1.Requests;
 using Armaria.Server.Endpoints.V1.Responses;
+using Armaria.Server.Services;
 using Armaria.Server.Services.Models;
 using Armaria.UnitTests.Fakes;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class SetupEndpointsTests
         };
         DefaultHttpContext context = new DefaultHttpContext();
 
-        IResult result = SetupEndpoints.CompleteSetup(new CompleteSetupRequest(), setup, context);
+        IResult result = SetupEndpoints.CompleteSetup(new CompleteSetupRequest(), setup, new PermissionService(), context);
 
         Assert.Equal("robert", Assert.IsType<Ok<SessionResponse>>(result).Value.User.Username);
         Assert.Contains("armaria_session=the-token", context.Response.Headers.SetCookie.ToString());
@@ -47,7 +48,7 @@ public sealed class SetupEndpointsTests
         FakeSetupService setup = new FakeSetupService { NextResult = new SetupResult { Status = status } };
         DefaultHttpContext context = new DefaultHttpContext();
 
-        IResult result = SetupEndpoints.CompleteSetup(new CompleteSetupRequest(), setup, context);
+        IResult result = SetupEndpoints.CompleteSetup(new CompleteSetupRequest(), setup, new PermissionService(), context);
 
         ProblemHttpResult problem = Assert.IsType<ProblemHttpResult>(result);
         Assert.Equal(statusCode, problem.StatusCode);

@@ -6,11 +6,13 @@ import { shallowReactive } from 'vue';
 // show: a reader change undone ("Couldn't save the bookmark") and a sign-out from the
 // account menu that didn't reach the server. Shown by the one <Toaster> (in UiProvider).
 //   toast('Metadata saved')
+// A toast about something made on another page can link to it:
+//   toast('Added “Dune” to Books', { to: '/books/12', label: 'View' })
 export const toasts = shallowReactive([]);
 let nextId = 0;
 
-export function toast(message) {
-  toasts.push({ id: ++nextId, message });
+export function toast(message, { to = null, label = 'View' } = {}) {
+  toasts.push({ id: ++nextId, message, to, label });
 }
 
 export function dismissToast(id) {
