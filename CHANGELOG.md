@@ -9,6 +9,12 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.1.0-rc.1 - 2026-12-10
+
+The first release candidate for 1.1.0, for testing what's new before the release: uploading
+books and comics from the app, choosing which libraries each user sees, and a launch screen
+for the installed app on iPhone and iPad. The full notes come with 1.1.0.
+
 ## 1.0.0 - 2026-12-09
 
 The first release of Armaria: your ebooks and comics, on your own server.

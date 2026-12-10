@@ -11,7 +11,7 @@
          built from, "0.1.0+c8c425d" ("-dirty" with uncommitted changes), so a build is
          never taken for a release (Directory.Build.targets). The SDK's own full-hash suffix
          is off. -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0-rc.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>
