@@ -80,7 +80,7 @@ The Vue 3 app (Vite, Tailwind v4, Pinia, vue-router, Reka UI), in plain JavaScri
 - **Container breakpoint:** `@book:` (44rem of content width): the book page's cover goes beside the text.
 - **Spacing:** `control-md`, `control-sm` (control heights; `sm` equals `md` on touch and is only smaller with a mouse), `control-pad-md`, `control-pad-sm` (horizontal padding), `frame` (header height).
 - **Motion:** `duration-fast`, `duration-base`, `ease-standard`.
-- **Book layouts** (`src/ui/book.js`): `bookGridClasses` (wrapping grid), `bookRowClasses` (Home row, scrollbar hidden via `scrollbar-none`), `libraryGridClasses` (library cards, two across on phones). Skeletons use the same classes, so they line up.
+- **Book layouts** (`src/ui/book.js`): `bookGridClasses` (wrapping grid), `bookRowClasses` (Home row, scrollbar hidden via `scrollbar-none`), `libraryGridClasses` (library cards: as many across as fit at 16rem or wider, by the room the content has and not the window's width, so one on a phone). Skeletons use the same classes, so they line up.
 - **Theme:** `.dark` on `<html>`, set before first paint by `index.html` and kept by `stores/theme.js` (key `armaria.theme`).
 - **Reading themes:** `.reading-light`, `.reading-sepia`, `.reading-dark`, `.reading-black` redefine the same color tokens for the reader (light is the app's light set, kept in step by hand; dark shares `.dark`'s block; sepia and black change some). The reader puts one on `<body>`; `SwatchGroup` uses them to draw each theme's swatch. `warm-tint` is the reader's night tint color, the same in every theme.
 
