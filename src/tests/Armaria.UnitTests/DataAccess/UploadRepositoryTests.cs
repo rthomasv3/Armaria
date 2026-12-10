@@ -8,8 +8,8 @@ using Xunit;
 namespace Armaria.UnitTests.DataAccess;
 
 // What an upload is compared with. Two libraries: Books (1) with Dune in a folder of its own
-// (two editions, three files), a second Dune by someone else, a private edition, a missing
-// file and one nothing uses; Comics (2) with One Piece and a Special.
+// (three editions, four files), a second Dune by someone else, a missing file and one
+// nothing uses; Comics (2) with One Piece and a Special.
 public sealed class UploadRepositoryTests : System.IDisposable
 {
     private readonly InMemoryDatabase _db = new InMemoryDatabase();
@@ -19,14 +19,13 @@ public sealed class UploadRepositoryTests : System.IDisposable
     {
         _repository = new UploadRepository(_db.ConnectionManager);
         Sql(@"
-            INSERT INTO app_user (id, username, password_hash, role, created_at) VALUES (1, 'ada', 'x', 'user', 0);
             INSERT INTO library (id, name, root_path, type, created_at) VALUES (1, 'Books', '/b', 'books', 0), (2, 'Comics', '/c', 'comics', 0);
 
             INSERT INTO book (id, library_id, title, sort_title, created_at, updated_at) VALUES
                 (1, 1, 'Dune', 'Dune', 0, 0), (2, 1, 'DUNE', 'DUNE', 0, 0), (3, 1, 'Dune Messiah', 'Dune Messiah', 0, 0);
-            INSERT INTO edition (id, book_id, name, private_to_user_id, created_at, updated_at) VALUES
-                (1, 1, 'Standard', NULL, 0, 0), (2, 1, 'Illustrated', NULL, 0, 0), (3, 2, 'Standard', NULL, 0, 0),
-                (4, 3, 'Standard', NULL, 0, 0), (5, 1, 'Mine', 1, 0, 0);
+            INSERT INTO edition (id, book_id, name, created_at, updated_at) VALUES
+                (1, 1, 'Standard', 0, 0), (2, 1, 'Illustrated', 0, 0), (3, 2, 'Standard', 0, 0),
+                (4, 3, 'Standard', 0, 0), (5, 1, 'Mine', 0, 0);
             INSERT INTO stored_file (id, library_id, relative_path, sha256, koreader_md5, size_bytes, modified_at, missing_since, created_at) VALUES
                 (1, 1, 'Frank Herbert/Dune/Dune.epub', 'aaa', 'm', 1, 0, NULL, 0),
                 (2, 1, 'Frank Herbert/Dune/Dune.mobi', 'bbb', 'm', 1, 0, NULL, 0),
@@ -68,7 +67,6 @@ public sealed class UploadRepositoryTests : System.IDisposable
         Assert.Equal("Frank Herbert/Dune/Dune.epub", same.RelativePath);
         Assert.Equal((1L, 1L, "Standard", FileFormat.Epub, 1L, "Dune"),
             (same.FileId, same.EditionId, same.EditionName, same.Format, same.BookId, same.BookTitle));
-        Assert.Null(same.PrivateToUserId);
 
         Assert.Equal(10, Assert.Single(_repository.FindSameFile(2, "aaa")).BookId);
         // Missing since yesterday: not there.
@@ -100,7 +98,6 @@ public sealed class UploadRepositoryTests : System.IDisposable
         Assert.Equal(new[] { "Frank Herbert", "Brian Herbert" }, dune.Authors);
         Assert.Equal(new long[] { 1, 2, 3, 7 }, dune.Files.Select(file => file.StoredFileId));
         Assert.Equal(new[] { "Standard", "Standard", "Illustrated", "Mine" }, dune.Files.Select(file => file.EditionName));
-        Assert.Equal(new long?[] { null, null, null, 1 }, dune.Files.Select(file => file.PrivateToUserId));
         Assert.Equal(FileFormat.Mobi, dune.Files[1].Format);
 
         UploadMatchBookData other = books[1];

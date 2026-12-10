@@ -21,6 +21,19 @@ public sealed class FakeLibraryRepository : ILibraryRepository
         return Libraries.Find(l => l.Id == id);
     }
 
+    // Libraries a user can't see: everyone sees the rest.
+    public HashSet<(long UserId, long LibraryId)> Hidden { get; } = new HashSet<(long UserId, long LibraryId)>();
+
+    public List<LibraryData> GetVisible(long userId)
+    {
+        return Libraries.FindAll(l => !Hidden.Contains((userId, l.Id)));
+    }
+
+    public LibraryData GetVisible(long id, long userId)
+    {
+        return Hidden.Contains((userId, id)) ? null : Get(id);
+    }
+
     public long Add(LibraryData library)
     {
         library.Id = _nextId++;

@@ -14,12 +14,17 @@ public interface IUserService
     // Null when there's no such user.
     UserSummaryData GetUser(long id);
 
-    // canUpload is the upload switch (admins may upload whatever it says).
-    UserResult AddUser(string username, string password, UserRole role, bool canUpload = false);
+    // canUpload is the upload switch (admins may upload whatever it says). allLibraries is
+    // whether they see every library; when it's off they see the ones in libraryIds
+    // (admins see every library whatever these say).
+    UserResult AddUser(string username, string password, UserRole role, bool canUpload = false, bool allLibraries = true,
+        List<long> libraryIds = null);
 
-    // Renames the user and sets their role (their own role stays as it is) and, unless
-    // canUpload is null, the upload switch.
-    UserResult UpdateUser(UserData admin, long id, string username, UserRole role, bool? canUpload = null);
+    // Renames the user and sets their role (their own role stays as it is). canUpload,
+    // allLibraries and libraryIds each change only when given (null leaves it as it is);
+    // libraryIds replaces the ticked libraries.
+    UserResult UpdateUser(UserData admin, long id, string username, UserRole role, bool? canUpload = null, bool? allLibraries = null,
+        List<long> libraryIds = null);
 
     // Sets a new password and ends every session of the user; device passwords stay.
     UserResult ResetPassword(UserData admin, long id, string password, out int signedOut);

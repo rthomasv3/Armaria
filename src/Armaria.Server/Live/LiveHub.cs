@@ -23,8 +23,8 @@ namespace Armaria.Server.Live;
 // Book and progress changes are collected for BatchDelay and sent as one hint each, so a
 // scan importing thousands of books is a steady trickle and a run of page turns is one
 // progress hint. Before sending, each user's added and updated ids are narrowed to the
-// books they can see (one query per user), so a hint never reveals another user's private
-// editions. Progress hints only ever go to the user whose progress it is.
+// books they can see (one query per user), so a hint never names a book they can't see.
+// Progress hints only ever go to the user whose progress it is.
 public sealed class LiveHub : ILiveHints, IDisposable
 {
     public static readonly TimeSpan BatchDelay = TimeSpan.FromSeconds(2);

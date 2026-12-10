@@ -33,9 +33,9 @@ public static class UploadEndpoints
 
     // POST /api/uploads/v1/check {libraryId} - whether the library's folder can be written to
     // right now, tried with a real write. 200 either way: {writable, reason, message}.
-    public static IResult CheckLibrary(CheckUploadRequest request, IUploadService uploads)
+    public static IResult CheckLibrary(CheckUploadRequest request, IUploadService uploads, CurrentSession current)
     {
-        UploadCheck check = uploads.Check(request.LibraryId);
+        UploadCheck check = uploads.Check(current.User, request.LibraryId);
         IResult result = !check.Found
             ? ApiProblems.NotFound()
             : Results.Ok(new UploadCheckResponse

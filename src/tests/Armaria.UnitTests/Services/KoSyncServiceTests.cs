@@ -86,18 +86,15 @@ public sealed class KoSyncServiceTests : IDisposable
 
     // KOReader retries anything but success for weeks, so these all "work" and change nothing.
     [Fact]
-    public void Push_UnknownHiddenOrUnfitting_ChangesNothing()
+    public void Push_UnknownOrUnfitting_ChangesNothing()
     {
         ImportedIds book = Add("a.epub", "aaaa", FileFormat.Epub, 100, 300);
-        ImportedIds alicesOwn = AddPrivate("b.epub", "bbbb", FileFormat.Epub, _alice.Id, 100);
 
         Assert.Equal(_time.NowMs / 1000, _service.Push(_alice, _kobo, PushOf("ffff", Pointer)));
-        _service.Push(_bob, _bobsKobo, PushOf("bbbb", "/body/DocFragment[1].0"));
         _service.Push(_alice, _kobo, PushOf("aaaa", "/body/DocFragment[3].0"));
         _service.Push(_alice, _kobo, PushOf("aaaa", "12"));
 
         Assert.Empty(_progress.GetProgress(book.BookId, _alice).Positions);
-        Assert.Empty(_progress.GetProgress(alicesOwn.BookId, _alice).Positions);
         Assert.Empty(_hints.Progress);
     }
 
@@ -325,7 +322,7 @@ public sealed class KoSyncServiceTests : IDisposable
     {
         ImportedIds book = Add("a.epub", "aaaa", FileFormat.Epub, 100, 300);
         ImportedIds reading = Add("c.epub", "cccc", FileFormat.Epub, 100, 300);
-        ImportedIds alicesOwn = AddPrivate("b.epub", "bbbb", FileFormat.Epub, _alice.Id, 100);
+        ImportedIds untouched = Add("b.epub", "bbbb", FileFormat.Epub, 100);
         _service.SetStatus(_alice, _kobo, "aaaa", "complete");
         _service.Push(_alice, _kobo, PushOf("cccc", Pointer));
         _hints.Progress.Clear();
@@ -334,29 +331,25 @@ public sealed class KoSyncServiceTests : IDisposable
         _service.SetStatus(_alice, _kobo, "bbbb", "reading");
         _service.SetStatus(_alice, _kobo, "aaaa", "abandoned");
         Assert.Equal(_time.NowMs / 1000, _service.SetStatus(_alice, _kobo, "ffff", "complete"));
-        _service.SetStatus(_bob, _bobsKobo, "bbbb", "complete");
 
         Assert.Equal(ReadingStatus.Finished, _progress.GetProgress(book.BookId, _alice).State.Status);
         Assert.Equal(ReadingStatus.InProgress, _progress.GetProgress(reading.BookId, _alice).State.Status);
-        Assert.Null(_progress.GetProgress(alicesOwn.BookId, _alice).State);
+        Assert.Null(_progress.GetProgress(untouched.BookId, _alice).State);
         Assert.Empty(_hints.Progress);
     }
 
-    // The same bytes in two editions (a private copy beside the shared one): each user gets
-    // the one they can see; with both, the one read most recently.
+    // The same bytes in two editions (a second copy of the file): the one the user read
+    // most recently.
     [Fact]
-    public void Push_SameBytesInTwoEditions_GoesToTheVisibleOneReadLast()
+    public void Push_SameBytesInTwoEditions_GoesToTheOneReadLast()
     {
-        ImportedIds shared = Add("a.epub", "aaaa", FileFormat.Epub, 100, 300);
-        ImportedIds alicesCopy = AddPrivate("copy/a.epub", "aaaa", FileFormat.Epub, _alice.Id, 100, 300);
+        ImportedIds first = Add("a.epub", "aaaa", FileFormat.Epub, 100, 300);
+        ImportedIds copy = Add("copy/a.epub", "aaaa", FileFormat.Epub, 100, 300);
 
-        _service.Push(_bob, _bobsKobo, PushOf("aaaa", Pointer));
-        Assert.Single(_progress.GetProgress(shared.BookId, _bob).Positions);
-
-        Phone(alicesCopy, 0);
+        Phone(copy, 0);
         _service.Push(_alice, _kobo, PushOf("aaaa", Pointer));
-        Assert.Equal("Kobo", Assert.Single(_progress.GetProgress(alicesCopy.BookId, _alice).Positions).DeviceName);
-        Assert.Empty(_progress.GetProgress(shared.BookId, _alice).Positions);
+        Assert.Equal("Kobo", Assert.Single(_progress.GetProgress(copy.BookId, _alice).Positions).DeviceName);
+        Assert.Empty(_progress.GetProgress(first.BookId, _alice).Positions);
     }
 
     // pointer-test.epub (Positions/Fixtures) as a scanned book on the fake disk.
@@ -394,12 +387,7 @@ public sealed class KoSyncServiceTests : IDisposable
 
     private ImportedIds Add(string path, string md5, FileFormat format, params long[] sizes)
     {
-        return AddPrivate(path, md5, format, null, sizes);
-    }
-
-    private ImportedIds AddPrivate(string path, string md5, FileFormat format, long? privateTo, params long[] sizes)
-    {
-        ImportData data = ImportRepositoryTests.NewBook(_library, path, "A", "S", privateTo);
+        ImportData data = ImportRepositoryTests.NewBook(_library, path, "A", "S");
         data.Format = format;
         data.StoredFile.KoreaderMd5 = md5;
         data.Resources.Clear();

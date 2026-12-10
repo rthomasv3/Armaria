@@ -79,7 +79,7 @@ public static class OpdsEndpoints
         OpdsFeed feed = new OpdsFeed(Root, "Armaria", false, time.GetUtcNow());
         feed.Navigation("Continue Reading", $"{Root}/continue", "Books you’re reading", true);
         Dictionary<long, int> counts = books.GetLibraryStats(current.User).ToDictionary(s => s.LibraryId, s => s.BookCount);
-        foreach (LibraryData library in libraries.ListLibraries())
+        foreach (LibraryData library in libraries.ListLibraries(current.User))
         {
             int count = counts.GetValueOrDefault(library.Id);
             feed.Navigation(library.Name, $"{Root}/libraries/{library.Id}", Count(count, library.Type == LibraryType.Comics ? "comic" : "book"), false);
@@ -144,7 +144,7 @@ public static class OpdsEndpoints
     // GET /opds/libraries/{id}
     public static IResult Library(long id, ILibraryService libraries, CurrentDevice current, TimeProvider time)
     {
-        LibraryData library = libraries.ListLibraries().Find(l => l.Id == id);
+        LibraryData library = libraries.ListLibraries(current.User).Find(l => l.Id == id);
         if (library == null)
         {
             return NotFound();
@@ -200,7 +200,7 @@ public static class OpdsEndpoints
     public static IResult AllSeries(long id, int? page, ILibraryService libraries, IBookService books, IComicService comics,
         CurrentDevice current, TimeProvider time)
     {
-        LibraryData library = libraries.ListLibraries().Find(l => l.Id == id);
+        LibraryData library = libraries.ListLibraries(current.User).Find(l => l.Id == id);
         if (library == null)
         {
             return NotFound();

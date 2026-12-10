@@ -83,7 +83,6 @@ public sealed class ImportServiceTests
         Assert.Equal(1.0, series.Position);
 
         Assert.Equal("Standard", data.Edition.Name);
-        Assert.Null(data.Edition.PrivateToUserId);
         Assert.Equal("Tor", data.Edition.Publisher);
         Assert.Equal(2010, data.Edition.PublishedYear);
         Assert.Equal("9780765326355", data.Edition.Isbn);
@@ -192,15 +191,13 @@ public sealed class ImportServiceTests
     }
 
     [Fact]
-    public void PrivateEditionWithName()
+    public void EditionWithName()
     {
         AddFile("a.epub", TestBooks.Epub());
 
-        _service.ImportFile(new ImportRequest { Library = Library, RelativePath = "a.epub", EditionName = " Collector's Edition ", PrivateToUserId = 3 });
+        _service.ImportFile(new ImportRequest { Library = Library, RelativePath = "a.epub", EditionName = " Collector's Edition " });
 
-        EditionData edition = _imports.Imports[0].Edition;
-        Assert.Equal("Collector's Edition", edition.Name);
-        Assert.Equal(3, edition.PrivateToUserId);
+        Assert.Equal("Collector's Edition", _imports.Imports[0].Edition.Name);
     }
 
     [Fact]

@@ -151,14 +151,14 @@ public sealed class ImportRepositoryTests
         Assert.Equal(new[] { "Fantasy" }, repository.GetGenreNames());
     }
 
-    public static ImportData NewBook(long libraryId, string path, string author, string series, long? privateTo = null, string title = "Way of Kings")
+    public static ImportData NewBook(long libraryId, string path, string author, string series, string title = "Way of Kings")
     {
         ImportData data = new ImportData
         {
             Format = FileFormat.Epub,
             StoredFile = StoredFile(libraryId, path),
             Book = new BookData { Title = title, SortTitle = title },
-            Edition = new EditionData { Name = "Standard", PrivateToUserId = privateTo },
+            Edition = new EditionData { Name = "Standard" },
         };
         data.Resources.Add(new StoredFileResourceData { ResourceIndex = 0, SizeBytes = 100 });
         data.Resources.Add(new StoredFileResourceData { ResourceIndex = 1, SizeBytes = 200 });
@@ -194,6 +194,12 @@ public sealed class ImportRepositoryTests
 
         Assert.Equal("7", Query(db, "SELECT uploaded_by_user_id FROM stored_file WHERE relative_path = 'a.epub'"));
         Assert.Equal("", Query(db, "SELECT uploaded_by_user_id FROM stored_file WHERE relative_path = 'b.epub'"));
+    }
+
+    // A user to ask as, who sees every library. The first one in a database has id 1.
+    public static long AddUser(InMemoryDatabase db, string username = "someone")
+    {
+        return new UserRepository(db.ConnectionManager).Add(new UserData { Username = username, PasswordHash = "h", Role = UserRole.User });
     }
 
     public static long AddLibrary(InMemoryDatabase db)

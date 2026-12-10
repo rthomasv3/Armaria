@@ -9,17 +9,16 @@ namespace Armaria.Server.DataAccess.Abstractions;
 // reading or change happened, and anything older than what's stored loses (most recent wins).
 public interface IProgressRepository
 {
-    // The user's status and positions for a book, positions only in editions they can see,
-    // newest first, and their reading speed.
+    // The user's status and positions for a book, newest first, and their reading speed.
     BookProgressData Get(long bookId, long userId);
 
-    // A file of one of the book's editions the user can see; null if there's none.
+    // A file of one of the book's editions; null if there's none.
     ProgressFileData GetFile(long bookId, long fileId, long userId);
 
     // The file Start Over opens in an edition that has no position yet: a present file in
     // the best format for the browser (EPUB, AZW3, MOBI, PDF). With no edition given, the
-    // book's first visible edition (the one the book page shows first). Null when the
-    // edition isn't one of the book's or the user can't see it.
+    // book's first edition (the one the book page shows first). Null when the edition
+    // isn't one of the book's.
     ProgressFileData GetStartFile(long bookId, long? editionId, long userId);
 
     // Writes the user's position in its edition. A book with no status (or marked unread)

@@ -8,8 +8,8 @@ public sealed class BookSummaryData
     public long Id { get; set; }
     public string Title { get; set; }
     public string SortTitle { get; set; }
-    // The cover of the first edition this user can see that has a processed one (its sizes
-    // made); null = no cover yet.
+    // The cover of the first edition that has a processed one (its sizes made); null = no
+    // cover yet.
     public string CoverPublicId { get; set; }
     // The cover's full size, so the grid can lay it out before the image loads.
     public int? CoverWidth { get; set; }

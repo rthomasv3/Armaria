@@ -14,7 +14,7 @@ public interface IIdentifyService
     // By ISBN when one is given, otherwise by title and optional author.
     Task<IdentifyResult> Search(long bookId, UserData user, string title, string author, string isbn, CancellationToken token);
 
-    // editionId may be null when the user can see only one edition. replaceCover swaps the
+    // editionId may be null when the book has only one edition. replaceCover swaps the
     // edition's cover for the source's; without it a cover is only added when there's none.
     Task<IdentifyResult> Identify(long bookId, long? editionId, UserData user, string editionKey, bool replaceCover, CancellationToken token);
 

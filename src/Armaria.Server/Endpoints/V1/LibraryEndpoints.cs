@@ -30,8 +30,8 @@ public static class LibraryEndpoints
         group.MapPost("/{id:long}/scan", StartScan).RequirePermission(Permission.ManageLibraries);
     }
 
-    // GET /api/libraries/v1 - every signed-in user; no server paths. Each library comes
-    // with the user's book count and a few covers for its card.
+    // GET /api/libraries/v1 - every signed-in user: the libraries they can see; no server
+    // paths. Each library comes with the user's book count and a few covers for its card.
     public static IResult ListLibraries(ILibraryService libraries, IBookService books, CurrentSession current)
     {
         Dictionary<long, LibraryStatsData> stats = new Dictionary<long, LibraryStatsData>();
@@ -41,7 +41,7 @@ public static class LibraryEndpoints
         }
 
         List<LibraryResponse> items = new List<LibraryResponse>();
-        foreach (LibraryData library in libraries.ListLibraries())
+        foreach (LibraryData library in libraries.ListLibraries(current.User))
         {
             LibraryResponse response = ToResponse(library);
             stats.TryGetValue(library.Id, out LibraryStatsData counts);
@@ -61,7 +61,7 @@ public static class LibraryEndpoints
     // GET /api/libraries/v1/{id}/series - a Comics library's grid: one tile per series,
     // filtered by q (series or author), genre and tag, sorted
     // by name (default), added or read, one slice (offset, limit 1-500, default 100). 404
-    // when there's no such Comics library.
+    // when there's no such Comics library, or the user can't see it.
     public static IResult ListComicSeries([AsParameters] ListComicSeriesRequest request, IComicService comics, CurrentSession current)
     {
         IResult result;
@@ -110,7 +110,8 @@ public static class LibraryEndpoints
     }
 
     // GET /api/libraries/v1/{id}/facets - every signed-in user: the genres and tags in the
-    // library's books they can see, with counts, for the library page's filters.
+    // library's books, with counts, for the library page's filters. 404 when there's no such
+    // library, or the user can't see it.
     public static IResult GetFacets(long id, IBookService books, CurrentSession current)
     {
         LibraryFacetsData facets = books.GetFacets(id, current.User);

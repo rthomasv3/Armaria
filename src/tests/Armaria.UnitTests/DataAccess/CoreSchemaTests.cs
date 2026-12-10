@@ -19,7 +19,7 @@ public sealed class CoreSchemaTests
             "app_user", "book", "book_contributor", "book_genre", "book_series", "book_tag", "bookmark", "cover",
             "device", "edition", "file", "genre", "koreader_last_push", "library", "person", "progress",
             "reading_settings", "reading_speed", "reading_status", "schema_version", "series", "series_edition", "session", "stored_file",
-            "stored_file_resource", "tag",
+            "stored_file_resource", "tag", "user_library",
         }, tables);
     }
 
@@ -73,14 +73,13 @@ public sealed class CoreSchemaTests
     }
 
     [Fact]
-    public void TwoPrivateEditions_CanShareOneStoredFile()
+    public void TwoEditions_CanShareOneStoredFile()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
         SeedBookWithFile(db);
         Execute(db, @"
-            INSERT INTO app_user (username, password_hash, role, created_at) VALUES ('b', 'h', 'user', 0);
             INSERT INTO book (library_id, title, sort_title, created_at, updated_at) VALUES (1, 'Dune', 'Dune', 0, 0);
-            INSERT INTO edition (book_id, private_to_user_id, created_at, updated_at) VALUES (2, 2, 0, 0);
+            INSERT INTO edition (book_id, created_at, updated_at) VALUES (2, 0, 0);
             INSERT INTO file (edition_id, stored_file_id, format, created_at) VALUES (2, 1, 'epub', 0);");
 
         Assert.Equal("2", Query(db, "SELECT COUNT(*) FROM file WHERE stored_file_id = 1")[0]);

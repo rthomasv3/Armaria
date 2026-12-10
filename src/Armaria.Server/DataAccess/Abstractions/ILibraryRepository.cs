@@ -11,6 +11,13 @@ public interface ILibraryRepository
     // Null when no library has this id.
     LibraryData Get(long id);
 
+    // The libraries this user can see, ordered by name: every one for an admin or a user
+    // whose "all libraries" switch is on, otherwise the ones ticked for them.
+    List<LibraryData> GetVisible(long userId);
+
+    // Null when no library has this id, or this user can't see it.
+    LibraryData GetVisible(long id, long userId);
+
     // Inserts the library and returns its new id (also set on the passed object).
     // CreatedAt defaults to now when left at 0.
     long Add(LibraryData library);

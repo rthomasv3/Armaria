@@ -3,9 +3,8 @@ using Armaria.Server.DataAccess.Data;
 
 namespace Armaria.Server.DataAccess.Abstractions;
 
-// Every read is filtered to what the query's user can see (a shared edition, or one
-// private to them); books whose visible files are all missing are left out unless asked
-// for.
+// Every read is filtered to what the query's user can see (BookVisibility); books whose
+// files are all missing are left out unless asked for.
 public interface IBookRepository
 {
     // One slice of a listing, with the total row count. Grouped, rows are (group, book)
@@ -20,8 +19,7 @@ public interface IBookRepository
     // user can't see are left out.
     List<BookSummaryData> ListSummaries(List<long> ids, long userId);
 
-    // These books' descriptions and downloadable files (visible editions, files on disk),
-    // by book id; a book the user can't see has no files.
+    // These books' descriptions and downloadable files (the ones on disk), by book id.
     Dictionary<long, BookEntryData> ListEntries(List<long> ids, long userId);
 
     // Which of these books the user can see, missing ones included (live-updates hints).
@@ -47,7 +45,7 @@ public interface IBookRepository
     // The genres and tags of the library's visible books (with a file that's there), by name.
     LibraryFacetsData GetFacets(long libraryId, long userId);
 
-    // A file of a visible edition of this book that's still on disk; null otherwise.
+    // A file of this book that's still on disk; null otherwise.
     DownloadFileData GetDownload(long bookId, long fileId, long userId);
 
     // The files of these ids the user can still see (any order; missing files included).

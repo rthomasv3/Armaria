@@ -11,6 +11,8 @@ public static class MigrationSet
         {
             new Db001_CoreSchema(),
             new Db002_Uploads(),
+            new Db003_NoPrivateEditions(),
+            new Db004_LibraryAccess(),
         };
     }
 }

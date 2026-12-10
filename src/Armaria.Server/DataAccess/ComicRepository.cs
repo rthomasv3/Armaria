@@ -10,7 +10,6 @@ namespace Armaria.Server.DataAccess;
 public sealed class ComicRepository : IComicRepository
 {
     private const string VisibleBook = BookVisibility.VisibleBook;
-    private const string VisibleEdition = BookVisibility.VisibleEdition;
 
     // When this user last read the book (b), in any edition; null = never.
     private const string LastReadAt = @"(SELECT MAX(p.read_at) FROM progress p JOIN edition e ON e.id = p.edition_id
@@ -314,7 +313,7 @@ public sealed class ComicRepository : IComicRepository
         List<(long EditionId, ComicBookData Book, long Id)> rows = new List<(long, ComicBookData, long)>();
         using (SqliteCommand select = Command(connection, $@"
             SELECT b.id, se.id, se.name, se.reading_direction, b.volume_number, b.volume_kind, b.chapter_number,
-                   (SELECT e.page_count FROM edition e WHERE e.book_id = b.id AND {VisibleEdition} ORDER BY e.id LIMIT 1),
+                   (SELECT e.page_count FROM edition e WHERE e.book_id = b.id ORDER BY e.id LIMIT 1),
                    {LastReadAt}
             FROM book b JOIN series_edition se ON se.id = b.series_edition_id
             WHERE se.series_id = @seriesId AND {VisibleBook}", new ComicSeriesQuery { UserId = userId }))

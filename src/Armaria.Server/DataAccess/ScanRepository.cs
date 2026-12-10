@@ -43,7 +43,7 @@ public sealed class ScanRepository : IScanRepository
         }
 
         using (SqliteCommand select = Command(connection, null, @"
-            SELECT f.stored_file_id, f.id, e.id, e.name, e.private_to_user_id, e.book_id
+            SELECT f.stored_file_id, f.id, e.id, e.name, e.book_id
             FROM file f
             JOIN edition e ON e.id = f.edition_id
             JOIN stored_file s ON s.id = f.stored_file_id
@@ -58,8 +58,7 @@ public sealed class ScanRepository : IScanRepository
                     FileId = reader.GetInt64(1),
                     EditionId = reader.GetInt64(2),
                     EditionName = reader.GetString(3),
-                    PrivateToUserId = reader.IsDBNull(4) ? null : reader.GetInt64(4),
-                    BookId = reader.GetInt64(5),
+                    BookId = reader.GetInt64(4),
                 });
             }
         }

@@ -50,10 +50,10 @@ public sealed class UploadService : IUploadService
         _time = time;
     }
 
-    public UploadCheck Check(long libraryId)
+    public UploadCheck Check(UserData user, long libraryId)
     {
         UploadCheck check = new UploadCheck();
-        LibraryData library = _libraries.Get(libraryId);
+        LibraryData library = _libraries.GetVisible(libraryId, user.Id);
         if (library != null)
         {
             check.Found = true;
@@ -78,7 +78,7 @@ public sealed class UploadService : IUploadService
     public UploadResult Start(UserData user, long deviceId, long libraryId, string fileName, long size)
     {
         UploadResult result = new UploadResult();
-        LibraryData library = _libraries.Get(libraryId);
+        LibraryData library = _libraries.GetVisible(libraryId, user.Id);
         string name = CleanFileName(fileName);
         string formatProblem = library == null || name == null ? null : FormatProblem(name, library.Type);
         if (library == null)
@@ -147,6 +147,13 @@ public sealed class UploadService : IUploadService
             {
                 upload = found;
             }
+        }
+        // Its library was removed, or taken from this user, since it started: the upload
+        // ends there, and its staged file goes.
+        if (upload != null && _libraries.GetVisible(upload.LibraryId, user.Id) == null)
+        {
+            Drop(upload);
+            upload = null;
         }
         return upload;
     }

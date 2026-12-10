@@ -25,27 +25,26 @@ public sealed class LiveApiTests
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task BooksHint_EditsReachEveryone_PrivateEditionsOnlyTheirOwner()
+    public async Task BooksHint_EditsReachEveryone()
     {
         using ServerFixture server = new ServerFixture();
         (HttpClient admin, CookieContainer adminJar) = Client(server);
         (await server.CompleteSetupAsync(admin)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer readerJar) = await SignInReader(server);
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
         long library = AddLibrary(server);
-        long shared = AddBook(server, library, "shared.epub", "Shared", null);
-        long mine = AddBook(server, library, "mine.epub", "Mine", adminId);
+        long first = AddBook(server, library, "first.epub", "First");
+        long second = AddBook(server, library, "second.epub", "Second");
         using ClientWebSocket adminSocket = await Connect(server, adminJar);
         using ClientWebSocket readerSocket = await Connect(server, readerJar);
 
-        (await admin.PutAsJsonAsync($"/api/books/v1/{shared}", new { title = "Shared, edited" }, Cancel)).EnsureSuccessStatusCode();
-        (await admin.PutAsJsonAsync($"/api/books/v1/{mine}", new { title = "Mine, edited" }, Cancel)).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync($"/api/books/v1/{first}", new { title = "First, edited" }, Cancel)).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync($"/api/books/v1/{second}", new { title = "Second, edited" }, Cancel)).EnsureSuccessStatusCode();
 
-        HashSet<long> adminHeard = await UpdatedIds(adminSocket, until: ids => ids.Contains(shared) && ids.Contains(mine));
-        HashSet<long> readerHeard = await UpdatedIds(readerSocket, until: ids => ids.Contains(shared));
+        HashSet<long> adminHeard = await UpdatedIds(adminSocket, until: ids => ids.Contains(first) && ids.Contains(second));
+        HashSet<long> readerHeard = await UpdatedIds(readerSocket, until: ids => ids.Contains(first) && ids.Contains(second));
 
-        Assert.Equal(new HashSet<long> { shared, mine }, adminHeard);
-        Assert.Equal(new HashSet<long> { shared }, readerHeard);
+        Assert.Equal(new HashSet<long> { first, second }, adminHeard);
+        Assert.Equal(new HashSet<long> { first, second }, readerHeard);
     }
 
     [Fact]
@@ -67,24 +66,20 @@ public sealed class LiveApiTests
     }
 
     [Fact]
-    public async Task ListBooks_ByIds_InTheOrderGiven_LeavesOutWhatTheUserCantSee()
+    public async Task ListBooks_ByIds_InTheOrderGiven_LeavesOutUnknownIds()
     {
         using ServerFixture server = new ServerFixture();
         (HttpClient admin, CookieContainer _) = Client(server);
         (await server.CompleteSetupAsync(admin)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer _) = await SignInReader(server);
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
         long library = AddLibrary(server);
-        long a = AddBook(server, library, "a.epub", "A", null);
-        long b = AddBook(server, library, "b.epub", "B", null);
-        long mine = AddBook(server, library, "mine.epub", "Mine", adminId);
+        long a = AddBook(server, library, "a.epub", "A");
+        long b = AddBook(server, library, "b.epub", "B");
 
-        JsonElement listed = await ReadJson(await reader.GetAsync($"/api/books/v1?ids={mine},{b},{a}&libraryId=999", Cancel));
+        JsonElement listed = await ReadJson(await reader.GetAsync($"/api/books/v1?ids=999999,{b},{a}&libraryId=999", Cancel));
 
         Assert.Equal(new[] { "B", "A" }, listed.GetProperty("books").EnumerateArray().Select(x => x.GetProperty("title").GetString()));
         Assert.Equal(2, listed.GetProperty("total").GetInt32());
-        Assert.Equal(new[] { "Mine" }, (await ReadJson(await admin.GetAsync($"/api/books/v1?ids={mine}", Cancel)))
-            .GetProperty("books").EnumerateArray().Select(x => x.GetProperty("title").GetString()));
 
         await AssertProblem(await reader.GetAsync("/api/books/v1?ids=1,x", Cancel), "invalid-query");
         await AssertProblem(await reader.GetAsync("/api/books/v1?ids=-1", Cancel), "invalid-query");
@@ -155,14 +150,14 @@ public sealed class LiveApiTests
         return new LibraryRepository(server.ConnectionManager).Add(new LibraryData { Name = "Books", RootPath = Path.Combine(server.LibraryRoot, "Books"), Type = LibraryType.Books });
     }
 
-    private static long AddBook(ServerFixture server, long library, string path, string title, long? privateTo)
+    private static long AddBook(ServerFixture server, long library, string path, string title)
     {
         ImportData data = new ImportData
         {
             Format = FileFormat.Epub,
             StoredFile = new StoredFileData { LibraryId = library, RelativePath = path, Sha256 = path, KoreaderMd5 = "m", SizeBytes = 10, ModifiedAt = 1 },
             Book = new BookData { Title = title, SortTitle = title },
-            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn, PrivateToUserId = privateTo },
+            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn },
         };
         data.Contributors.Add(new ContributorData { Name = "Brandon Sanderson", SortName = "Sanderson, Brandon", Role = "aut" });
         return new ImportRepository(server.ConnectionManager).Import(data).BookId;

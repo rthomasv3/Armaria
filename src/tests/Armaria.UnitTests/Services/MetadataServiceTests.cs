@@ -41,10 +41,10 @@ public sealed class MetadataServiceTests : IDisposable
     }
 
     [Fact]
-    public void GetBook_ShowsEverything_WithOnlyVisibleEditions()
+    public void GetBook_ShowsEverything_WithItsEditions()
     {
         ImportedIds ids = new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, "a.epub", "Brandon Sanderson", "The Stormlight Archive"));
-        long privateEdition = AddEdition(ids.BookId, "b.epub", "Collector's Edition", _bob.Id);
+        long second = AddEdition(ids.BookId, "b.epub", "Collector's Edition");
 
         BookDetailsData book = _service.GetBook(ids.BookId, _alice);
 
@@ -54,22 +54,13 @@ public sealed class MetadataServiceTests : IDisposable
         Assert.Equal("The Stormlight Archive|1.5", $"{book.Series[0].Name}|{book.Series[0].Position}");
         Assert.Equal(new[] { "Fantasy" }, book.Genres);
         Assert.Equal(new[] { "Epic" }, book.Tags);
-        EditionDetailsData edition = Assert.Single(book.Editions);
-        Assert.Equal(ids.EditionId, edition.Edition.Id);
-        Assert.Equal(FileFormat.Epub, Assert.Single(edition.Files).Format);
-
-        Assert.Equal(2, _service.GetBook(ids.BookId, _bob).Editions.Count);
-        Assert.Contains(_service.GetBook(ids.BookId, _bob).Editions, e => e.Edition.Id == privateEdition);
+        Assert.Equal(new[] { ids.EditionId, second }, book.Editions.Select(e => e.Edition.Id));
+        Assert.Equal(FileFormat.Epub, Assert.Single(book.Editions[0].Files).Format);
     }
 
     [Fact]
-    public void GetBook_OnlySomeoneElsesPrivateEditions_IsNotFound()
+    public void GetBook_UnknownBook_IsNotFound()
     {
-        ImportData data = ImportRepositoryTests.NewBook(_library, "a.epub", "A", "S", privateTo: _bob.Id);
-        ImportedIds ids = new ImportRepository(_db.ConnectionManager).Import(data);
-
-        Assert.Null(_service.GetBook(ids.BookId, _alice));
-        Assert.NotNull(_service.GetBook(ids.BookId, _bob));
         Assert.Null(_service.GetBook(999, _bob));
     }
 
@@ -201,12 +192,9 @@ public sealed class MetadataServiceTests : IDisposable
     }
 
     [Fact]
-    public void UpdateBook_NotVisible_IsNotFound()
+    public void UpdateBook_UnknownBook_IsNotFound()
     {
-        ImportedIds ids = new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, "a.epub", "A", "S", privateTo: _bob.Id));
-
-        Assert.Equal(MetadataStatus.NotFound, _service.UpdateBook(ids.BookId, _alice, new BookEdit { Title = "Mine now" }).Status);
-        Assert.Equal("Way of Kings", Query($"SELECT title FROM book WHERE id = {ids.BookId}"));
+        Assert.Equal(MetadataStatus.NotFound, _service.UpdateBook(999, _alice, new BookEdit { Title = "Mine now" }).Status);
     }
 
     [Fact]
@@ -274,25 +262,23 @@ public sealed class MetadataServiceTests : IDisposable
     }
 
     [Fact]
-    public void UpdateEdition_WrongBook_OrNotVisible_IsNotFound()
+    public void UpdateEdition_WrongBook_OrUnknownEdition_IsNotFound()
     {
         ImportedIds first = LookupTestBooks.Add(_db, _library, "a.epub", "9780765311788");
         ImportedIds second = LookupTestBooks.Add(_db, _library, "b.epub", "9780765326355");
-        long hidden = AddEdition(first.BookId, "c.epub", "Deluxe", _bob.Id);
 
         Assert.Equal(MetadataStatus.NotFound, _service.UpdateEdition(second.BookId, first.EditionId, _alice, new EditionEdit()).Status);
-        Assert.Equal(MetadataStatus.NotFound, _service.UpdateEdition(first.BookId, hidden, _alice, new EditionEdit()).Status);
-        Assert.Equal(MetadataStatus.Success, _service.UpdateEdition(first.BookId, hidden, _bob, new EditionEdit()).Status);
+        Assert.Equal(MetadataStatus.NotFound, _service.UpdateEdition(first.BookId, 9999, _alice, new EditionEdit()).Status);
     }
 
-    private long AddEdition(long bookId, string path, string name, long? privateTo)
+    private long AddEdition(long bookId, string path, string name)
     {
         ImportData data = new ImportData
         {
             Format = FileFormat.Epub,
             ExistingBookId = bookId,
             StoredFile = new StoredFileData { LibraryId = _library, RelativePath = path, Sha256 = path, KoreaderMd5 = "m", SizeBytes = 1, ModifiedAt = 1 },
-            Edition = new EditionData { Name = name, PrivateToUserId = privateTo, LookupState = LookupState.NoIsbn },
+            Edition = new EditionData { Name = name, LookupState = LookupState.NoIsbn },
         };
         return new ImportRepository(_db.ConnectionManager).Import(data).EditionId;
     }

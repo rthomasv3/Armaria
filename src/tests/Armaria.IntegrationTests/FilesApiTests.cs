@@ -22,19 +22,17 @@ public sealed class FilesApiTests
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task ListFiles_VisibleWithHashAndMissing_OthersLeftOut()
+    public async Task ListFiles_WithHashAndMissing_UnknownOnesLeftOut()
     {
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         HttpClient reader = await SignInReader(server);
         long library = AddLibrary(server);
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
-        ImportedIds shared = AddBook(server, library, "shared.epub", null);
-        ImportedIds gone = AddBook(server, library, "gone.epub", null);
-        ImportedIds admins = AddBook(server, library, "admins.epub", adminId);
+        ImportedIds shared = AddBook(server, library, "shared.epub");
+        ImportedIds gone = AddBook(server, library, "gone.epub");
         new ScanRepository(server.ConnectionManager).MarkMissing(gone.StoredFileId, 5);
 
-        JsonElement files = (await ReadJson(await reader.GetAsync($"/api/files/v1?ids={shared.FileId},{gone.FileId},{admins.FileId},999", Cancel))).GetProperty("files");
+        JsonElement files = (await ReadJson(await reader.GetAsync($"/api/files/v1?ids={shared.FileId},{gone.FileId},999", Cancel))).GetProperty("files");
 
         Assert.Equal(new[] { shared.FileId, gone.FileId }, files.EnumerateArray().Select(f => f.GetProperty("id").GetInt64()).OrderBy(id => id));
         JsonElement first = files.EnumerateArray().Single(f => f.GetProperty("id").GetInt64() == shared.FileId);
@@ -57,7 +55,7 @@ public sealed class FilesApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         long library = AddLibrary(server);
-        ImportedIds book = AddBook(server, library, "a.epub", null);
+        ImportedIds book = AddBook(server, library, "a.epub");
         Directory.CreateDirectory(Path.Combine(server.LibraryRoot, "Books"));
         byte[] bytes = Encoding.ASCII.GetBytes("0123456789abcdefghij");
         await File.WriteAllBytesAsync(Path.Combine(server.LibraryRoot, "Books", "a.epub"), bytes, Cancel);
@@ -103,14 +101,14 @@ public sealed class FilesApiTests
     }
 
     // The path doubles as the hash.
-    private static ImportedIds AddBook(ServerFixture server, long library, string path, long? privateTo)
+    private static ImportedIds AddBook(ServerFixture server, long library, string path)
     {
         ImportData data = new ImportData
         {
             Format = FileFormat.Epub,
             StoredFile = new StoredFileData { LibraryId = library, RelativePath = path, Sha256 = path, KoreaderMd5 = "m", SizeBytes = 20, ModifiedAt = 1 },
             Book = new BookData { Title = path, SortTitle = path },
-            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn, PrivateToUserId = privateTo },
+            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn },
         };
         data.Resources.Add(new StoredFileResourceData { ResourceIndex = 0, SizeBytes = 20 });
         return new ImportRepository(server.ConnectionManager).Import(data);

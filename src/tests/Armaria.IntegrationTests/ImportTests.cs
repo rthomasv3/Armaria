@@ -166,31 +166,6 @@ public sealed class ImportTests
         return -1;
     }
 
-    [Fact]
-    public async Task PrivateEdition_IsHiddenFromOtherUsers()
-    {
-        using ServerFixture server = new ServerFixture();
-        HttpClient admin = server.CreateClient();
-        (await server.CompleteSetupAsync(admin)).EnsureSuccessStatusCode();
-        UserRepository users = new UserRepository(server.ConnectionManager);
-        long readerId = users.Add(new UserData { Username = "reader", PasswordHash = new PasswordHasher(PasswordHasher.DefaultIterations).Hash("reader-password"), Role = UserRole.User });
-        string root = Path.Combine(server.LibraryRoot, "Import");
-        SampleFiles.Epub(Path.Combine(root, "Frankenstein.epub"), new SampleFiles.Book { Title = "Frankenstein", Author = "Mary Shelley" });
-        SampleFiles.Epub(Path.Combine(root, "The Time Machine.epub"), new SampleFiles.Book { Title = "The Time Machine", Author = "H. G. Wells" });
-        LibraryData library = new LibraryData { Name = "Import", RootPath = root, Type = LibraryType.Books };
-        new LibraryRepository(server.ConnectionManager).Add(library);
-        ImportService import = NewImportService(server);
-        import.ImportFile(new ImportRequest { Library = library, RelativePath = "Frankenstein.epub" });
-        import.ImportFile(new ImportRequest { Library = library, RelativePath = "The Time Machine.epub", PrivateToUserId = readerId });
-        await server.WaitForCoversAsync();
-
-        HttpClient reader = server.CreateClient();
-        (await reader.PostAsJsonAsync("/api/sessions/v1", new { username = "reader", password = "reader-password", installId = "r1" }, Cancel)).EnsureSuccessStatusCode();
-
-        Assert.Equal(2, await CountBooks(reader, library.Id));
-        Assert.Equal(1, await CountBooks(admin, library.Id));
-    }
-
     private static async Task<int> CountBooks(HttpClient client, long libraryId)
     {
         string json = await client.GetStringAsync($"/api/books/v1?libraryId={libraryId}", Cancel);

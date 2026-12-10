@@ -186,7 +186,7 @@ public static class BookEndpoints
     }
 
     // GET /api/books/v1/{id}/files/{fileId}/download - the file itself, named as on disk.
-    // 404 unless the user can see that edition and the file is there. The ETag is the
+    // 404 unless the user can see the book and the file is there. The ETag is the
     // file's SHA-256 and the browser must revalidate (no-cache), so the reader opening a
     // book again gets a 304 with no body, and a file changed on disk is never served stale.
     public static IResult DownloadFile(long id, long fileId, IBookService books, CurrentSession current, HttpContext context)
@@ -203,7 +203,7 @@ public static class BookEndpoints
     }
 
     // GET /api/books/v1/{id}/files/{fileId}/pages - a CBZ's pages (size, spread) and its
-    // reading direction. 404 unless the user can see that edition and it's a CBZ on disk.
+    // reading direction. 404 unless the user can see the book and it's a CBZ on disk.
     public static IResult ListComicPages(long id, long fileId, IComicPageService comics, CurrentSession current)
     {
         IResult result = ApiProblems.NotFound();
@@ -341,7 +341,7 @@ public static class BookEndpoints
         return items;
     }
 
-    // GET /api/books/v1/{id} - the book with the editions the signed-in user can see.
+    // GET /api/books/v1/{id} - the book with its editions.
     public static IResult GetBook(long id, IMetadataService metadata, CurrentSession current)
     {
         BookDetailsData book = metadata.GetBook(id, current.User);
@@ -562,7 +562,6 @@ public static class BookEndpoints
             {
                 Id = edition.Id,
                 Name = edition.Name,
-                IsPrivate = edition.PrivateToUserId != null,
                 Publisher = edition.Publisher,
                 PublishedYear = edition.PublishedYear,
                 Isbn = edition.Isbn,

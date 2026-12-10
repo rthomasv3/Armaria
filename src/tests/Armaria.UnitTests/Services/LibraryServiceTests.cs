@@ -23,13 +23,15 @@ public sealed class LibraryServiceTests
     }
 
     [Fact]
-    public void ListLibraries_ReturnsRepositoryLibraries()
+    public void ListLibraries_ReturnsTheLibrariesTheUserCanSee()
     {
+        UserData reader = new UserData { Id = 7, Username = "reader" };
         _repository.Add(new LibraryData { Name = "Books", RootPath = "/books", Type = LibraryType.Books });
+        long vault = _repository.Add(new LibraryData { Name = "Vault", RootPath = "/vault", Type = LibraryType.Books });
+        _repository.Hidden.Add((reader.Id, vault));
 
-        List<LibraryData> libraries = _service.ListLibraries();
-
-        Assert.Equal("Books", Assert.Single(libraries).Name);
+        Assert.Equal("Books", Assert.Single(_service.ListLibraries(reader)).Name);
+        Assert.Equal(2, _service.ListLibraries(new UserData { Id = 8, Username = "admin" }).Count);
     }
 
     [Fact]

@@ -12,7 +12,7 @@ public sealed class FakeLibraryService : ILibraryService
     public LibraryResult NextResult { get; set; }
     public LibraryType? LastCreatedType { get; private set; }
 
-    public List<LibraryData> ListLibraries()
+    public List<LibraryData> ListLibraries(UserData user)
     {
         return new List<LibraryData>(Libraries);
     }

@@ -235,50 +235,57 @@ public sealed class SearchService : ISearchService
 
     // Same-named series in different libraries are one result (a series page shows them
     // together), under the lowest id, counted like the series page: visible books in any
-    // of them. Grouped as SQLite's NOCASE does (A-Z only), like that page.
+    // of them. Grouped as SQLite's NOCASE does (A-Z only), like that page. A series with no
+    // book the user can see takes no part: one in a library they can't see never lends the
+    // result its id or its spelling.
     private static List<Candidate> GroupSeries(List<Candidate> series, List<SearchLinkData> links, HashSet<long> visible)
     {
-        Dictionary<string, Candidate> groups = new Dictionary<string, Candidate>();
-        Dictionary<long, Candidate> groupOf = new Dictionary<long, Candidate>();
-        foreach (Candidate one in series)
-        {
-            string key = AsciiLower(one.Name);
-            if (!groups.TryGetValue(key, out Candidate group))
-            {
-                groups[key] = group = new Candidate
-                {
-                    Kind = SearchHitKind.Series,
-                    Id = one.Id,
-                    Quality = one.Quality,
-                    Name = one.Name,
-                    SortName = one.SortName,
-                    Field = one.Field,
-                    Books = new HashSet<long>(),
-                };
-            }
-            else if (one.Id < group.Id)
-            {
-                group.Id = one.Id;
-                group.Name = one.Name;
-                group.SortName = one.SortName;
-            }
-            groupOf[one.Id] = group;
-        }
+        Dictionary<long, HashSet<long>> booksOf = new Dictionary<long, HashSet<long>>();
         foreach (SearchLinkData link in links)
         {
-            if (visible.Contains(link.BookId) && groupOf.TryGetValue(link.Id, out Candidate group))
+            if (visible.Contains(link.BookId))
             {
-                group.Books.Add(link.BookId);
+                if (!booksOf.TryGetValue(link.Id, out HashSet<long> books))
+                {
+                    booksOf[link.Id] = books = new HashSet<long>();
+                }
+                books.Add(link.BookId);
+            }
+        }
+
+        Dictionary<string, Candidate> groups = new Dictionary<string, Candidate>();
+        foreach (Candidate one in series)
+        {
+            if (booksOf.TryGetValue(one.Id, out HashSet<long> books))
+            {
+                string key = AsciiLower(one.Name);
+                if (!groups.TryGetValue(key, out Candidate group))
+                {
+                    groups[key] = group = new Candidate
+                    {
+                        Kind = SearchHitKind.Series,
+                        Id = one.Id,
+                        Quality = one.Quality,
+                        Name = one.Name,
+                        SortName = one.SortName,
+                        Field = one.Field,
+                        Books = new HashSet<long>(),
+                    };
+                }
+                else if (one.Id < group.Id)
+                {
+                    group.Id = one.Id;
+                    group.Name = one.Name;
+                    group.SortName = one.SortName;
+                }
+                group.Books.UnionWith(books);
             }
         }
         List<Candidate> shown = new List<Candidate>();
         foreach (Candidate group in groups.Values)
         {
-            if (group.Books.Count > 0)
-            {
-                group.BookCount = group.Books.Count;
-                shown.Add(group);
-            }
+            group.BookCount = group.Books.Count;
+            shown.Add(group);
         }
         return shown;
     }

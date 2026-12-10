@@ -141,18 +141,14 @@ public sealed class BookmarkServiceTests : IDisposable
     }
 
     [Fact]
-    public void FilesTheUserCantSee_OrOfAnotherBook_AreNotFound()
+    public void FilesOfAnotherBook_AreNotFound()
     {
         ImportedIds book = AddEpub("a.epub");
         ImportedIds other = AddEpub("b.epub");
-        ImportedIds bobs = AddEpub("c.epub", privateTo: _bob.Id);
 
-        Assert.Null(_service.List(bobs.BookId, bobs.FileId, _alice));
         Assert.Null(_service.List(book.BookId, other.FileId, _alice));
         Assert.Null(_service.List(999, book.FileId, _alice));
-        Assert.Equal(BookmarkStatus.NotFound, _service.Add(bobs.BookId, bobs.FileId, _alice, Edit(0, 0)).Status);
         Assert.Equal(BookmarkStatus.NotFound, _service.Add(book.BookId, other.FileId, _alice, Edit(0, 0)).Status);
-        Assert.Equal(BookmarkStatus.Success, _service.Add(bobs.BookId, bobs.FileId, _bob, Edit(0, 0)).Status);
     }
 
     [Fact]
@@ -190,9 +186,9 @@ public sealed class BookmarkServiceTests : IDisposable
         return new BookmarkEdit { ResourceIndex = index, Progression = progression, AnchorKind = kind, Anchor = anchor, Snippet = snippet };
     }
 
-    private ImportedIds AddEpub(string path, long? privateTo = null)
+    private ImportedIds AddEpub(string path)
     {
-        return new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, path, "A", "S", privateTo));
+        return new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, path, "A", "S"));
     }
 
     private ImportedIds Add(string path, FileFormat format, params long[] sizes)

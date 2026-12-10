@@ -32,8 +32,8 @@ import { useReadingSettingsStore } from './readingSettings.js';
 //                       ({ name, sha256, size, received, state }); swapped in when complete
 // Downloads run one file at a time while the app is open, resuming by range (If-Range on
 // the hash, so a file that changed starts over). Whenever the server answers they're
-// checked against it: a changed file downloads again, a gone one is removed, a missing one
-// (within 7 days) stays. The records belong to the signed-in user (App.vue starts and stops
+// checked against it: a changed file downloads again, a gone one is removed (deleted, or
+// in a library this user can no longer see), a missing one (within 7 days) stays. The records belong to the signed-in user (App.vue starts and stops
 // this with them); Sign out removes them.
 //   download(bookId, { editionId })   queue the file Read would open
 //   remove(fileId)                     cancel or delete one
@@ -148,6 +148,10 @@ export const useDownloadsStore = defineStore('downloads', () => {
       if (hint.type === 'reconnected') {
         check();
         pump();
+      } else if (hint.type === 'account') {
+        // The libraries this user sees may have changed: a download from one that was
+        // taken away goes now, even with the app in the background.
+        check();
       } else if (hint.type === 'books') {
         const ids = new Set([...hint.updated, ...hint.removed]);
         if (list.value.some((r) => ids.has(r.bookId))) {

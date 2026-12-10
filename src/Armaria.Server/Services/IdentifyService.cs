@@ -108,7 +108,7 @@ public sealed class IdentifyService : IIdentifyService
         return result;
     }
 
-    // The book and the edition to apply to: the one named, or the only one the user can see.
+    // The book and the edition to apply to: the one named, or the book's only one.
     private (BookDetailsData, EditionDetailsData) Find(long bookId, long? editionId, UserData user, IdentifyResult result)
     {
         BookDetailsData book = _metadata.GetBook(bookId, user);

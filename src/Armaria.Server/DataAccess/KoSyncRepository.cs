@@ -25,7 +25,7 @@ public sealed class KoSyncRepository : IKoSyncRepository
             JOIN file f ON f.stored_file_id = s.id
             JOIN edition e ON e.id = f.edition_id
             LEFT JOIN progress p ON p.user_id = @userId AND p.edition_id = e.id
-            WHERE s.koreader_md5 = @md5 AND s.missing_since IS NULL AND {BookVisibility.VisibleEdition}
+            WHERE s.koreader_md5 = @md5 AND s.missing_since IS NULL AND {BookVisibility.VisibleLibraryOfEdition}
             ORDER BY COALESCE(p.read_at, -1) DESC, e.id, f.id
             LIMIT 1";
         select.Parameters.AddWithValue("@md5", koreaderMd5);

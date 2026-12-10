@@ -42,7 +42,7 @@ public sealed class UploadServiceTests
     [Fact]
     public void Check_WritesAndRemovesATestFile()
     {
-        UploadCheck check = _service.Check(_books);
+        UploadCheck check = _service.Check(_ada, _books);
 
         Assert.True(check.Found);
         Assert.True(check.Writable);
@@ -51,9 +51,15 @@ public sealed class UploadServiceTests
     }
 
     [Fact]
-    public void Check_NoSuchLibrary()
+    public void Check_NoSuchLibrary_OrOneTheUserCantSee()
     {
-        Assert.False(_service.Check(999).Found);
+        _libraries.Hidden.Add((_bea.Id, _books));
+
+        Assert.False(_service.Check(_ada, 999).Found);
+        Assert.False(_service.Check(_bea, _books).Found);
+        // Nothing was written for the user who can't see it.
+        Assert.Empty(_files.Files);
+        Assert.True(_service.Check(_ada, _books).Found);
     }
 
     [Fact]
@@ -61,7 +67,7 @@ public sealed class UploadServiceTests
     {
         _files.WriteFailure = new IOException("Read-only file system : '/library/Books/.armaria-uploads'", 30);
 
-        UploadCheck check = _service.Check(_books);
+        UploadCheck check = _service.Check(_ada, _books);
 
         Assert.True(check.Found);
         Assert.False(check.Writable);
@@ -74,7 +80,7 @@ public sealed class UploadServiceTests
     {
         _files.WriteFailure = new UnauthorizedAccessException("Access to the path is denied.");
 
-        Assert.Equal(WriteProblem.NotAllowed, _service.Check(_books).Problem);
+        Assert.Equal(WriteProblem.NotAllowed, _service.Check(_ada, _books).Problem);
     }
 
     // A share that isn't mounted mustn't get a folder made where it would be.
@@ -83,7 +89,7 @@ public sealed class UploadServiceTests
     {
         _files.Directories.Remove(Root);
 
-        UploadCheck check = _service.Check(_books);
+        UploadCheck check = _service.Check(_ada, _books);
 
         Assert.False(check.Writable);
         Assert.Equal(WriteProblem.Missing, check.Problem);
@@ -153,9 +159,29 @@ public sealed class UploadServiceTests
     }
 
     [Fact]
-    public void Start_NoSuchLibrary()
+    public void AnUpload_EndsWhenItsLibraryIsTakenFromTheUser()
     {
+        UploadResult started = _service.Start(_ada, 7, _books, "Dune.epub", 10);
+        Assert.Single(_files.Files);
+
+        _libraries.Hidden.Add((_ada.Id, _books));
+
+        Assert.Null(_service.Get(_ada, started.Upload.Id));
+        // Its staged file went with it, and it stays gone if the library comes back.
+        Assert.Empty(_files.Files);
+        _libraries.Hidden.Clear();
+        Assert.Null(_service.Get(_ada, started.Upload.Id));
+        Assert.False(_service.Cancel(_ada, started.Upload.Id));
+    }
+
+    [Fact]
+    public void Start_NoSuchLibrary_OrOneTheUserCantSee()
+    {
+        _libraries.Hidden.Add((_bea.Id, _books));
+
         Assert.Equal(UploadStatus.NotFound, _service.Start(_ada, 7, 999, "Dune.epub", 10).Status);
+        Assert.Equal(UploadStatus.NotFound, _service.Start(_bea, 8, _books, "Dune.epub", 10).Status);
+        Assert.Empty(_files.Files);
     }
 
     [Fact]

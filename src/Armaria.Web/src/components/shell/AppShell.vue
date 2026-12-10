@@ -13,7 +13,6 @@ import BookDialogs from '@/components/books/BookDialogs.vue';
 import UploadDialog from '@/components/upload/UploadDialog.vue';
 import { setScrollContainer } from '@/scroll.js';
 import { useLibrariesStore } from '@/stores/libraries.js';
-import { useLiveStore } from '@/stores/live.js';
 import { useSearchStore } from '@/stores/search.js';
 import { goToStep, useTrailStore } from '@/stores/trail.js';
 import { useUploadStore } from '@/stores/upload.js';
@@ -87,20 +86,9 @@ const content = ref(null);
 onMounted(() => setScrollContainer(content.value));
 onBeforeUnmount(() => setScrollContainer(null));
 
-// A library added, edited or removed changes the navigation (Library / Libraries).
-const live = useLiveStore();
-let stopListening = null;
 onMounted(() => {
-  stopListening = live.subscribe((hint) => {
-    if (hint.type === 'libraries' || hint.type === 'reconnected') {
-      libraries.load().catch(() => {});
-    }
-  });
-});
-onBeforeUnmount(() => stopListening?.());
-
-onMounted(() => {
-  // The navigation needs the library count; a failure just leaves "Libraries".
+  // The navigation needs the library count (Library / Libraries); a failure just leaves
+  // "Libraries". App.vue keeps the list up to date with the live hints.
   libraries.ensureLoaded().catch(() => {});
 });
 </script>

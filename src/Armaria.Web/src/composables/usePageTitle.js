@@ -4,7 +4,8 @@ import { useTrailStore } from '@/stores/trail.js';
 
 // The name of a page whose name comes from data (a library, a book): the browser tab's
 // title ("Mistborn · Armaria") and the page's step in the trail (the header), once
-// `title` (a getter) has a value. Routes with a fixed name use meta.title instead.
+// `title` (a getter) has a value; when it has none again, both go back to having no name.
+// Routes with a fixed name use meta.title instead.
 // Leaving the page puts back the plain tab title, unless the next route has already set
 // its own (the router sets it before this page unmounts).
 //
@@ -23,6 +24,14 @@ export function usePageTitle(title, { parents } = {}) {
         mine = `${value} · Armaria`;
         document.title = mine;
         trail.setTitle(route.path, value);
+      } else if (mine !== null) {
+        // What the page showed is gone (removed, or no longer this user's to see): its
+        // name goes from the tab and the header too.
+        if (document.title === mine) {
+          document.title = 'Armaria';
+        }
+        mine = null;
+        trail.setTitle(route.path, '');
       }
     },
     { immediate: true },

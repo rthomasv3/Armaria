@@ -5,6 +5,7 @@ import { getBook } from '@/api/books.js';
 import { numberLabel } from '@/api/comics.js';
 import { getProgress } from '@/api/progress.js';
 import BookReader from '@/components/reader/BookReader.vue';
+import { names, useLiveHints } from '@/composables/useLiveHints.js';
 import { usePageTitle } from '@/composables/usePageTitle.js';
 import { bookFile, comicFile, pdfFile, readChoice } from '@/reader/bookFile.js';
 import { prepareFont } from '@/reader/readingFonts.js';
@@ -141,6 +142,27 @@ async function retry() {
 }
 
 watch(() => [route.params.bookId, route.query.edition, route.query.file], load, { immediate: true });
+
+// The book was removed, or it's in a library this user no longer sees, while it's open:
+// the reader closes on the same message as opening one that isn't there. Asked when a
+// hint says it was removed or that anything may have changed; a server that doesn't
+// answer changes nothing.
+useLiveHints(async (hint) => {
+  const id = route.params.bookId;
+  if (source.value && (hint.type === 'reconnected' || (hint.type === 'books' && names(hint.removed, [id])))) {
+    const run = loading;
+    try {
+      await getBook(id);
+    } catch (error) {
+      if (error.status === 404 && run === loading) {
+        loading++;
+        source.value = null;
+        book.value = null;
+        failed.value = error;
+      }
+    }
+  }
+});
 onBeforeUnmount(() => {
   loading++;
   clearTimeout(percentTimer);

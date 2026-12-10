@@ -8,10 +8,6 @@ public sealed class EditionResponse
 {
     public long Id { get; set; }
     public string Name { get; set; }
-    // Private to the signed-in user (other users' private editions are never listed).
-    // Not "Private": GaldrJson 1.2.2 emits the camelCase name as an unescaped local, and
-    // "private" is a C# keyword.
-    public bool IsPrivate { get; set; }
     public string Publisher { get; set; }
     public int? PublishedYear { get; set; }
     public string Isbn { get; set; }

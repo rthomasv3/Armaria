@@ -6,8 +6,8 @@ namespace Armaria.Server.DataAccess.Abstractions;
 // each e-reader pushed or was sent per edition (koreader_last_push).
 public interface IKoSyncRepository
 {
-    // The present file with this partial MD5 in an edition the user can see; when several
-    // are, the one in the edition they read most recently. Null when there's none.
+    // The present file with this partial MD5; when several editions have it, the one in
+    // the edition the user read most recently. Null when there's none.
     KoSyncFileData FindFile(string koreaderMd5, long userId);
 
     // Null when the device has never pushed or been sent one for this edition.

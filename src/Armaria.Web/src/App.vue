@@ -2,7 +2,9 @@
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/shell/AppShell.vue';
+import { forgetListings } from '@/composables/useBookListing.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
+import { useLibrariesStore } from '@/stores/libraries.js';
 import { useLiveStore } from '@/stores/live.js';
 import { useProgressQueueStore } from '@/stores/progressQueue.js';
 import { useSessionStore } from '@/stores/session.js';
@@ -20,9 +22,12 @@ const session = useSessionStore();
 const live = useLiveStore();
 const downloads = useDownloadsStore();
 const queue = useProgressQueueStore();
+const libraries = useLibrariesStore();
 watch(
   () => session.user?.id,
   (userId) => {
+    // Listings kept for Back belong to whoever was signed in.
+    forgetListings();
     if (userId) {
       live.start();
       downloads.start(userId);
@@ -35,6 +40,19 @@ watch(
   },
   { immediate: true },
 );
+
+// What this user can see changed (a library added, edited or removed, or an admin changed
+// which libraries they see: 'reconnected'), on whatever page they are, the reader too: the
+// library list is fetched again (the navigation, the library pages), and listings kept
+// for Back are forgotten, so a page gone back to is fetched as it is now.
+live.subscribe((hint) => {
+  if (hint.type === 'libraries' || hint.type === 'reconnected') {
+    forgetListings();
+    if (session.user) {
+      libraries.load().catch(() => {});
+    }
+  }
+});
 
 // The server didn't answer the first session check: say so, and try again on request.
 const retrying = ref(false);

@@ -138,9 +138,9 @@ public sealed class ImportRepository : IImportRepository
         edition.CreatedAt = now;
         edition.UpdatedAt = now;
         edition.Id = Insert(connection, transaction, @"
-            INSERT INTO edition (book_id, name, private_to_user_id, publisher, published_year, isbn, language, page_count, cover_id, lookup_state, created_at, updated_at)
-            VALUES (@bookId, @name, @privateTo, @publisher, @year, @isbn, @language, @pageCount, @coverId, @lookupState, @now, @now) RETURNING id",
-            ("@bookId", bookId), ("@name", edition.Name), ("@privateTo", edition.PrivateToUserId), ("@coverId", edition.CoverId),
+            INSERT INTO edition (book_id, name, publisher, published_year, isbn, language, page_count, cover_id, lookup_state, created_at, updated_at)
+            VALUES (@bookId, @name, @publisher, @year, @isbn, @language, @pageCount, @coverId, @lookupState, @now, @now) RETURNING id",
+            ("@bookId", bookId), ("@name", edition.Name), ("@coverId", edition.CoverId),
             ("@lookupState", LookupStateToDbValue(edition.LookupState)),
             ("@publisher", edition.Publisher), ("@year", edition.PublishedYear), ("@isbn", edition.Isbn),
             ("@language", edition.Language), ("@pageCount", edition.PageCount), ("@now", now));

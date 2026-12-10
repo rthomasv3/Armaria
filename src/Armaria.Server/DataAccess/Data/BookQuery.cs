@@ -17,7 +17,7 @@ public sealed class BookQuery
     public string Text { get; set; }
     public string Genre { get; set; }
     public string Tag { get; set; }
-    // Also books whose visible files are all missing.
+    // Also books whose files are all missing.
     public bool IncludeMissing { get; set; }
 
     public BookSort Sort { get; set; }

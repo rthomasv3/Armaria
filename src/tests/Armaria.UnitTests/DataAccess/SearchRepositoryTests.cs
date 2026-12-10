@@ -35,21 +35,19 @@ public sealed class SearchRepositoryTests
     }
 
     [Fact]
-    public void VisibleBooks_LeavesOutOtherUsersPrivateBooks_AndMissingFiles()
+    public void VisibleBooks_LeavesOutBooksWhoseFilesAreMissing()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
         long library = ImportRepositoryTests.AddLibrary(db);
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
         long me = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "me", PasswordHash = "h", Role = UserRole.User });
         long shared = Add(db, library, "Shared");
-        long theirs = Add(db, library, "Their Secret", privateTo: other);
-        long mine = Add(db, library, "My Secret", privateTo: me);
+        long mine = Add(db, library, "Another");
         long gone = Add(db, library, "Gone");
         Execute(db, $@"UPDATE stored_file SET missing_since = 1 WHERE id IN (SELECT f.stored_file_id FROM file f
             JOIN edition e ON e.id = f.edition_id WHERE e.book_id = {gone})");
         SearchRepository search = new SearchRepository(db.ConnectionManager);
 
-        HashSet<long> listed = search.VisibleBooks(new List<long> { shared, theirs, mine, gone }, me);
+        HashSet<long> listed = search.VisibleBooks(new List<long> { shared, mine, gone }, me);
 
         Assert.Equal(new[] { shared, mine }.OrderBy(id => id), listed.OrderBy(id => id));
     }
@@ -59,15 +57,16 @@ public sealed class SearchRepositoryTests
     {
         using InMemoryDatabase db = new InMemoryDatabase();
         long library = ImportRepositoryTests.AddLibrary(db);
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
         long me = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "me", PasswordHash = "h", Role = UserRole.User });
         long shared = Add(db, library, "Shared");
-        long theirs = Add(db, library, "Their Secret", privateTo: other);
+        long gone = Add(db, library, "Gone");
+        Execute(db, $@"UPDATE stored_file SET missing_since = 1 WHERE id IN (SELECT f.stored_file_id FROM file f
+            JOIN edition e ON e.id = f.edition_id WHERE e.book_id = {gone})");
         Add(db, library, "Not Asked");
         // Past the listing limit: ids that don't exist pad it out.
         List<long> asked = Enumerable.Range(100_000, 2500).Select(i => (long)i).ToList();
         asked.Add(shared);
-        asked.Add(theirs);
+        asked.Add(gone);
 
         HashSet<long> visible = new SearchRepository(db.ConnectionManager).VisibleBooks(asked, me);
 

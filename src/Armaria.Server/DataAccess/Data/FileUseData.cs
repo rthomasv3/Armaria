@@ -6,6 +6,5 @@ public sealed class FileUseData
     public long FileId { get; set; }
     public long EditionId { get; set; }
     public string EditionName { get; set; }
-    public long? PrivateToUserId { get; set; }
     public long BookId { get; set; }
 }

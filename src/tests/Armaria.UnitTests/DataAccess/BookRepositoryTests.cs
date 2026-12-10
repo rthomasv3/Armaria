@@ -15,46 +15,10 @@ public sealed class BookRepositoryTests
     }
 
     [Fact]
-    public void List_SharedAndOwnPrivate_NotOthersPrivate()
-    {
-        using InMemoryDatabase db = new InMemoryDatabase();
-        long libraryId = ImportRepositoryTests.AddLibrary(db);
-        UserRepository users = new UserRepository(db.ConnectionManager);
-        long me = users.Add(new UserData { Username = "me", PasswordHash = "h", Role = UserRole.User });
-        long other = users.Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
-        ImportRepository imports = new ImportRepository(db.ConnectionManager);
-        imports.Import(ImportRepositoryTests.NewBook(libraryId, "shared.epub", "A Author", "S", title: "Shared"));
-        imports.Import(ImportRepositoryTests.NewBook(libraryId, "mine.epub", "A Author", "S", privateTo: me, title: "Mine"));
-        imports.Import(ImportRepositoryTests.NewBook(libraryId, "theirs.epub", "A Author", "S", privateTo: other, title: "Theirs"));
-
-        List<BookSummaryData> books = List(new BookRepository(db.ConnectionManager), libraryId, me, false);
-
-        Assert.Equal(new[] { "Mine", "Shared" }, books.ConvertAll(b => b.Title));
-    }
-
-    [Fact]
-    public void List_BookWithOnePrivateAndOneSharedEdition_IsVisibleToAll()
-    {
-        using InMemoryDatabase db = new InMemoryDatabase();
-        long libraryId = ImportRepositoryTests.AddLibrary(db);
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
-        ImportRepository imports = new ImportRepository(db.ConnectionManager);
-        ImportedIds ids = imports.Import(ImportRepositoryTests.NewBook(libraryId, "a.epub", "A Author", "S", privateTo: other));
-        using (Microsoft.Data.Sqlite.SqliteConnection connection = db.ConnectionManager.CreateConnection())
-        using (Microsoft.Data.Sqlite.SqliteCommand insert = connection.CreateCommand())
-        {
-            insert.CommandText = $@"INSERT INTO edition (book_id, name, created_at, updated_at) VALUES ({ids.BookId}, 'Deluxe', 0, 0);
-                INSERT INTO file (edition_id, stored_file_id, format, created_at) VALUES (last_insert_rowid(), {ids.StoredFileId}, 'epub', 0)";
-            insert.ExecuteNonQuery();
-        }
-
-        Assert.Single(List(new BookRepository(db.ConnectionManager), libraryId, 999, false));
-    }
-
-    [Fact]
     public void List_AuthorsInOrderAndSeries()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long libraryId = ImportRepositoryTests.AddLibrary(db);
         ImportData data = ImportRepositoryTests.NewBook(libraryId, "a.epub", "First Author", "Series One");
         data.Contributors.Add(new ContributorData { Name = "Second Author", SortName = "Author, Second", Role = "aut" });
@@ -73,6 +37,7 @@ public sealed class BookRepositoryTests
     public void List_OnlyThatLibrary()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long first = ImportRepositoryTests.AddLibrary(db);
         long second = new LibraryRepository(db.ConnectionManager).Add(new LibraryData { Name = "Other", RootPath = "/o", Type = LibraryType.Books });
         new ImportRepository(db.ConnectionManager).Import(ImportRepositoryTests.NewBook(first, "a.epub", "A Author", "S"));
@@ -81,31 +46,10 @@ public sealed class BookRepositoryTests
     }
 
     [Fact]
-    public void List_CoverComesFromAVisibleEditionOnly()
-    {
-        using InMemoryDatabase db = new InMemoryDatabase();
-        long libraryId = ImportRepositoryTests.AddLibrary(db);
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
-        ImportData privateEdition = ImportRepositoryTests.NewBook(libraryId, "a.epub", "A Author", "S", privateTo: other);
-        privateEdition.Cover = new CoverData { PublicId = new string('p', 32), Source = CoverSource.Embedded, Width = 1, Height = 1, ProcessedAt = 1 };
-        ImportedIds ids = new ImportRepository(db.ConnectionManager).Import(privateEdition);
-        using (Microsoft.Data.Sqlite.SqliteConnection connection = db.ConnectionManager.CreateConnection())
-        using (Microsoft.Data.Sqlite.SqliteCommand insert = connection.CreateCommand())
-        {
-            insert.CommandText = $@"INSERT INTO edition (book_id, name, created_at, updated_at) VALUES ({ids.BookId}, 'Shared', 0, 0);
-                INSERT INTO file (edition_id, stored_file_id, format, created_at) VALUES (last_insert_rowid(), {ids.StoredFileId}, 'epub', 0)";
-            insert.ExecuteNonQuery();
-        }
-        BookRepository books = new BookRepository(db.ConnectionManager);
-
-        Assert.Null(Assert.Single(List(books, libraryId, 999, false)).CoverPublicId);
-        Assert.Equal(new string('p', 32), Assert.Single(List(books, libraryId, other, false)).CoverPublicId);
-    }
-
-    [Fact]
     public void List_BooksWithOnlyMissingFiles_AreHiddenUnlessAskedFor()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long libraryId = ImportRepositoryTests.AddLibrary(db);
         ImportRepository imports = new ImportRepository(db.ConnectionManager);
         ImportedIds gone = imports.Import(ImportRepositoryTests.NewBook(libraryId, "gone.epub", "A Author", "S"));
@@ -122,28 +66,10 @@ public sealed class BookRepositoryTests
     }
 
     [Fact]
-    public void List_OnlyAnotherUsersPrivateEditionIsPresent_CountsAsMissing()
-    {
-        using InMemoryDatabase db = new InMemoryDatabase();
-        long libraryId = ImportRepositoryTests.AddLibrary(db);
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
-        ImportRepository imports = new ImportRepository(db.ConnectionManager);
-        ImportedIds shared = imports.Import(ImportRepositoryTests.NewBook(libraryId, "shared.epub", "A Author", "S"));
-        ImportData mine = ImportRepositoryTests.NewBook(libraryId, "private.epub", "A Author", "S", privateTo: other);
-        mine.Book = null;
-        mine.ExistingBookId = shared.BookId;
-        imports.Import(mine);
-        new ScanRepository(db.ConnectionManager).MarkMissing(shared.StoredFileId, 5);
-        BookRepository books = new BookRepository(db.ConnectionManager);
-
-        Assert.Empty(List(books, libraryId, 999, false));
-        Assert.Single(List(books, libraryId, other, false));
-    }
-
-    [Fact]
     public void List_CoverShowsOnlyOnceItsSizesAreMade()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long libraryId = ImportRepositoryTests.AddLibrary(db);
         ImportData data = ImportRepositoryTests.NewBook(libraryId, "a.epub", "A Author", "S");
         data.Cover = new CoverData { PublicId = new string('p', 32), Source = CoverSource.Embedded, Width = 1, Height = 1 };
@@ -163,21 +89,19 @@ public sealed class BookRepositoryTests
     }
 
     [Fact]
-    public void ListFileStates_VisibleFilesWithHashAndMissing_GoneOnesLeftOut()
+    public void ListFileStates_FilesWithHashAndMissing_GoneOnesLeftOut()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long libraryId = ImportRepositoryTests.AddLibrary(db);
-        UserRepository users = new UserRepository(db.ConnectionManager);
-        long me = users.Add(new UserData { Username = "me", PasswordHash = "h", Role = UserRole.User });
-        long other = users.Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
+        long me = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "me", PasswordHash = "h", Role = UserRole.User });
         ImportRepository imports = new ImportRepository(db.ConnectionManager);
         ImportedIds shared = imports.Import(ImportRepositoryTests.NewBook(libraryId, "shared.epub", "A Author", "S", title: "Shared"));
-        ImportedIds mine = imports.Import(ImportRepositoryTests.NewBook(libraryId, "mine.epub", "A Author", "S", privateTo: me, title: "Mine"));
-        ImportedIds theirs = imports.Import(ImportRepositoryTests.NewBook(libraryId, "theirs.epub", "A Author", "S", privateTo: other, title: "Theirs"));
+        ImportedIds mine = imports.Import(ImportRepositoryTests.NewBook(libraryId, "mine.epub", "A Author", "S", title: "Mine"));
         new ScanRepository(db.ConnectionManager).MarkMissing(mine.StoredFileId, 5);
 
         List<FileStateData> files = new BookRepository(db.ConnectionManager)
-            .ListFileStates(new List<long> { shared.FileId, mine.FileId, theirs.FileId, 9999 }, me);
+            .ListFileStates(new List<long> { shared.FileId, mine.FileId, 9999 }, me);
 
         Assert.Equal(new[] { shared.FileId, mine.FileId }, files.OrderBy(f => f.FileId).Select(f => f.FileId));
         FileStateData sharedState = files.Single(f => f.FileId == shared.FileId);

@@ -11,8 +11,8 @@ namespace Armaria.Server.Endpoints.Auth;
 // (setup, sign-in, the web app's index.html). One check for both ways of carrying the
 // token - the web app's cookie and a native app's "Authorization: Bearer" header.
 // Endpoints marked .RequirePermission(...) are then checked against IPermissionService:
-// 403 when the user's role can't do that. (Private items are different: they 404, so
-// their existence isn't revealed.)
+// 403 when the user's role can't do that. (Something the user can't see is different: it
+// 404s, so its existence isn't revealed.)
 public sealed class SessionAuthenticationMiddleware
 {
     private readonly RequestDelegate _next;

@@ -37,7 +37,7 @@ export function listBookGroups(params) {
 
 // GET /api/books/v1/{id} -> { id, libraryId, title, sortTitle, subtitle, description,
 // contributors: [{ id, name, sortName, role }], series: [{ id, name, position }], genres,
-// tags, editions: [{ id, name, isPrivate, publisher, publishedYear, isbn, language,
+// tags, editions: [{ id, name, publisher, publishedYear, isbn, language,
 // pageCount, coverUrl, coverWidth, coverHeight, lookupState, openLibraryKey,
 // files: [{ id, format, sizeBytes, missing }] }], updatedAt }. 404 when it can't be seen.
 export function getBook(id) {

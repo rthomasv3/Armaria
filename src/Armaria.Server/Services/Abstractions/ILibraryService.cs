@@ -6,8 +6,8 @@ namespace Armaria.Server.Services.Abstractions;
 
 public interface ILibraryService
 {
-    // All libraries, ordered by name.
-    List<LibraryData> ListLibraries();
+    // The libraries this user can see, ordered by name.
+    List<LibraryData> ListLibraries(UserData user);
 
     // Null when no library has this id.
     LibraryData GetLibrary(long id);

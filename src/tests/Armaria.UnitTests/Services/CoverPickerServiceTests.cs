@@ -29,12 +29,13 @@ public sealed class CoverPickerServiceTests : IDisposable
     private readonly FakeMetadataSource _source = new FakeMetadataSource();
     private readonly CoverPickerService _picker;
     private readonly long _library;
-    private readonly UserData _user = new UserData { Id = 0 };
+    private readonly UserData _user = new UserData { Username = "user", PasswordHash = "h", Role = UserRole.User };
     private readonly byte[] _embedded = TestImages.Encode(30, 45, SKColors.Teal, SKEncodedImageFormat.Jpeg);
 
     public CoverPickerServiceTests()
     {
         _library = ImportRepositoryTests.AddLibrary(_db);
+        _user.Id = new UserRepository(_db.ConnectionManager).Add(_user);
         ImportRepository imports = new ImportRepository(_db.ConnectionManager);
         MetadataRepository rows = new MetadataRepository(_db.ConnectionManager);
         MetadataService metadata = new MetadataService(rows, imports, new FakeLookupQueue(), new FakeTimeProvider(), _hints);

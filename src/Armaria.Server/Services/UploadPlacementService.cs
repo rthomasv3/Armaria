@@ -47,10 +47,10 @@ public sealed class UploadPlacementService : IUploadPlacementService
     {
         UploadPreview preview = new UploadPreview { Status = UploadPreviewStatus.NotFound };
         StagedUpload upload = _uploads.Get(user, id);
-        LibraryData library = upload == null ? null : _libraries.Get(upload.LibraryId);
+        LibraryData library = upload == null ? null : _libraries.GetVisible(upload.LibraryId, user.Id);
         if (library == null)
         {
-            // No such upload, or its library was removed meanwhile.
+            // No such upload, or its library was removed or taken from this user meanwhile.
         }
         else if (!upload.Complete)
         {
@@ -69,7 +69,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
                 // The staged file is gone (swept, or removed by hand): the upload is over.
                 _uploads.Cancel(user, id);
             }
-            else if (bookId != null && (book == null || book.LibraryId != library.Id || SharedFiles(book).Count == 0))
+            else if (bookId != null && (book == null || book.LibraryId != library.Id || UsedFiles(book).Count == 0))
             {
                 preview.Status = UploadPreviewStatus.BookNotFound;
             }
@@ -532,7 +532,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
 
     private static UploadPlan Duplicate(List<UploadMatchFileData> same)
     {
-        UploadMatchFileData used = same.Find(file => file.FileId != 0 && file.PrivateToUserId == null);
+        UploadMatchFileData used = same.Find(file => file.FileId != 0);
         return new UploadPlan
         {
             Outcome = UploadOutcome.Stop,
@@ -618,7 +618,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
         string folder = null;
         string fileName = null;
 
-        UploadMatchFileData beside = fixedBook == null ? null : SharedFiles(fixedBook).Find(file => file.RelativePath.Contains('/'));
+        UploadMatchFileData beside = fixedBook == null ? null : UsedFiles(fixedBook).Find(file => file.RelativePath.Contains('/'));
         if (beside != null)
         {
             // Named like the book's own file, so the two are the same book to any scan.
@@ -633,7 +633,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
             {
                 // Its file is loose in the library's folder: a series folder named as that
                 // file is read, where a scan joins the two by series and number.
-                UploadMatchFileData loose = SharedFiles(fixedBook)[0];
+                UploadMatchFileData loose = UsedFiles(fixedBook)[0];
                 ComicName own = ComicNaming.Parse(loose.RelativePath, ComicInfoOf(library, loose.RelativePath));
                 fields.ComicSeries = own.Series;
                 FillNumber(fields, own);
@@ -695,7 +695,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
         {
             // A Special is told from the series' others by its file's name alone, wherever
             // that file is (loose in the library's folder, or in the series' own).
-            target = _matches.FindComics(library.Id, name.Series, name.SeriesEdition, null, null).Find(book => SharedFiles(book).Exists(file =>
+            target = _matches.FindComics(library.Id, name.Series, name.SeriesEdition, null, null).Find(book => UsedFiles(book).Exists(file =>
             {
                 ComicName other = ComicNaming.Parse(file.RelativePath, null);
                 return other.Problem == null && string.Equals(other.TitleHint, name.TitleHint, StringComparison.OrdinalIgnoreCase);
@@ -704,7 +704,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
         else
         {
             target = _matches.FindComics(library.Id, name.Series, name.SeriesEdition, name.VolumeNumber, name.ChapterNumber)
-                .Find(book => SharedFiles(book).Count > 0);
+                .Find(book => UsedFiles(book).Count > 0);
         }
 
         string what = name.IsSpecial ? null : What(name);
@@ -751,8 +751,8 @@ public sealed class UploadPlacementService : IUploadPlacementService
         UploadPlan plan;
         bool standard = string.Equals(editionName, FileClassifier.StandardEdition, StringComparison.OrdinalIgnoreCase);
         // The first edition with the name, as the scanner picks.
-        UploadMatchFileData first = SharedFiles(book).Find(file => string.Equals(file.EditionName, editionName, StringComparison.OrdinalIgnoreCase));
-        List<UploadMatchFileData> files = first == null ? new List<UploadMatchFileData>() : SharedFiles(book).FindAll(file => file.EditionId == first.EditionId);
+        UploadMatchFileData first = UsedFiles(book).Find(file => string.Equals(file.EditionName, editionName, StringComparison.OrdinalIgnoreCase));
+        List<UploadMatchFileData> files = first == null ? new List<UploadMatchFileData>() : UsedFiles(book).FindAll(file => file.EditionId == first.EditionId);
         string whose = standard ? subject : $"The {first?.EditionName ?? editionName} edition of {subject}";
         if (first == null)
         {
@@ -888,7 +888,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
         {
             bool sameAuthor = book.Authors.Count == 0 && fields.Authors.Count == 0
                 || book.Authors.Exists(author => fields.Authors.Exists(typed => string.Equals(typed, author, StringComparison.OrdinalIgnoreCase)));
-            if (sameAuthor && SharedFiles(book).Count > 0 && (found == null || (OwnFolder(found) == null && OwnFolder(book) != null)))
+            if (sameAuthor && UsedFiles(book).Count > 0 && (found == null || (OwnFolder(found) == null && OwnFolder(book) != null)))
             {
                 found = book;
             }
@@ -901,7 +901,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
     private static string OwnFolder(UploadMatchBookData book)
     {
         string folder = null;
-        foreach (UploadMatchFileData file in SharedFiles(book))
+        foreach (UploadMatchFileData file in UsedFiles(book))
         {
             string candidate = FolderOf(file.RelativePath);
             if (folder == null && BookGrouper.MatchFolder(candidate, FileName(file.RelativePath), out _))
@@ -918,7 +918,7 @@ public sealed class UploadPlacementService : IUploadPlacementService
         Dictionary<long, int> counts = new Dictionary<long, int>();
         foreach (UploadMatchFileData file in inFolder)
         {
-            if (file.FileId != 0 && file.PrivateToUserId == null && fits(file))
+            if (file.FileId != 0 && fits(file))
             {
                 counts[file.BookId] = counts.GetValueOrDefault(file.BookId) + 1;
             }
@@ -991,10 +991,10 @@ public sealed class UploadPlacementService : IUploadPlacementService
         return new UploadPlan { Outcome = UploadOutcome.Ask, Code = code, Title = title, Detail = detail };
     }
 
-    // Shared editions' files only: private editions are someone else's business.
-    private static List<UploadMatchFileData> SharedFiles(UploadMatchBookData book)
+    // The book's files that an edition uses (a stored file nothing uses has no file row).
+    private static List<UploadMatchFileData> UsedFiles(UploadMatchBookData book)
     {
-        return book.Files.FindAll(file => file.FileId != 0 && file.PrivateToUserId == null);
+        return book.Files.FindAll(file => file.FileId != 0);
     }
 
     private static string SeriesOf(string folderName)

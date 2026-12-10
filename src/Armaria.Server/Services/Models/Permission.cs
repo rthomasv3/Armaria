@@ -10,7 +10,7 @@ public enum Permission
     // Edit book and edition metadata (of books the user can see). Everyone in v1.
     EditMetadata,
 
-    // Read the server's log files (they show usernames, IPs and private books' paths).
+    // Read the server's log files (they show usernames, IPs and every file's path).
     ViewLogs,
 
     // Add, rename, change the role of, reset the password of and delete other users.

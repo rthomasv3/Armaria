@@ -10,6 +10,7 @@ import UserDialog from '@/components/settings/UserDialog.vue';
 import { useLiveHints } from '@/composables/useLiveHints.js';
 import { usePageTitle } from '@/composables/usePageTitle.js';
 import { useResource } from '@/composables/useResource.js';
+import { useLibrariesStore } from '@/stores/libraries.js';
 import { useSessionStore } from '@/stores/session.js';
 import Button from '@/ui/Button.vue';
 import DetailItem from '@/ui/DetailItem.vue';
@@ -19,8 +20,9 @@ import ErrorState from '@/ui/ErrorState.vue';
 import LoadingState from '@/ui/LoadingState.vue';
 import TextLink from '@/ui/TextLink.vue';
 
-// Settings -> Users -> one user (admins): role, whether they may upload, when they
-// joined and were last active; Edit (name, role and the upload switch), Reset password and Delete. On your own
+// Settings -> Users -> one user (admins): role, whether they may upload, which libraries
+// they see, when they joined and were last active; Edit (name, role, the upload switch and
+// the libraries), Reset password and Delete. On your own
 // page the role is fixed, and there's no reset (Account changes your password) or delete:
 // another admin does those, so there's always an admin.
 const route = useRoute();
@@ -33,6 +35,23 @@ const lastActive = computed(() => {
   const at = user.value?.lastActiveAt;
   const text = at ? dayText(at) : 'never signed in';
   return text[0].toUpperCase() + text.slice(1);
+});
+// "All" (an admin, or the All libraries switch), the names of the ones they were given, or
+// "None". Nothing until the libraries are known.
+const libraries = useLibrariesStore();
+libraries.ensureLoaded().catch(() => {});
+const librariesText = computed(() => {
+  if (!user.value) {
+    return null;
+  }
+  if (user.value.role === 'admin' || user.value.allLibraries) {
+    return 'All';
+  }
+  if (!libraries.loaded) {
+    return null;
+  }
+  const given = new Set(user.value.libraryIds);
+  return libraries.libraries.filter((library) => given.has(library.id)).map((library) => library.name).join(', ') || 'None';
 });
 const editing = ref(false);
 const resetting = ref(false);
@@ -48,8 +67,9 @@ watch(
 );
 usePageTitle(() => user.value?.username);
 
+// A library removed takes its switch with it, and one renamed changes the line.
 useLiveHints((hint) => {
-  if (hint.type === 'reconnected') {
+  if (hint.type === 'reconnected' || hint.type === 'libraries') {
     refresh();
   }
 });
@@ -78,6 +98,7 @@ function deleted() {
     <DetailList>
       <DetailItem label="Role" :value="user.role === 'admin' ? 'Admin' : 'User'" />
       <DetailItem label="Uploading" :value="user.role === 'admin' || user.canUpload ? 'Allowed' : 'Not allowed'" />
+      <DetailItem label="Libraries" :value="librariesText" />
       <DetailItem label="Added" :value="dateText(user.createdAt)" />
       <DetailItem v-if="!self" label="Last active" :value="lastActive" />
     </DetailList>

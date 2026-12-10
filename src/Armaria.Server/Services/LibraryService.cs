@@ -41,9 +41,9 @@ public sealed class LibraryService : ILibraryService
         _changes = changes;
     }
 
-    public List<LibraryData> ListLibraries()
+    public List<LibraryData> ListLibraries(UserData user)
     {
-        return _libraries.GetAll();
+        return _libraries.GetVisible(user.Id);
     }
 
     public LibraryData GetLibrary(long id)

@@ -5,7 +5,7 @@ public enum BookSort
     Title,
     // The first author's sort name.
     Author,
-    // The earliest published year among the visible editions.
+    // The earliest published year among the book's editions.
     Published,
     // When the book was added.
     Added,

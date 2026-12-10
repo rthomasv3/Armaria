@@ -26,6 +26,13 @@ const pageSize = 100;
 const kept = 4;
 const cache = new Map();
 
+// What the user can see may have changed (another user signed in, or their libraries
+// changed) while no listing was on screen to hear of it: none of the kept ones is shown
+// again. A listing on screen reloads itself (below).
+export function forgetListings() {
+  cache.clear();
+}
+
 // The books API, or another listing of the same shape (a Comics library's series tiles):
 //   list(params, offset, limit) -> { total, books }
 //   groups(params)              -> { groups } (only called when params.group is set)

@@ -15,6 +15,7 @@ public sealed class BookBrowseTests
     public void ListPage_SortsByTitleEitherWay()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "Beta");
         Add(db, library, "alpha");
@@ -28,6 +29,7 @@ public sealed class BookBrowseTests
     public void ListPage_SortsByFirstAuthorWithNoAuthorLast()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "One", authors: new[] { "Zed" });
         Add(db, library, "Two", authors: new[] { "Abe", "Zed" });
@@ -41,6 +43,7 @@ public sealed class BookBrowseTests
     public void ListPage_SortsByPublishedAndAdded()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "Old", year: 1902, addedAt: 3);
         Add(db, library, "Undated", addedAt: 1);
@@ -55,6 +58,7 @@ public sealed class BookBrowseTests
     public void ListPage_TextMatchesTitleAuthorOrSeries_AndTreatsWildcardsLiterally()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "The Final Empire", authors: new[] { "Brandon Sanderson" }, series: new[] { ("Mistborn", 1.0) });
         Add(db, library, "Dune", authors: new[] { "Frank Herbert" });
@@ -70,6 +74,7 @@ public sealed class BookBrowseTests
     public void ListPage_FiltersByGenreAndTag()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "Space", genres: new[] { "Science Fiction" }, tags: new[] { "Favourite" });
         Add(db, library, "Dragons", genres: new[] { "Fantasy" });
@@ -83,6 +88,7 @@ public sealed class BookBrowseTests
     public void ListPage_Pages_WithTheTotalOnTheFirstPageOnly()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         foreach (string title in new[] { "A", "B", "C", "D", "E" })
         {
@@ -104,6 +110,7 @@ public sealed class BookBrowseTests
     public void GroupedBySeries_GroupsInNameOrderWithNoneLast_BooksInSeriesOrder()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "Well of Ascension", series: new[] { ("Mistborn", 2.0) });
         Add(db, library, "Final Empire", series: new[] { ("Mistborn", 1.0) });
@@ -127,6 +134,7 @@ public sealed class BookBrowseTests
     public void GroupedByAuthor_ACoAuthoredBookAppearsUnderEach()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "Good Omens", authors: new[] { "Terry Pratchett", "Neil Gaiman" });
         Add(db, library, "Mort", authors: new[] { "Terry Pratchett" });
@@ -147,6 +155,7 @@ public sealed class BookBrowseTests
     public void GroupedBySeries_PagingAcrossGroupsKeepsTheOrder()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         for (int i = 1; i <= 3; i++)
         {
@@ -163,6 +172,7 @@ public sealed class BookBrowseTests
     public void SeriesOfTheSameNameInTwoLibraries_AreOneSeries()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long first = ImportRepositoryTests.AddLibrary(db);
         long second = new LibraryRepository(db.ConnectionManager).Add(new LibraryData { Name = "Comics", RootPath = "/c", Type = LibraryType.Books });
         long one = Add(db, first, "Book One", authors: new[] { "Ann" }, series: new[] { ("Saga", 1.0) });
@@ -182,25 +192,21 @@ public sealed class BookBrowseTests
     }
 
     [Fact]
-    public void AuthorScope_SpansLibraries_AndHiddenAuthorsAreNull()
+    public void AuthorScope_SpansLibraries_AndUnknownAuthorsAreNull()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long first = ImportRepositoryTests.AddLibrary(db);
         long second = new LibraryRepository(db.ConnectionManager).Add(new LibraryData { Name = "More", RootPath = "/m", Type = LibraryType.Books });
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
         long one = Add(db, first, "One", authors: new[] { "Ann" });
         Add(db, second, "Two", authors: new[] { "Ann" });
-        long hidden = Add(db, first, "Secret", authors: new[] { "Cy" }, privateTo: other);
         BookRepository books = new BookRepository(db.ConnectionManager);
         long ann = long.Parse(ImportRepositoryTests.Query(db, $"SELECT person_id FROM book_contributor WHERE book_id = {one}"));
-        long cy = long.Parse(ImportRepositoryTests.Query(db, $"SELECT person_id FROM book_contributor WHERE book_id = {hidden}"));
 
-        const long Me = 999;
+        const long Me = 1;
 
         Assert.Equal(2, books.GetAuthor(ann, Me).BookCount);
         Assert.Equal(new[] { "One", "Two" }, books.ListPage(new BookQuery { UserId = Me, AuthorId = ann, Limit = 50 }).Books.Select(b => b.Title));
-        Assert.Null(books.GetAuthor(cy, Me));
-        Assert.Equal(1, books.GetAuthor(cy, other).BookCount);
         Assert.Null(books.GetAuthor(9999, Me));
     }
 
@@ -208,6 +214,7 @@ public sealed class BookBrowseTests
     public void ListRandomUnread_LeavesOutStartedFinishedAndMissing()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         long user = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "me", PasswordHash = "h", Role = UserRole.User });
         long reading = Add(db, library, "Reading");
@@ -226,6 +233,7 @@ public sealed class BookBrowseTests
     public void GetLibraryStats_CountsVisibleBooks_AndOnlyProcessedCoversNewestFirst()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         long empty = new LibraryRepository(db.ConnectionManager).Add(new LibraryData { Name = "Empty", RootPath = "/e", Type = LibraryType.Books });
         Add(db, library, "Old", cover: "o", addedAt: 1);
@@ -242,18 +250,17 @@ public sealed class BookBrowseTests
     }
 
     [Fact]
-    public void GetFacets_CountsTheUsersVisibleBooksInThatLibrary_ByName()
+    public void GetFacets_CountsTheBooksInThatLibrary_ByName()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         long other = new LibraryRepository(db.ConnectionManager).Add(new LibraryData { Name = "Other", RootPath = "/o", Type = LibraryType.Books });
-        long someoneElse = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "else", PasswordHash = "h", Role = UserRole.User });
         Add(db, library, "One", genres: new[] { "Science Fiction", "Fantasy" }, tags: new[] { "epic" });
         Add(db, library, "Two", genres: new[] { "Fantasy" }, tags: new[] { "Dragons", "epic" });
-        Add(db, library, "Hidden", genres: new[] { "Horror" }, tags: new[] { "secret" }, privateTo: someoneElse);
         Add(db, other, "Elsewhere", genres: new[] { "Romance" });
 
-        LibraryFacetsData facets = new BookRepository(db.ConnectionManager).GetFacets(library, 999);
+        LibraryFacetsData facets = new BookRepository(db.ConnectionManager).GetFacets(library, 1);
 
         Assert.Equal(new[] { "Fantasy 2", "Science Fiction 1" }, facets.Genres.Select(f => $"{f.Name} {f.Count}"));
         Assert.Equal(new[] { "Dragons 1", "epic 2" }, facets.Tags.Select(f => $"{f.Name} {f.Count}"));
@@ -263,6 +270,7 @@ public sealed class BookBrowseTests
     public void Summaries_CarryTheCoverSize()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
         Add(db, library, "Covered", cover: "c");
 
@@ -273,36 +281,34 @@ public sealed class BookBrowseTests
     }
 
     [Fact]
-    public void GetDownload_OnlyAVisiblePresentFileOfThatBook()
+    public void GetDownload_OnlyAPresentFileOfThatBook()
     {
         using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
         long library = ImportRepositoryTests.AddLibrary(db);
-        long other = new UserRepository(db.ConnectionManager).Add(new UserData { Username = "other", PasswordHash = "h", Role = UserRole.User });
         long shared = Add(db, library, "Shared");
-        long secret = Add(db, library, "Secret", privateTo: other);
+        long another = Add(db, library, "Another");
         long sharedFile = FileOf(db, shared);
-        long secretFile = FileOf(db, secret);
         BookRepository books = new BookRepository(db.ConnectionManager);
 
-        const long Me = 999;
+        const long Me = 1;
 
         DownloadFileData file = books.GetDownload(shared, sharedFile, Me);
         Assert.Equal("/b", file.LibraryRoot);
         Assert.Equal("Shared.epub", file.RelativePath);
         Assert.Equal(FileFormat.Epub, file.Format);
         Assert.Equal("Shared", file.Sha256);
-        Assert.Null(books.GetDownload(secret, secretFile, Me));
-        Assert.NotNull(books.GetDownload(secret, secretFile, other));
-        Assert.Null(books.GetDownload(secret, sharedFile, Me));
+        Assert.Null(books.GetDownload(another, sharedFile, Me));
+        Assert.Null(books.GetDownload(shared, 9999, Me));
 
         Execute(db, $"UPDATE stored_file SET missing_since = 1 WHERE id = (SELECT stored_file_id FROM file WHERE id = {sharedFile})");
         Assert.Null(books.GetDownload(shared, sharedFile, Me));
     }
 
     internal static long Add(InMemoryDatabase db, long libraryId, string title, string[] authors = null, (string Name, double Position)[] series = null,
-        string[] genres = null, string[] tags = null, int? year = null, long? addedAt = null, long? privateTo = null, string cover = null, bool processed = true)
+        string[] genres = null, string[] tags = null, int? year = null, long? addedAt = null, string cover = null, bool processed = true)
     {
-        ImportData data = ImportRepositoryTests.NewBook(libraryId, title + ".epub", "x", "x", privateTo, title);
+        ImportData data = ImportRepositoryTests.NewBook(libraryId, title + ".epub", "x", "x", title);
         data.StoredFile.Sha256 = title;
         data.Contributors.Clear();
         data.Series.Clear();
@@ -331,7 +337,7 @@ public sealed class BookBrowseTests
         return ids.BookId;
     }
 
-    private static long FileOf(InMemoryDatabase db, long bookId)
+    internal static long FileOf(InMemoryDatabase db, long bookId)
     {
         return long.Parse(ImportRepositoryTests.Query(db, $"SELECT f.id FROM file f JOIN edition e ON e.id = f.edition_id WHERE e.book_id = {bookId}"));
     }

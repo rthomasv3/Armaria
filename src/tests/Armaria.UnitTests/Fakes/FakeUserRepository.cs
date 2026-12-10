@@ -8,6 +8,8 @@ namespace Armaria.UnitTests.Fakes;
 public sealed class FakeUserRepository : IUserRepository
 {
     public List<UserData> Users { get; } = new List<UserData>();
+    // The libraries ticked for each user, by user id.
+    public Dictionary<long, List<long>> Libraries { get; } = new Dictionary<long, List<long>>();
 
     public UserData Get(long id)
     {
@@ -53,7 +55,7 @@ public sealed class FakeUserRepository : IUserRepository
         return user == null ? null : Summary(user);
     }
 
-    public bool Update(long id, string username, UserRole role, bool canUpload)
+    public bool Update(long id, string username, UserRole role, bool canUpload, bool allLibraries, List<long> libraryIds = null)
     {
         UserData user = Get(id);
         bool updated = user != null && (role == UserRole.Admin || user.Role == UserRole.User || OtherAdmin(id));
@@ -62,6 +64,11 @@ public sealed class FakeUserRepository : IUserRepository
             user.Username = username;
             user.Role = role;
             user.CanUpload = canUpload;
+            user.AllLibraries = allLibraries;
+            if (libraryIds != null)
+            {
+                Libraries[id] = new List<long>(new HashSet<long>(libraryIds));
+            }
         }
         return updated;
     }
@@ -82,22 +89,33 @@ public sealed class FakeUserRepository : IUserRepository
         return Users.Exists(u => u.Role == UserRole.Admin && u.Id != id);
     }
 
-    private static UserSummaryData Summary(UserData user)
+    private UserSummaryData Summary(UserData user)
     {
-        return new UserSummaryData
+        UserSummaryData summary = new UserSummaryData
         {
             Id = user.Id,
             Username = user.Username,
             Role = user.Role,
             CanUpload = user.CanUpload,
+            AllLibraries = user.AllLibraries,
             CreatedAt = user.CreatedAt,
         };
+        if (Libraries.TryGetValue(user.Id, out List<long> libraryIds))
+        {
+            summary.LibraryIds.AddRange(libraryIds);
+            summary.LibraryIds.Sort();
+        }
+        return summary;
     }
 
-    public long Add(UserData user)
+    public long Add(UserData user, List<long> libraryIds = null)
     {
         user.Id = Users.Count == 0 ? 1 : Users[^1].Id + 1;
         Users.Add(user);
+        if (libraryIds != null)
+        {
+            Libraries[user.Id] = new List<long>(new HashSet<long>(libraryIds));
+        }
         return user.Id;
     }
 }

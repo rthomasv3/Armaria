@@ -11,14 +11,16 @@ namespace Armaria.Server.Services.Abstractions;
 public interface IUploadService
 {
     // Tries a real write in the library's .armaria-uploads folder (made if it's missing): an
-    // empty file, written and removed again. Run fresh every time a library is chosen.
-    UploadCheck Check(long libraryId);
+    // empty file, written and removed again. Run fresh every time a library is chosen. Not
+    // found when there's no such library, or this user can't see it.
+    UploadCheck Check(UserData user, long libraryId);
 
     // Starts an upload of one file into a library and makes its empty staged file. A device
     // has one upload at a time: its earlier one, if any, is cancelled.
     UploadResult Start(UserData user, long deviceId, long libraryId, string fileName, long size);
 
-    // The user's own upload, or null.
+    // The user's own upload, or null. One whose library is gone, or is no longer one this
+    // user can see, ends here: it's dropped with its staged file, and null is returned.
     StagedUpload Get(UserData user, string id);
 
     // Appends a piece that starts at offset. A piece that has already arrived (a retry whose

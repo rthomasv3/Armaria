@@ -29,7 +29,7 @@ public sealed class ComicBookData
     public double? VolumeNumber { get; set; }
     public VolumeKind? VolumeKind { get; set; }
     public double? ChapterNumber { get; set; }
-    // The first visible edition's.
+    // The first edition's.
     public int? PageCount { get; set; }
     // When this user last read it (Unix ms); null = never.
     public long? LastReadAt { get; set; }

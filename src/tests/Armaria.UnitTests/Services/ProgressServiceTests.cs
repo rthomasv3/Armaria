@@ -44,16 +44,14 @@ public sealed class ProgressServiceTests : IDisposable
     }
 
     [Fact]
-    public void GetProgress_Untouched_IsUnreadWithNoPositions_AndHiddenBooksAreNotFound()
+    public void GetProgress_Untouched_IsUnreadWithNoPositions_AndUnknownBooksAreNotFound()
     {
         ImportedIds book = AddEpub("a.epub");
-        ImportedIds bobs = AddEpub("b.epub", privateTo: _bob.Id);
 
         BookProgressData progress = _service.GetProgress(book.BookId, _alice);
 
         Assert.Null(progress.State);
         Assert.Empty(progress.Positions);
-        Assert.Null(_service.GetProgress(bobs.BookId, _alice));
         Assert.Null(_service.GetProgress(999, _alice));
     }
 
@@ -95,11 +93,10 @@ public sealed class ProgressServiceTests : IDisposable
     {
         ImportedIds book = AddEpub("a.epub");
         ImportedIds other = AddEpub("other.epub");
-        ImportedIds bobs = AddEpub("b.epub", privateTo: _bob.Id);
 
         Assert.Equal(ProgressStatus.InvalidFile, _service.SavePosition(book.BookId, book.EditionId, _alice, _phone, Edit(other.FileId)).Status);
         Assert.Equal(ProgressStatus.NotFound, _service.SavePosition(book.BookId, 999, _alice, _phone, Edit(book.FileId)).Status);
-        Assert.Equal(ProgressStatus.NotFound, _service.SavePosition(bobs.BookId, bobs.EditionId, _alice, _phone, Edit(bobs.FileId)).Status);
+        Assert.Equal(ProgressStatus.NotFound, _service.SavePosition(999, book.EditionId, _alice, _phone, Edit(book.FileId)).Status);
         Assert.Equal(ProgressStatus.InvalidPosition, _service.SavePosition(book.BookId, book.EditionId, _alice, _phone, Edit(book.FileId, 0, 1.5)).Status);
         Assert.Equal(ProgressStatus.InvalidPosition, _service.SavePosition(book.BookId, book.EditionId, _alice, _phone, Edit(book.FileId, 0, double.NaN)).Status);
         Assert.Equal(ProgressStatus.InvalidPosition, _service.SavePosition(book.BookId, book.EditionId, _alice, _phone, Edit(book.FileId, 2)).Status);
@@ -267,13 +264,12 @@ public sealed class ProgressServiceTests : IDisposable
     {
         ImportedIds epub = AddEpub("a.epub");
         ImportedIds azw3 = Add("a.azw3", FileFormat.Azw3);
-        ImportedIds bobs = Add("b.mobi", FileFormat.Mobi, privateTo: _bob.Id);
 
         Assert.Equal(ProgressStatus.NotSectioned, _service.SaveResources(epub.BookId, epub.FileId, _alice, new List<long> { 1 }));
         Assert.Equal(ProgressStatus.InvalidSizes, _service.SaveResources(azw3.BookId, azw3.FileId, _alice, new List<long>()));
         Assert.Equal(ProgressStatus.InvalidSizes, _service.SaveResources(azw3.BookId, azw3.FileId, _alice, null));
         Assert.Equal(ProgressStatus.InvalidSizes, _service.SaveResources(azw3.BookId, azw3.FileId, _alice, new List<long> { 5, -1 }));
-        Assert.Equal(ProgressStatus.NotFound, _service.SaveResources(bobs.BookId, bobs.FileId, _alice, new List<long> { 1 }));
+        Assert.Equal(ProgressStatus.NotFound, _service.SaveResources(999, azw3.FileId, _alice, new List<long> { 1 }));
         Assert.Equal(ProgressStatus.NotFound, _service.SaveResources(epub.BookId, azw3.FileId, _alice, new List<long> { 1 }));
     }
 
@@ -526,19 +522,14 @@ public sealed class ProgressServiceTests : IDisposable
         Assert.Equal((0, 0.0), ProgressService.Spread(new ProgressFileData { Format = FileFormat.Mobi }, 0.7));
     }
 
-    private ImportedIds AddEpub(string path, long? privateTo = null)
+    private ImportedIds AddEpub(string path)
     {
-        return new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, path, "A", "S", privateTo));
+        return new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, path, "A", "S"));
     }
 
     private ImportedIds Add(string path, FileFormat format, params long[] sizes)
     {
-        return Add(path, format, null, sizes);
-    }
-
-    private ImportedIds Add(string path, FileFormat format, long? privateTo, params long[] sizes)
-    {
-        ImportData data = ImportRepositoryTests.NewBook(_library, path, "A", "S", privateTo);
+        ImportData data = ImportRepositoryTests.NewBook(_library, path, "A", "S");
         data.Format = format;
         data.Resources.Clear();
         for (int i = 0; i < sizes.Length; i++)

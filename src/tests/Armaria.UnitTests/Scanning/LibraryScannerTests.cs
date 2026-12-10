@@ -300,21 +300,6 @@ public sealed class LibraryScannerTests : IDisposable
     }
 
     [Fact]
-    public void RegroupedPrivateEdition_StaysPrivate()
-    {
-        AddEpub("Dune/Dune.epub", "Dune");
-        AddEpub("Dune/Dune - Mine.epub", "Dune");
-        _scanner.Scan(_library, System.Threading.CancellationToken.None);
-        long userId = new UserRepository(_db.ConnectionManager).Add(new UserData { Username = "reader", PasswordHash = "h", Role = UserRole.User });
-        Sql($"UPDATE edition SET private_to_user_id = {userId} WHERE name = 'Mine'");
-
-        Move("Dune/Dune - Mine.epub", "Dune/Dune - Annotated.epub");
-        _scanner.Scan(_library, System.Threading.CancellationToken.None);
-
-        Assert.Equal(userId, Scalar("SELECT private_to_user_id FROM edition WHERE name = 'Annotated'"));
-    }
-
-    [Fact]
     public void UnsupportedAndBrokenFiles_AreLoggedOnceAndNotImported()
     {
         AddFile("Old/Book.lit", new byte[] { 1 });

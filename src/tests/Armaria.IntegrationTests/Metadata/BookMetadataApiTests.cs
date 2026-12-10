@@ -24,13 +24,12 @@ public sealed class BookMetadataApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         HttpClient reader = await SignInReaderAsync(server);
-        ImportedIds ids = AddBook(server, privateTo: null);
+        ImportedIds ids = AddBook(server);
 
         JsonElement before = await GetJson(reader, $"/api/books/v1/{ids.BookId}");
         Assert.Equal("Way of Kings", before.GetProperty("title").GetString());
         JsonElement edition = before.GetProperty("editions")[0];
         Assert.Equal("pending", edition.GetProperty("lookupState").GetString());
-        Assert.False(edition.GetProperty("isPrivate").GetBoolean());
         Assert.Equal("epub", edition.GetProperty("files")[0].GetProperty("format").GetString());
 
         HttpResponseMessage updated = await reader.PutAsJsonAsync($"/api/books/v1/{ids.BookId}", new
@@ -63,19 +62,17 @@ public sealed class BookMetadataApiTests
     }
 
     [Fact]
-    public async Task SomeoneElsesPrivateBook_IsNotFound_ForReadsAndEdits()
+    public async Task ABookThatIsntThere_IsNotFound_ForReadsAndEdits()
     {
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
         HttpClient reader = await SignInReaderAsync(server);
-        ImportedIds ids = AddBook(server, privateTo: adminId);
+        ImportedIds ids = AddBook(server);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await reader.GetAsync($"/api/books/v1/{ids.BookId}", Cancel)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await reader.PutAsJsonAsync($"/api/books/v1/{ids.BookId}", new { title = "Mine" }, Cancel)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await reader.PutAsJsonAsync($"/api/books/v1/{ids.BookId}/editions/{ids.EditionId}", new { }, Cancel)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await server.Client.GetAsync($"/api/books/v1/{ids.BookId}", Cancel)).StatusCode);
-        Assert.True((await GetJson(server.Client, $"/api/books/v1/{ids.BookId}")).GetProperty("editions")[0].GetProperty("isPrivate").GetBoolean());
+        Assert.Equal(HttpStatusCode.NotFound, (await reader.GetAsync("/api/books/v1/999999", Cancel)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await reader.PutAsJsonAsync("/api/books/v1/999999", new { title = "Mine" }, Cancel)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await reader.PutAsJsonAsync($"/api/books/v1/999999/editions/{ids.EditionId}", new { }, Cancel)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await reader.PutAsJsonAsync($"/api/books/v1/{ids.BookId}/editions/999999", new { }, Cancel)).StatusCode);
     }
 
     [Fact]
@@ -83,7 +80,7 @@ public sealed class BookMetadataApiTests
     {
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
-        ImportedIds ids = AddBook(server, privateTo: null);
+        ImportedIds ids = AddBook(server);
 
         await AssertProblem(server.Client.PutAsJsonAsync($"/api/books/v1/{ids.BookId}", new { title = "" }, Cancel), "invalid-title");
         await AssertProblem(server.Client.PutAsJsonAsync($"/api/books/v1/{ids.BookId}",
@@ -100,7 +97,7 @@ public sealed class BookMetadataApiTests
         Assert.Equal(code, JsonDocument.Parse(await response.Content.ReadAsStringAsync(Cancel)).RootElement.GetProperty("code").GetString());
     }
 
-    private static ImportedIds AddBook(ServerFixture server, long? privateTo)
+    private static ImportedIds AddBook(ServerFixture server)
     {
         long library = new LibraryRepository(server.ConnectionManager).Add(new LibraryData { Name = "Books", RootPath = server.LibraryRoot, Type = LibraryType.Books });
         ImportData data = new ImportData
@@ -108,7 +105,7 @@ public sealed class BookMetadataApiTests
             Format = FileFormat.Epub,
             StoredFile = new StoredFileData { LibraryId = library, RelativePath = "a.epub", Sha256 = "s", KoreaderMd5 = "m", SizeBytes = 1, ModifiedAt = 1 },
             Book = new BookData { Title = "Way of Kings", SortTitle = "Way of Kings" },
-            Edition = new EditionData { Name = "Standard", PrivateToUserId = privateTo, Isbn = "9780765326355", LookupState = LookupState.Pending },
+            Edition = new EditionData { Name = "Standard", Isbn = "9780765326355", LookupState = LookupState.Pending },
         };
         return new ImportRepository(server.ConnectionManager).Import(data);
     }

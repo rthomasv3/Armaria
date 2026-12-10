@@ -147,6 +147,30 @@ public sealed class SearchServiceTests
         Assert.Equal(new[] { "Brandon Sanderson" }, series.Authors.Select(a => a.Name));
     }
 
+    // A series of the same name in a library the user can't see, with a lower id and its own
+    // spelling: the result is the one they can see, and a series only there isn't found.
+    [Fact]
+    public void Series_OfTheSameNameTheUserCantSee_LendsNeitherItsIdNorItsSpelling()
+    {
+        (SearchService service, FakeSearchRepository data) = Make();
+        data.AddBook(1, "The Final Empire");
+        data.AddSeries(1, 21, "Mistborn");
+        data.AddBook(2, "Hidden");
+        data.AddSeries(2, 20, "MISTBORN");
+        data.AddBook(3, "Also Hidden");
+        data.AddSeries(3, 19, "Mistwraith");
+        data.Hidden.Add(2);
+        data.Hidden.Add(3);
+
+        SearchPageData page = Search(service, "mist", SearchKinds.Series);
+
+        SearchHitData series = Assert.Single(page.Hits);
+        Assert.Equal(1, page.Total);
+        Assert.Equal(21, series.Id);
+        Assert.Equal("Mistborn", series.Name);
+        Assert.Equal(1, series.BookCount);
+    }
+
     [Fact]
     public void BooksTheUserCannotSee_AreNeitherShownNorCounted()
     {

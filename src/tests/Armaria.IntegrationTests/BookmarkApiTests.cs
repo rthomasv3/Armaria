@@ -27,7 +27,7 @@ public sealed class BookmarkApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         HttpClient reader = await SignInReader(server);
-        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub", null);
+        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
         string bookmarks = $"/api/books/v1/{book.BookId}/files/{book.FileId}/bookmarks";
 
         Assert.Equal(0, (await ReadJson(await reader.GetAsync(bookmarks, Cancel))).GetProperty("bookmarks").GetArrayLength());
@@ -61,7 +61,7 @@ public sealed class BookmarkApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         HttpClient reader = await SignInReader(server);
-        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub", null);
+        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
         string bookmarks = $"/api/books/v1/{book.BookId}/files/{book.FileId}/bookmarks";
         object spot = new { resourceIndex = 1, progression = 0.5, anchorKind = "cfi", anchor = Cfi, snippet = "It is a truth" };
 
@@ -79,11 +79,9 @@ public sealed class BookmarkApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         HttpClient reader = await SignInReader(server);
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
         long library = AddLibrary(server);
-        ImportedIds book = AddBook(server, library, "a.epub", null);
-        ImportedIds pdf = AddBook(server, library, "a.pdf", null, FileFormat.Pdf);
-        ImportedIds admins = AddBook(server, library, "admins.epub", adminId);
+        ImportedIds book = AddBook(server, library, "a.epub");
+        ImportedIds pdf = AddBook(server, library, "a.pdf", FileFormat.Pdf);
         string bookmarks = $"/api/books/v1/{book.BookId}/files/{book.FileId}/bookmarks";
 
         await AssertProblem(await reader.PostAsJsonAsync(bookmarks, new { resourceIndex = 5, progression = 0, anchorKind = "none" }, Cancel),
@@ -99,13 +97,10 @@ public sealed class BookmarkApiTests
             new { resourceIndex = 0, progression = 0.5, anchorKind = "none" }, Cancel),
             HttpStatusCode.BadRequest, "invalid-position");
 
-        // Someone else's private book doesn't exist, as far as this user can tell; nor does a
-        // file under a book it isn't in.
-        string adminsBookmarks = $"/api/books/v1/{admins.BookId}/files/{admins.FileId}/bookmarks";
-        await AssertProblem(await reader.GetAsync(adminsBookmarks, Cancel), HttpStatusCode.NotFound, "not-found");
-        await AssertProblem(await reader.PostAsJsonAsync(adminsBookmarks, new { resourceIndex = 0, progression = 0, anchorKind = "none" }, Cancel),
-            HttpStatusCode.NotFound, "not-found");
-        await AssertProblem(await reader.GetAsync($"/api/books/v1/{book.BookId}/files/{pdf.FileId}/bookmarks", Cancel),
+        // A file under a book it isn't in doesn't exist.
+        string wrongBook = $"/api/books/v1/{book.BookId}/files/{pdf.FileId}/bookmarks";
+        await AssertProblem(await reader.GetAsync(wrongBook, Cancel), HttpStatusCode.NotFound, "not-found");
+        await AssertProblem(await reader.PostAsJsonAsync(wrongBook, new { resourceIndex = 0, progression = 0, anchorKind = "none" }, Cancel),
             HttpStatusCode.NotFound, "not-found");
 
         // Signed out (setup signed server.Client in as the admin): no bookmarks at all.
@@ -134,14 +129,14 @@ public sealed class BookmarkApiTests
     }
 
     // An EPUB has resources of 100 and 200 bytes; a PDF has 4 pages.
-    private static ImportedIds AddBook(ServerFixture server, long library, string path, long? privateTo, FileFormat format = FileFormat.Epub)
+    private static ImportedIds AddBook(ServerFixture server, long library, string path, FileFormat format = FileFormat.Epub)
     {
         ImportData data = new ImportData
         {
             Format = format,
             StoredFile = new StoredFileData { LibraryId = library, RelativePath = path, Sha256 = path, KoreaderMd5 = "m", SizeBytes = 10, ModifiedAt = 1 },
             Book = new BookData { Title = path, SortTitle = path },
-            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn, PrivateToUserId = privateTo },
+            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn },
         };
         long[] sizes = format == FileFormat.Epub ? new long[] { 100, 200 } : new long[] { 1, 1, 1, 1 };
         for (int i = 0; i < sizes.Length; i++)

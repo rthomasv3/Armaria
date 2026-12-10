@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -45,7 +46,8 @@ public static class UserEndpoints
         return user == null ? ApiProblems.NotFound() : Results.Ok(ToResponse(user));
     }
 
-    // POST /api/users/v1 {username, password, role, canUpload} - 201 with the new user.
+    // POST /api/users/v1 {username, password, role, canUpload, allLibraries, libraryIds} - 201
+    // with the new user. A library that doesn't exist: 400 invalid-library.
     public static IResult AddUser(AddUserRequest request, IUserService users, ILogService log, CurrentSession current)
     {
         IResult result;
@@ -56,7 +58,8 @@ public static class UserEndpoints
         }
         else
         {
-            UserResult outcome = users.AddUser(request.Username, request.Password, role.Value, request.CanUpload ?? false);
+            UserResult outcome = users.AddUser(request.Username, request.Password, role.Value, request.CanUpload ?? false,
+                request.AllLibraries ?? true, request.LibraryIds);
             if (outcome.Status == UserStatus.Success)
             {
                 log.Info($"{current.User.Username} added {RoleName(outcome.User.Role)} {outcome.User.Username}");
@@ -70,9 +73,10 @@ public static class UserEndpoints
         return result;
     }
 
-    // PUT /api/users/v1/{id} {username, role, canUpload} - renames, sets the role and the upload
-    // switch (left out: unchanged). An admin can rename themselves but not change their own
-    // role (409 own-account).
+    // PUT /api/users/v1/{id} {username, role, canUpload, allLibraries, libraryIds} - renames and
+    // sets the role; the upload switch, the library switch and the ticked libraries each
+    // change only when given. An admin can rename themselves but not change their own role
+    // (409 own-account). A library that doesn't exist: 400 invalid-library.
     public static IResult UpdateUser(long id, UpdateUserRequest request, IUserService users, ILogService log, CurrentSession current)
     {
         IResult result;
@@ -84,7 +88,8 @@ public static class UserEndpoints
         }
         else
         {
-            UserResult outcome = users.UpdateUser(current.User, id, request.Username, role.Value, request.CanUpload);
+            UserResult outcome = users.UpdateUser(current.User, id, request.Username, role.Value, request.CanUpload,
+                request.AllLibraries, request.LibraryIds);
             if (outcome.Status == UserStatus.Success)
             {
                 if (before.Username != outcome.User.Username)
@@ -100,6 +105,12 @@ public static class UserEndpoints
                     log.Info(outcome.User.CanUpload
                         ? $"{current.User.Username} let {outcome.User.Username} upload"
                         : $"{current.User.Username} stopped {outcome.User.Username} uploading");
+                }
+                if (before.AllLibraries != outcome.User.AllLibraries || !before.LibraryIds.SequenceEqual(outcome.User.LibraryIds))
+                {
+                    log.Info(outcome.User.AllLibraries
+                        ? $"{current.User.Username} let {outcome.User.Username} see every library"
+                        : $"{current.User.Username} limited {outcome.User.Username} to {outcome.User.LibraryIds.Count} of the libraries");
                 }
                 result = Results.Ok(ToResponse(outcome.User));
             }
@@ -181,6 +192,8 @@ public static class UserEndpoints
             CreatedAt = user.CreatedAt,
             LastActiveAt = user.LastActiveAt,
             EReaders = user.EReaders,
+            AllLibraries = user.AllLibraries,
+            LibraryIds = user.LibraryIds,
         };
     }
 
@@ -230,6 +243,9 @@ public static class UserEndpoints
             case UserStatus.OwnAccount:
                 result = ApiProblems.Create(StatusCodes.Status409Conflict, "own-account",
                     "That’s your own account: another admin has to do this.");
+                break;
+            case UserStatus.InvalidLibrary:
+                result = ApiProblems.Create(StatusCodes.Status400BadRequest, "invalid-library", "One of those libraries doesn’t exist.");
                 break;
             default:
                 result = ApiProblems.Create(StatusCodes.Status409Conflict, "last-admin", "There must always be at least one admin.");

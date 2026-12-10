@@ -8,14 +8,14 @@ namespace Armaria.Server.DataAccess;
 
 public sealed class UserRepository : IUserRepository
 {
-    private const string SelectSql = "SELECT id, username, password_hash, role, created_at, can_upload FROM app_user";
+    private const string SelectSql = "SELECT id, username, password_hash, role, created_at, can_upload, all_libraries FROM app_user";
     // Last active: the newest last-used time of the user's devices. And how many e-readers
     // they have (renaming them breaks those e-readers' sign-in).
     private const string SummarySql = @"
         SELECT u.id, u.username, u.role, u.created_at,
                (SELECT MAX(d.last_used_at) FROM device d WHERE d.user_id = u.id),
                (SELECT COUNT(*) FROM device d WHERE d.user_id = u.id AND d.type = 'ereader'),
-               u.can_upload
+               u.can_upload, u.all_libraries
         FROM app_user u";
 
     private readonly ConnectionManager _connectionManager;
@@ -81,13 +81,15 @@ public sealed class UserRepository : IUserRepository
         return newId;
     }
 
-    public long Add(UserData user)
+    public long Add(UserData user, List<long> libraryIds = null)
     {
         using SqliteConnection connection = _connectionManager.CreateConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction();
         using SqliteCommand insert = connection.CreateCommand();
+        insert.Transaction = transaction;
         insert.CommandText = @"
-            INSERT INTO app_user (username, password_hash, role, created_at, can_upload)
-            VALUES (@username, @passwordHash, @role, @createdAt, @canUpload)
+            INSERT INTO app_user (username, password_hash, role, created_at, can_upload, all_libraries)
+            VALUES (@username, @passwordHash, @role, @createdAt, @canUpload, @allLibraries)
             RETURNING id";
         if (user.CreatedAt == 0)
         {
@@ -98,7 +100,13 @@ public sealed class UserRepository : IUserRepository
         insert.Parameters.AddWithValue("@role", RoleToDbValue(user.Role));
         insert.Parameters.AddWithValue("@createdAt", user.CreatedAt);
         insert.Parameters.AddWithValue("@canUpload", user.CanUpload ? 1 : 0);
+        insert.Parameters.AddWithValue("@allLibraries", user.AllLibraries ? 1 : 0);
         user.Id = (long)insert.ExecuteScalar();
+        if (libraryIds != null)
+        {
+            WriteLibraries(connection, transaction, user.Id, libraryIds);
+        }
+        transaction.Commit();
         return user.Id;
     }
 
@@ -118,11 +126,14 @@ public sealed class UserRepository : IUserRepository
         using SqliteCommand select = connection.CreateCommand();
         select.CommandText = SummarySql + " ORDER BY u.username COLLATE NOCASE, u.id";
         List<UserSummaryData> users = new List<UserSummaryData>();
-        using SqliteDataReader reader = select.ExecuteReader();
-        while (reader.Read())
+        using (SqliteDataReader reader = select.ExecuteReader())
         {
-            users.Add(ReadSummary(reader));
+            while (reader.Read())
+            {
+                users.Add(ReadSummary(reader));
+            }
         }
+        ReadLibraries(connection, users, null);
         return users;
     }
 
@@ -133,22 +144,30 @@ public sealed class UserRepository : IUserRepository
         select.CommandText = SummarySql + " WHERE u.id = @id";
         select.Parameters.AddWithValue("@id", id);
         UserSummaryData user = null;
-        using SqliteDataReader reader = select.ExecuteReader();
-        if (reader.Read())
+        using (SqliteDataReader reader = select.ExecuteReader())
         {
-            user = ReadSummary(reader);
+            if (reader.Read())
+            {
+                user = ReadSummary(reader);
+            }
+        }
+        if (user != null)
+        {
+            ReadLibraries(connection, new List<UserSummaryData> { user }, id);
         }
         return user;
     }
 
-    public bool Update(long id, string username, UserRole role, bool canUpload)
+    public bool Update(long id, string username, UserRole role, bool canUpload, bool allLibraries, List<long> libraryIds = null)
     {
         using SqliteConnection connection = _connectionManager.CreateConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction();
         using SqliteCommand update = connection.CreateCommand();
+        update.Transaction = transaction;
         // SQLite runs one write at a time, so the "another admin exists" check and the
         // update are atomic.
         update.CommandText = @"
-            UPDATE app_user SET username = @username, role = @role, can_upload = @canUpload
+            UPDATE app_user SET username = @username, role = @role, can_upload = @canUpload, all_libraries = @allLibraries
             WHERE id = @id
               AND (@role = 'admin' OR role = 'user'
                    OR EXISTS (SELECT 1 FROM app_user WHERE role = 'admin' AND id <> @id))";
@@ -156,7 +175,19 @@ public sealed class UserRepository : IUserRepository
         update.Parameters.AddWithValue("@username", username);
         update.Parameters.AddWithValue("@role", RoleToDbValue(role));
         update.Parameters.AddWithValue("@canUpload", canUpload ? 1 : 0);
-        return update.ExecuteNonQuery() == 1;
+        update.Parameters.AddWithValue("@allLibraries", allLibraries ? 1 : 0);
+        bool updated = update.ExecuteNonQuery() == 1;
+        if (updated && libraryIds != null)
+        {
+            using SqliteCommand clear = connection.CreateCommand();
+            clear.Transaction = transaction;
+            clear.CommandText = "DELETE FROM user_library WHERE user_id = @id";
+            clear.Parameters.AddWithValue("@id", id);
+            clear.ExecuteNonQuery();
+            WriteLibraries(connection, transaction, id, libraryIds);
+        }
+        transaction.Commit();
+        return updated;
     }
 
     public bool Delete(long id)
@@ -182,7 +213,45 @@ public sealed class UserRepository : IUserRepository
             LastActiveAt = reader.IsDBNull(4) ? null : reader.GetInt64(4),
             EReaders = reader.GetInt32(5),
             CanUpload = reader.GetInt64(6) == 1,
+            AllLibraries = reader.GetInt64(7) == 1,
         };
+    }
+
+    private static void WriteLibraries(SqliteConnection connection, SqliteTransaction transaction, long userId, List<long> libraryIds)
+    {
+        foreach (long libraryId in new HashSet<long>(libraryIds))
+        {
+            using SqliteCommand insert = connection.CreateCommand();
+            insert.Transaction = transaction;
+            insert.CommandText = "INSERT INTO user_library (user_id, library_id) VALUES (@userId, @libraryId)";
+            insert.Parameters.AddWithValue("@userId", userId);
+            insert.Parameters.AddWithValue("@libraryId", libraryId);
+            insert.ExecuteNonQuery();
+        }
+    }
+
+    // Fills in each user's ticked libraries, lowest id first (one user's, or everyone's).
+    private static void ReadLibraries(SqliteConnection connection, List<UserSummaryData> users, long? userId)
+    {
+        Dictionary<long, UserSummaryData> byId = new Dictionary<long, UserSummaryData>();
+        foreach (UserSummaryData user in users)
+        {
+            byId[user.Id] = user;
+        }
+        using SqliteCommand select = connection.CreateCommand();
+        select.CommandText = @"
+            SELECT user_id, library_id FROM user_library
+            WHERE @userId IS NULL OR user_id = @userId
+            ORDER BY user_id, library_id";
+        select.Parameters.AddWithValue("@userId", userId == null ? DBNull.Value : userId.Value);
+        using SqliteDataReader reader = select.ExecuteReader();
+        while (reader.Read())
+        {
+            if (byId.TryGetValue(reader.GetInt64(0), out UserSummaryData user))
+            {
+                user.LibraryIds.Add(reader.GetInt64(1));
+            }
+        }
     }
 
     private static string RoleToDbValue(UserRole role)
@@ -204,6 +273,7 @@ public sealed class UserRepository : IUserRepository
                 Role = RoleFromDbValue(reader.GetString(3)),
                 CreatedAt = reader.GetInt64(4),
                 CanUpload = reader.GetInt64(5) == 1,
+                AllLibraries = reader.GetInt64(6) == 1,
             };
         }
         return user;

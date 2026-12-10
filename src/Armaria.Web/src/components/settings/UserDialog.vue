@@ -1,6 +1,7 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import { addUser, updateUser } from '@/api/users.js';
+import { useLibrariesStore } from '@/stores/libraries.js';
 import Button from '@/ui/Button.vue';
 import Dialog from '@/ui/Dialog.vue';
 import Field from '@/ui/Field.vue';
@@ -13,13 +14,17 @@ import { focusFirstInvalid } from '@/ui/field.js';
 // the username and role; an admin's own role can't change, so it shows disabled with a hint.
 // Both have the upload switch, off for a new user; for an admin it shows on and disabled,
 // since admins always can (what was set stays stored, for if they're made a user again).
+// Under it, which libraries they see: an "All libraries" switch, on for a new user; off shows
+// a switch for each library (on for the ones they were given; none for someone never
+// limited), and a library added later stays hidden until it's switched on here. For an admin it shows on
+// and disabled too, the same way.
 // A user with e-readers gets a hint on the username: they sign in with it.
 // `saved` with the user the server returned. Passwords aren't offered to password managers
 // (autocomplete off): they're someone else's.
 const open = defineModel('open', { type: Boolean, default: false });
 
 const props = defineProps({
-  // { id, username, role, canUpload, eReaders } when editing.
+  // { id, username, role, canUpload, allLibraries, libraryIds, eReaders } when editing.
   user: { type: Object, default: null },
   // Editing yourself: the role is fixed.
   self: { type: Boolean, default: false },
@@ -33,9 +38,10 @@ const roles = [
   { value: 'user', label: 'User' },
   { value: 'admin', label: 'Admin' },
 ];
-const fields = reactive({ username: '', password: '', confirm: '', role: 'user', canUpload: false });
+const fields = reactive({ username: '', password: '', confirm: '', role: 'user', canUpload: false, allLibraries: true, libraryIds: [] });
 const errors = reactive({ username: null, password: null, confirm: null });
 const dialogError = ref(null);
+const librariesLabel = useId();
 const busy = ref(false);
 const editing = computed(() => props.user !== null);
 // E-readers sign in with the username, so renaming breaks them until it's changed on each.
@@ -55,11 +61,28 @@ watch(open, (value) => {
       confirm: '',
       role: props.user?.role ?? 'user',
       canUpload: props.user?.canUpload ?? false,
+      allLibraries: props.user?.allLibraries ?? true,
+      libraryIds: [...(props.user?.libraryIds ?? [])],
     });
+    libraries.load().catch(() => {});
     Object.assign(errors, { username: null, password: null, confirm: null });
     dialogError.value = null;
   }
 });
+
+// Every library (only admins open this dialog), fetched again each time it opens.
+const libraries = useLibrariesStore();
+
+function shows(library) {
+  return fields.libraryIds.includes(library.id);
+}
+
+function setShown(library, shown) {
+  fields.libraryIds = shown ? [...fields.libraryIds, library.id] : fields.libraryIds.filter((id) => id !== library.id);
+}
+
+// Only libraries that are still there: one removed since the user was loaded would be refused.
+const shownIds = computed(() => libraries.libraries.filter(shows).map((library) => library.id));
 
 const ready = computed(() => fields.username.trim() && (editing.value || (fields.password && fields.confirm)));
 
@@ -79,9 +102,10 @@ async function save() {
   }
   busy.value = true;
   try {
+    const allowed = { canUpload: fields.canUpload, allLibraries: fields.allLibraries, libraryIds: shownIds.value };
     const saved = editing.value
-      ? await updateUser(props.user.id, fields.username, fields.role, fields.canUpload)
-      : await addUser(fields.username, fields.password, fields.role, fields.canUpload);
+      ? await updateUser(props.user.id, fields.username, fields.role, allowed)
+      : await addUser(fields.username, fields.password, fields.role, allowed);
     open.value = false;
     emit('saved', saved);
   } catch (e) {
@@ -133,6 +157,28 @@ async function save() {
         disabled
       />
       <Switch v-else v-model="fields.canUpload" label="Can upload" hint="Add books and comics to the libraries from the app." />
+      <Switch v-if="fields.role === 'admin'" :model-value="true" label="All libraries" hint="Admins always see every library." disabled />
+      <template v-else>
+        <Switch v-model="fields.allLibraries" label="All libraries" hint="See every library, and new ones as they’re added." />
+        <div v-if="!fields.allLibraries" class="flex flex-col gap-3" role="group" :aria-labelledby="librariesLabel">
+          <p :id="librariesLabel" class="text-label">Libraries</p>
+          <Switch
+            v-for="library in libraries.libraries"
+            :key="library.id"
+            :model-value="shows(library)"
+            :label="library.name"
+            @update:model-value="setShown(library, $event)"
+          />
+          <p v-if="libraries.loaded && libraries.libraries.length === 0" class="text-body text-on-surface-muted">There are no libraries yet.</p>
+          <p v-else-if="libraries.loaded" class="text-secondary">
+            {{
+              shownIds.length === 0
+                ? 'None is switched on, so they won’t see any books or comics.'
+                : 'They see only the libraries switched on here. A library added later stays hidden until you switch it on.'
+            }}
+          </p>
+        </div>
+      </template>
       <!-- Enter in a field submits; the dialog's own button is outside the form. -->
       <div class="hidden"><Button type="submit">Save</Button></div>
     </form>

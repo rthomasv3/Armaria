@@ -29,7 +29,7 @@ public sealed class ProgressApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer jar) = await SignInReader(server);
-        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub", null);
+        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
         using ClientWebSocket socket = await Connect(server, jar);
 
         JsonElement untouched = await ReadJson(await reader.GetAsync($"/api/books/v1/{book.BookId}/progress", Cancel));
@@ -74,7 +74,7 @@ public sealed class ProgressApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer jar) = await SignInReader(server);
-        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub", null);
+        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
         using ClientWebSocket socket = await Connect(server, jar);
         string position = $"/api/books/v1/{book.BookId}/editions/{book.EditionId}/progress";
         string status = $"/api/books/v1/{book.BookId}/status";
@@ -130,10 +130,9 @@ public sealed class ProgressApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer _) = await SignInReader(server);
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
         long library = AddLibrary(server);
-        ImportedIds book = AddBook(server, library, "a.epub", null);
-        ImportedIds admins = AddBook(server, library, "admins.epub", adminId);
+        ImportedIds book = AddBook(server, library, "a.epub");
+        ImportedIds other = AddBook(server, library, "other.epub");
         string progress = $"/api/books/v1/{book.BookId}/editions/{book.EditionId}/progress";
 
         await AssertProblem(await reader.PutAsJsonAsync(progress,
@@ -143,7 +142,7 @@ public sealed class ProgressApiTests
             new { fileId = book.FileId, resourceIndex = 5, progression = 0, anchorKind = "none" }, Cancel),
             HttpStatusCode.BadRequest, "invalid-position");
         await AssertProblem(await reader.PutAsJsonAsync(progress,
-            new { fileId = admins.FileId, resourceIndex = 0, progression = 0, anchorKind = "none" }, Cancel),
+            new { fileId = other.FileId, resourceIndex = 0, progression = 0, anchorKind = "none" }, Cancel),
             HttpStatusCode.BadRequest, "invalid-file");
         await AssertProblem(await reader.PutAsJsonAsync($"/api/books/v1/{book.BookId}/status", new { status = "in_progress" }, Cancel),
             HttpStatusCode.BadRequest, "invalid-status");
@@ -156,9 +155,9 @@ public sealed class ProgressApiTests
         await AssertProblem(await reader.PutAsJsonAsync($"/api/books/v1/{book.BookId}/files/{book.FileId}/resources", new { sizes = new[] { 10 } }, Cancel),
             HttpStatusCode.BadRequest, "not-sectioned");
 
-        // Someone else's private book doesn't exist, as far as this user can tell.
-        await AssertProblem(await reader.GetAsync($"/api/books/v1/{admins.BookId}/progress", Cancel), HttpStatusCode.NotFound, "not-found");
-        await AssertProblem(await reader.PostAsJsonAsync($"/api/books/v1/{admins.BookId}/start-over", new { }, Cancel),
+        // A book that doesn't exist.
+        await AssertProblem(await reader.GetAsync("/api/books/v1/999999/progress", Cancel), HttpStatusCode.NotFound, "not-found");
+        await AssertProblem(await reader.PostAsJsonAsync("/api/books/v1/999999/start-over", new { }, Cancel),
             HttpStatusCode.NotFound, "not-found");
     }
 
@@ -168,7 +167,7 @@ public sealed class ProgressApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer _) = await SignInReader(server);
-        ImportedIds mobi = AddBook(server, AddLibrary(server), "a.mobi", null, FileFormat.Mobi);
+        ImportedIds mobi = AddBook(server, AddLibrary(server), "a.mobi", FileFormat.Mobi);
         string resources = $"/api/books/v1/{mobi.BookId}/files/{mobi.FileId}/resources";
 
         HttpResponseMessage saved = await reader.PutAsJsonAsync(resources, new { sizes = new[] { 100, 300 } }, Cancel);
@@ -189,7 +188,7 @@ public sealed class ProgressApiTests
         using ServerFixture server = new ServerFixture();
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer _) = await SignInReader(server);
-        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub", null);
+        ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
 
         JsonElement before = await ReadJson(await reader.GetAsync($"/api/books/v1/{book.BookId}/progress", Cancel));
         Assert.Equal(JsonValueKind.Null, before.GetProperty("readingSpeed").ValueKind);
@@ -217,8 +216,8 @@ public sealed class ProgressApiTests
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer _) = await SignInReader(server);
         long library = AddLibrary(server);
-        ImportedIds first = AddBook(server, library, "first.epub", null, series: ("Saga", 1));
-        ImportedIds second = AddBook(server, library, "second.epub", null, series: ("Saga", 2));
+        ImportedIds first = AddBook(server, library, "first.epub", series: ("Saga", 1));
+        ImportedIds second = AddBook(server, library, "second.epub", series: ("Saga", 2));
 
         (await reader.PutAsJsonAsync($"/api/books/v1/{first.BookId}/editions/{first.EditionId}/progress",
             new { fileId = first.FileId, resourceIndex = 1, progression = 0.5, anchorKind = "none" }, Cancel)).EnsureSuccessStatusCode();
@@ -280,7 +279,7 @@ public sealed class ProgressApiTests
     }
 
     // An EPUB has resources of 100 and 200 bytes; a MOBI has none until it's opened.
-    private static ImportedIds AddBook(ServerFixture server, long library, string path, long? privateTo, FileFormat format = FileFormat.Epub,
+    private static ImportedIds AddBook(ServerFixture server, long library, string path, FileFormat format = FileFormat.Epub,
         (string Name, double Position)? series = null)
     {
         ImportData data = new ImportData
@@ -288,7 +287,7 @@ public sealed class ProgressApiTests
             Format = format,
             StoredFile = new StoredFileData { LibraryId = library, RelativePath = path, Sha256 = path, KoreaderMd5 = "m", SizeBytes = 10, ModifiedAt = 1 },
             Book = new BookData { Title = path, SortTitle = path },
-            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn, PrivateToUserId = privateTo },
+            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn },
         };
         if (series != null)
         {

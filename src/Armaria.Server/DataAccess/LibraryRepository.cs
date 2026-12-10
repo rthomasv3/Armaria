@@ -46,6 +46,37 @@ public sealed class LibraryRepository : ILibraryRepository
         return library;
     }
 
+    public List<LibraryData> GetVisible(long userId)
+    {
+        List<LibraryData> libraries = new List<LibraryData>();
+        using SqliteConnection connection = _connectionManager.CreateConnection();
+        using SqliteCommand select = connection.CreateCommand();
+        select.CommandText = SelectSql + " l WHERE " + BookVisibility.VisibleLibraryRow + " ORDER BY name COLLATE NOCASE, id";
+        select.Parameters.AddWithValue("@userId", userId);
+        using SqliteDataReader reader = select.ExecuteReader();
+        while (reader.Read())
+        {
+            libraries.Add(ReadLibrary(reader));
+        }
+        return libraries;
+    }
+
+    public LibraryData GetVisible(long id, long userId)
+    {
+        LibraryData library = null;
+        using SqliteConnection connection = _connectionManager.CreateConnection();
+        using SqliteCommand select = connection.CreateCommand();
+        select.CommandText = SelectSql + " l WHERE l.id = @id AND " + BookVisibility.VisibleLibraryRow;
+        select.Parameters.AddWithValue("@id", id);
+        select.Parameters.AddWithValue("@userId", userId);
+        using SqliteDataReader reader = select.ExecuteReader();
+        if (reader.Read())
+        {
+            library = ReadLibrary(reader);
+        }
+        return library;
+    }
+
     public long Add(LibraryData library)
     {
         using SqliteConnection connection = _connectionManager.CreateConnection();

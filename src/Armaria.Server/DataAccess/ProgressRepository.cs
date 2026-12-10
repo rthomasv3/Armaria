@@ -28,7 +28,7 @@ public sealed class ProgressRepository : IProgressRepository
             JOIN file f ON f.id = p.file_id
             JOIN stored_file s ON s.id = f.stored_file_id
             LEFT JOIN device d ON d.id = p.device_id
-            WHERE p.user_id = @userId AND e.book_id = @bookId AND {BookVisibility.VisibleEdition}
+            WHERE p.user_id = @userId AND e.book_id = @bookId AND {BookVisibility.VisibleLibraryOfEdition}
             ORDER BY p.read_at DESC, p.edition_id",
             ("@userId", userId), ("@bookId", bookId));
         using SqliteDataReader reader = select.ExecuteReader();
@@ -98,7 +98,7 @@ public sealed class ProgressRepository : IProgressRepository
             SELECT f.id, f.edition_id, f.stored_file_id, f.format
             FROM file f
             JOIN edition e ON e.id = f.edition_id
-            WHERE f.id = @fileId AND e.book_id = @bookId AND {BookVisibility.VisibleEdition}",
+            WHERE f.id = @fileId AND e.book_id = @bookId AND {BookVisibility.VisibleLibraryOfEdition}",
             ("@fileId", fileId), ("@bookId", bookId), ("@userId", userId)))
         using (SqliteDataReader reader = select.ExecuteReader())
         {
@@ -130,7 +130,7 @@ public sealed class ProgressRepository : IProgressRepository
             FROM file f
             JOIN edition e ON e.id = f.edition_id
             JOIN stored_file s ON s.id = f.stored_file_id
-            WHERE e.book_id = @bookId AND {BookVisibility.VisibleEdition} AND (@editionId IS NULL OR e.id = @editionId)
+            WHERE e.book_id = @bookId AND {BookVisibility.VisibleLibraryOfEdition} AND (@editionId IS NULL OR e.id = @editionId)
             ORDER BY e.id,
                      s.missing_since IS NOT NULL,
                      CASE f.format WHEN 'epub' THEN 0 WHEN 'azw3' THEN 1 WHEN 'mobi' THEN 2 WHEN 'pdf' THEN 3 ELSE 4 END,

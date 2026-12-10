@@ -11,7 +11,7 @@ public sealed class UploadRepository : IUploadRepository
     // Every stored file with the file rows using it; a stored file nothing uses still gets
     // one row.
     private const string FileSql = @"
-        SELECT s.id, s.relative_path, s.missing_since, f.id, f.format, e.id, e.name, e.private_to_user_id, b.id, b.title
+        SELECT s.id, s.relative_path, s.missing_since, f.id, f.format, e.id, e.name, b.id, b.title
         FROM stored_file s
         LEFT JOIN file f ON f.stored_file_id = s.id
         LEFT JOIN edition e ON e.id = f.edition_id
@@ -131,9 +131,8 @@ public sealed class UploadRepository : IUploadRepository
                 file.Format = MetadataRepository.ParseFormat(reader.GetString(4));
                 file.EditionId = reader.GetInt64(5);
                 file.EditionName = reader.GetString(6);
-                file.PrivateToUserId = reader.IsDBNull(7) ? null : reader.GetInt64(7);
-                file.BookId = reader.GetInt64(8);
-                file.BookTitle = reader.GetString(9);
+                file.BookId = reader.GetInt64(7);
+                file.BookTitle = reader.GetString(8);
             }
             files.Add(file);
         }

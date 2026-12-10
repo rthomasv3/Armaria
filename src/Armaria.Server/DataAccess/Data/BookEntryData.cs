@@ -10,7 +10,7 @@ public sealed class BookEntryData
     public string Description { get; set; }
     // Unix milliseconds UTC.
     public long UpdatedAt { get; set; }
-    // Visible editions' files that are on disk, by edition, the readers' preferred format first.
+    // The files that are on disk, by edition, the readers' preferred format first.
     public List<EntryFileData> Files { get; } = new List<EntryFileData>();
 }
 

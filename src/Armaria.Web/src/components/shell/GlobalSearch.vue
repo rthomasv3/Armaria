@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import IconLibraryBig from '~icons/lucide/library-big';
 import IconUserRound from '~icons/lucide/user-round';
 import { search } from '@/api/search.js';
+import { useLiveHints } from '@/composables/useLiveHints.js';
 import { useSearchStore } from '@/stores/search.js';
 import { markJump } from '@/stores/trail.js';
 import Button from '@/ui/Button.vue';
@@ -183,6 +184,18 @@ watch(
     }
   },
 );
+
+// What this user can see changed (their libraries, or a library itself): results on
+// screen are searched again, and ones kept from the last search aren't shown again.
+useLiveHints((hint) => {
+  if (hint.type === 'libraries' || hint.type === 'reconnected') {
+    if (store.open) {
+      schedule(0);
+    } else {
+      clear();
+    }
+  }
+});
 
 function count(n) {
   return `${n.toLocaleString()} ${n === 1 ? 'book' : 'books'}`;

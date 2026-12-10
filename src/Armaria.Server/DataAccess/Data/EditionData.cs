@@ -6,8 +6,6 @@ public sealed class EditionData
     public long BookId { get; set; }
     // "Standard" unless named by a filename suffix or on upload.
     public string Name { get; set; }
-    // Null = shared (including scanned files); a user id = private to that user.
-    public long? PrivateToUserId { get; set; }
     public string Publisher { get; set; }
     public int? PublishedYear { get; set; }
     public string Isbn { get; set; }

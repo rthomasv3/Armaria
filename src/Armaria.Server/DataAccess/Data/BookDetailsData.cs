@@ -2,8 +2,7 @@ using System.Collections.Generic;
 
 namespace Armaria.Server.DataAccess.Data;
 
-// Everything about one book that a user can see: its shared metadata plus the editions
-// visible to them.
+// Everything about one book: its metadata plus its editions.
 public sealed class BookDetailsData
 {
     public long Id { get; set; }

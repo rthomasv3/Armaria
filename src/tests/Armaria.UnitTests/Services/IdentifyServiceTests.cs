@@ -27,11 +27,12 @@ public sealed class IdentifyServiceTests : IDisposable
     private readonly FakeLookupQueue _lookups = new FakeLookupQueue();
     private readonly IdentifyService _identify;
     private readonly long _library;
-    private readonly UserData _user = new UserData { Id = 0 };
+    private readonly UserData _user = new UserData { Username = "user", PasswordHash = "h", Role = UserRole.User };
 
     public IdentifyServiceTests()
     {
         _library = ImportRepositoryTests.AddLibrary(_db);
+        _user.Id = new UserRepository(_db.ConnectionManager).Add(_user);
         ImportRepository imports = new ImportRepository(_db.ConnectionManager);
         MetadataService metadata = new MetadataService(new MetadataRepository(_db.ConnectionManager), imports, _lookups, new FakeTimeProvider(), _hints);
         _identify = new IdentifyService(_source, metadata, imports, _covers, _coverQueue, new FakeLogService());

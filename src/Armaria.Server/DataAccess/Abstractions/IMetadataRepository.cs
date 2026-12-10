@@ -6,8 +6,7 @@ namespace Armaria.Server.DataAccess.Abstractions;
 // through here.
 public interface IMetadataRepository
 {
-    // The book with only the editions this user can see; null when it doesn't exist or
-    // they can see none of its editions.
+    // The book with its editions; null when it doesn't exist.
     BookDetailsData GetVisible(long bookId, long userId);
 
     // Replaces the book's metadata in one transaction, then deletes people, series, genres

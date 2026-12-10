@@ -11,7 +11,7 @@ using Armaria.Server.Storage;
 namespace Armaria.Server.Endpoints.V1;
 
 // The admin Logs page: the daily log files and their text. Admin-only, since logs show
-// other users' usernames, IPs and private books' paths.
+// other users' usernames and IPs, and every file's path.
 public static class LogEndpoints
 {
     public static void MapLogEndpoints(this WebApplication app)

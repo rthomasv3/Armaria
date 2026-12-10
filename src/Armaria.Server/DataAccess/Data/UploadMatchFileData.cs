@@ -15,8 +15,6 @@ public sealed class UploadMatchFileData
     public FileFormat Format { get; set; }
     public long EditionId { get; set; }
     public string EditionName { get; set; }
-    // Null = shared.
-    public long? PrivateToUserId { get; set; }
     public long BookId { get; set; }
     public string BookTitle { get; set; }
 }

@@ -22,7 +22,7 @@ public sealed class ComicService : IComicService
     public ComicSeriesPageData ListSeries(ComicSeriesQuery query, UserData user)
     {
         query.UserId = user.Id;
-        LibraryData library = _libraries.Get(query.LibraryId);
+        LibraryData library = _libraries.GetVisible(query.LibraryId, user.Id);
         return library?.Type == LibraryType.Comics ? _comics.ListSeries(query) : null;
     }
 

@@ -16,8 +16,6 @@ public sealed class ImportRequest
     // file's metadata fills the edition but leaves the book alone. Null: a new book.
     public long? ExistingBookId { get; set; }
     public string EditionName { get; set; } = "Standard";
-    // Null = shared.
-    public long? PrivateToUserId { get; set; }
     // Comics libraries, new books only: the series, series edition and numbers the naming
     // convention gives. Null in Books libraries.
     public ComicPlacementData Comic { get; set; }

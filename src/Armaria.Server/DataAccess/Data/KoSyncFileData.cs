@@ -1,7 +1,7 @@
 namespace Armaria.Server.DataAccess.Data;
 
 // The file a KOReader document id stands for, for one user: the stored file with that
-// partial MD5, in an edition the user can see.
+// partial MD5.
 public sealed class KoSyncFileData
 {
     public long BookId { get; set; }

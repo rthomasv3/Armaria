@@ -10,6 +10,9 @@ public sealed class UserData
     // The admin's switch: may add files to libraries from the app. Admins always may,
     // whatever this says (IPermissionService decides).
     public bool CanUpload { get; set; }
+    // The admin's switch: sees every library. Off: only the libraries ticked for them.
+    // Admins see every library, whatever this says (BookVisibility decides).
+    public bool AllLibraries { get; set; } = true;
     // Unix milliseconds UTC.
     public long CreatedAt { get; set; }
 }

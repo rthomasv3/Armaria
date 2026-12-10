@@ -157,23 +157,6 @@ public sealed class OpdsApiTests
         Assert.Contains("opensearch", await opds.GetStringAsync("/opds/search.xml", Cancel));
     }
 
-    [Fact]
-    public async Task AnotherUsersPrivateEdition_IsntInTheirFeeds()
-    {
-        using ServerFixture server = new ServerFixture();
-        (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
-        long library = AddLibrary(server, "Books");
-        long adminId = new UserRepository(server.ConnectionManager).GetByUsername(ServerFixture.AdminUsername).Id;
-        AddBook(server, library, "Shared.epub", "Shared", FileFormat.Epub);
-        AddBook(server, library, "Admins Diary.epub", "Admins Diary", FileFormat.Epub, privateTo: adminId);
-        HttpClient admin = await EReader(server);
-        HttpClient reader = await EReader(server, "reader");
-
-        Assert.Equal(2, Titles(await Feed(admin, $"/opds/libraries/{library}/books")).Length);
-        Assert.Equal(new[] { "Shared" }, Titles(await Feed(reader, $"/opds/libraries/{library}/books")));
-        Assert.Empty(Titles(await Feed(reader, "/opds/search?q=diary")));
-    }
-
     // An OPDS client signed in with a fresh e-reader of the admin's, or of a new user's.
     private static async Task<HttpClient> EReader(ServerFixture server, string username = null)
     {
@@ -227,14 +210,14 @@ public sealed class OpdsApiTests
     }
 
     private static ImportedIds AddBook(ServerFixture server, long library, string path, string title, FileFormat format,
-        string description = null, (string Name, double Position)? series = null, long? privateTo = null)
+        string description = null, (string Name, double Position)? series = null)
     {
         ImportData data = new ImportData
         {
             Format = format,
             StoredFile = new StoredFileData { LibraryId = library, RelativePath = path, Sha256 = path, KoreaderMd5 = "m", SizeBytes = 23, ModifiedAt = 1 },
             Book = new BookData { Title = title, SortTitle = title, Description = description },
-            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn, PrivateToUserId = privateTo },
+            Edition = new EditionData { Name = "Standard", LookupState = LookupState.NoIsbn },
         };
         data.Contributors.Add(new ContributorData { Name = "Frank Herbert", SortName = "Herbert, Frank", Role = "aut" });
         data.Genres.Add("Science Fiction");

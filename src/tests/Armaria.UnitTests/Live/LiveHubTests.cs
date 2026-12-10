@@ -36,38 +36,64 @@ public sealed class LiveHubTests : IDisposable
     }
 
     [Fact]
-    public void PrivateEditions_AreOnlyHintedToTheirOwner_RemovedGoesToEveryone()
+    public void AddedUpdatedAndRemoved_AreHintedToEveryone()
     {
-        long shared = AddBook("shared.epub", null);
-        long mine = AddBook("mine.epub", _me);
-        long added = AddBook("new.epub", null);
+        long first = AddBook("first.epub");
+        long second = AddBook("second.epub");
+        long added = AddBook("new.epub");
 
-        _hub.BooksUpdated(shared, mine);
+        _hub.BooksUpdated(first, second);
         _hub.BooksAdded(added);
         _hub.BooksRemoved(999);
         Dictionary<long, string> hints = _hub.TakeBooksHints(new[] { _me, _other });
 
-        Assert.Equal(($"{added}", $"{shared},{mine}", "999"), Lists(hints[_me]));
-        Assert.Equal(($"{added}", $"{shared}", "999"), Lists(hints[_other]));
+        Assert.Equal(($"{added}", $"{first},{second}", "999"), Lists(hints[_me]));
+        Assert.Equal(($"{added}", $"{first},{second}", "999"), Lists(hints[_other]));
+    }
+
+    // Each user hears only of books in the libraries they can see; a removed id goes to everyone.
+    [Fact]
+    public void BooksInALibraryAUserCantSee_AreLeftOutOfTheirHint()
+    {
+        long vault = new LibraryRepository(_db.ConnectionManager).Add(new LibraryData { Name = "Vault", RootPath = "/v", Type = LibraryType.Books });
+        new UserRepository(_db.ConnectionManager).Update(_other, "other", UserRole.User, false, false, new List<long> { _library });
+        long open = AddBook("open.epub");
+        long hidden = new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(vault, "hidden.epub", "A", "S")).BookId;
+        long added = new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(vault, "new.epub", "A", "S")).BookId;
+
+        _hub.BooksUpdated(open, hidden);
+        _hub.BooksAdded(added);
+        _hub.BooksRemoved(999);
+        Dictionary<long, string> hints = _hub.TakeBooksHints(new[] { _me, _other });
+
+        Assert.Equal(($"{added}", $"{open},{hidden}", "999"), Lists(hints[_me]));
+        Assert.Equal(("", $"{open}", "999"), Lists(hints[_other]));
+
+        // With nothing of theirs in the batch, they hear nothing at all.
+        _hub.BooksUpdated(hidden);
+        hints = _hub.TakeBooksHints(new[] { _me, _other });
+        Assert.True(hints.ContainsKey(_me));
+        Assert.False(hints.ContainsKey(_other));
     }
 
     [Fact]
-    public void NothingVisible_NoHint_AndTheBatchIsTakenOnce()
+    public void NothingToSee_NoHint_AndTheBatchIsTakenOnce()
     {
-        long mine = AddBook("mine.epub", _me);
+        long book = AddBook("a.epub");
 
-        _hub.BooksUpdated(mine);
-        Dictionary<long, string> hints = _hub.TakeBooksHints(new[] { _me, _other });
+        // A book that's gone again by the time the hint is sent.
+        _hub.BooksUpdated(12345);
+        Assert.Empty(_hub.TakeBooksHints(new[] { _me, _other }));
 
-        Assert.True(hints.ContainsKey(_me));
-        Assert.False(hints.ContainsKey(_other));
+        _hub.BooksUpdated(book);
+        Assert.Equal(2, _hub.TakeBooksHints(new[] { _me, _other }).Count);
         Assert.Empty(_hub.TakeBooksHints(new[] { _me, _other }));
     }
 
     [Fact]
     public void MissingBooks_AreStillHinted()
     {
-        long book = AddBook("a.epub", null);
+        long book = AddBook("a.epub");
         Execute("UPDATE stored_file SET missing_since = 1");
 
         _hub.BooksUpdated(book);
@@ -78,9 +104,9 @@ public sealed class LiveHubTests : IDisposable
     [Fact]
     public void ABatch_KeepsEachBookInOneList()
     {
-        long a = AddBook("a.epub", null);
-        long b = AddBook("b.epub", null);
-        long c = AddBook("c.epub", null);
+        long a = AddBook("a.epub");
+        long b = AddBook("b.epub");
+        long c = AddBook("c.epub");
 
         // Added then updated: still added. Updated then removed: removed. Removed then
         // added (an id used again): added.
@@ -110,16 +136,16 @@ public sealed class LiveHubTests : IDisposable
     [Fact]
     public void ProgressHints_AreSeparateFromTheBooksBatch()
     {
-        long book = AddBook("a.epub", null);
+        long book = AddBook("a.epub");
         _hub.ProgressChanged(_me, book);
 
         Assert.Empty(_hub.TakeBooksHints(new[] { _me }));
         Assert.Single(_hub.TakeProgressHints());
     }
 
-    private long AddBook(string path, long? privateTo)
+    private long AddBook(string path)
     {
-        return new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, path, "A", "S", privateTo: privateTo)).BookId;
+        return new ImportRepository(_db.ConnectionManager).Import(ImportRepositoryTests.NewBook(_library, path, "A", "S")).BookId;
     }
 
     private void Execute(string sql)

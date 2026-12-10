@@ -11,16 +11,16 @@ namespace Armaria.Server.DataAccess;
 public sealed class BookRepository : IBookRepository
 {
     // The visibility rule, shared with search (BookVisibility).
-    private const string VisibleEdition = BookVisibility.VisibleEdition;
     private const string HasPresentFile = BookVisibility.HasPresentFile;
     private const string VisibleBook = BookVisibility.VisibleBook;
+    private const string VisibleLibraryOfEdition = BookVisibility.VisibleLibraryOfEdition;
 
     // The first author's sort name (by contributor order).
     private const string FirstAuthorSort = @"(SELECT p.sort_name FROM book_contributor c JOIN person p ON p.id = c.person_id
         WHERE c.book_id = b.id AND c.role = 'aut' ORDER BY c.ordinal LIMIT 1)";
 
     private const string EarliestYear = @"(SELECT MIN(e.published_year) FROM edition e
-        WHERE e.book_id = b.id AND " + VisibleEdition + ")";
+        WHERE e.book_id = b.id)";
 
     // Its position in the scoped series (or one of the same name in another library).
     private const string ScopedSeriesPosition = @"(SELECT MIN(bs.position) FROM book_series bs JOIN series s ON s.id = bs.series_id
@@ -41,7 +41,7 @@ public sealed class BookRepository : IBookRepository
     {
         BookPageData page = new BookPageData();
         using SqliteConnection connection = _connectionManager.CreateConnection();
-        string seriesName = SeriesName(connection, query.SeriesId);
+        string seriesName = SeriesName(connection, query.SeriesId, query.UserId);
         if (query.SeriesId != null && seriesName == null)
         {
             return page;
@@ -97,7 +97,7 @@ public sealed class BookRepository : IBookRepository
     {
         BookGroupsData groups = new BookGroupsData();
         using SqliteConnection connection = _connectionManager.CreateConnection();
-        string seriesName = SeriesName(connection, query.SeriesId);
+        string seriesName = SeriesName(connection, query.SeriesId, query.UserId);
         if (query.SeriesId != null && seriesName == null)
         {
             return groups;
@@ -319,7 +319,7 @@ public sealed class BookRepository : IBookRepository
     public SeriesSummaryData GetSeries(long seriesId, long userId)
     {
         using SqliteConnection connection = _connectionManager.CreateConnection();
-        string seriesName = SeriesName(connection, seriesId);
+        string seriesName = SeriesName(connection, seriesId, userId);
         if (seriesName == null)
         {
             return null;
@@ -425,7 +425,7 @@ public sealed class BookRepository : IBookRepository
             JOIN edition e ON e.id = f.edition_id
             JOIN stored_file s ON s.id = f.stored_file_id
             JOIN library l ON l.id = s.library_id
-            WHERE f.id = @fileId AND e.book_id = @bookId AND {VisibleEdition} AND s.missing_since IS NULL",
+            WHERE f.id = @fileId AND e.book_id = @bookId AND {VisibleLibraryOfEdition} AND s.missing_since IS NULL",
             new BookQuery { UserId = userId }, null);
         select.Parameters.AddWithValue("@fileId", fileId);
         select.Parameters.AddWithValue("@bookId", bookId);
@@ -479,7 +479,7 @@ public sealed class BookRepository : IBookRepository
             JOIN stored_file s ON s.id = f.stored_file_id
             LEFT JOIN progress p ON p.user_id = @userId AND p.edition_id = e.id AND p.file_id = f.id
             LEFT JOIN reading_status rs ON rs.user_id = @userId AND rs.book_id = e.book_id
-            WHERE e.book_id IN ({idList}) AND {VisibleEdition} AND s.missing_since IS NULL
+            WHERE e.book_id IN ({idList}) AND {VisibleLibraryOfEdition} AND s.missing_since IS NULL
             ORDER BY e.book_id, e.id,
                      CASE f.format WHEN 'epub' THEN 0 WHEN 'azw3' THEN 1 WHEN 'mobi' THEN 2 WHEN 'cbz' THEN 3 ELSE 4 END,
                      f.id",
@@ -520,7 +520,7 @@ public sealed class BookRepository : IBookRepository
             FROM file f
             JOIN edition e ON e.id = f.edition_id
             JOIN stored_file s ON s.id = f.stored_file_id
-            WHERE f.id IN ({idList}) AND {VisibleEdition}",
+            WHERE f.id IN ({idList}) AND {VisibleLibraryOfEdition}",
             new BookQuery { UserId = userId }, null);
         using SqliteDataReader reader = select.ExecuteReader();
         while (reader.Read())
@@ -550,7 +550,7 @@ public sealed class BookRepository : IBookRepository
             LEFT JOIN series_edition se ON se.id = b.series_edition_id
             JOIN stored_file s ON s.id = f.stored_file_id
             JOIN library l ON l.id = s.library_id
-            WHERE f.id = @fileId AND e.book_id = @bookId AND {VisibleEdition} AND s.missing_since IS NULL",
+            WHERE f.id = @fileId AND e.book_id = @bookId AND {VisibleLibraryOfEdition} AND s.missing_since IS NULL",
             new BookQuery { UserId = userId }, null);
         select.Parameters.AddWithValue("@fileId", fileId);
         select.Parameters.AddWithValue("@bookId", bookId);
@@ -742,11 +742,11 @@ public sealed class BookRepository : IBookRepository
         return sql;
     }
 
-    // The cover of the first visible edition whose sizes are made.
+    // The cover of the first edition whose sizes are made.
     private static string CoverIdOf(string bookId)
     {
         return $@"SELECT e.cover_id FROM edition e JOIN cover cv ON cv.id = e.cover_id
-            WHERE e.book_id = {bookId} AND {VisibleEdition} AND cv.processed_at IS NOT NULL
+            WHERE e.book_id = {bookId} AND cv.processed_at IS NOT NULL
             ORDER BY e.id LIMIT 1";
     }
 
@@ -765,7 +765,7 @@ public sealed class BookRepository : IBookRepository
 
         using (SqliteCommand select = Command(connection, $@"
             SELECT b.id, b.title, b.sort_title, c.public_id, c.width, c.height,
-                   NOT EXISTS (SELECT 1 FROM edition e WHERE e.book_id = b.id AND {VisibleEdition} AND {HasPresentFile}),
+                   NOT EXISTS (SELECT 1 FROM edition e WHERE e.book_id = b.id AND {HasPresentFile}),
                    (SELECT rs.status FROM reading_status rs WHERE rs.user_id = @userId AND rs.book_id = b.id),
                    (SELECT p.total_progression FROM progress p JOIN edition e ON e.id = p.edition_id
                     WHERE p.user_id = @userId AND e.book_id = b.id ORDER BY p.read_at DESC LIMIT 1)
@@ -823,14 +823,18 @@ public sealed class BookRepository : IBookRepository
         return byId;
     }
 
-    private static string SeriesName(SqliteConnection connection, long? seriesId)
+    // The name of a series in a library the user can see; null for any other id. Books are
+    // then found by that name (a series of the same name in another of their libraries is
+    // the same series), so a series they can't see must never lend its id or its spelling.
+    private static string SeriesName(SqliteConnection connection, long? seriesId, long userId)
     {
         string name = null;
         if (seriesId != null)
         {
             using SqliteCommand select = connection.CreateCommand();
-            select.CommandText = "SELECT name FROM series WHERE id = @id";
+            select.CommandText = "SELECT s.name FROM series s JOIN library l ON l.id = s.library_id WHERE s.id = @id AND " + BookVisibility.VisibleLibraryRow;
             select.Parameters.AddWithValue("@id", seriesId.Value);
+            select.Parameters.AddWithValue("@userId", userId);
             name = select.ExecuteScalar() as string;
         }
         return name;

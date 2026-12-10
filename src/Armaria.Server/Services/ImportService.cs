@@ -155,7 +155,6 @@ public sealed class ImportService : IImportService
             data.Edition = new EditionData
             {
                 Name = string.IsNullOrWhiteSpace(request.EditionName) ? "Standard" : request.EditionName.Trim(),
-                PrivateToUserId = request.PrivateToUserId,
                 Publisher = info.Publisher,
                 PublishedYear = info.PublishedYear,
                 Isbn = info.Isbn,

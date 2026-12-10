@@ -8,8 +8,8 @@ using Armaria.Server.Services.Models;
 namespace Armaria.Server.Services;
 
 // Admins managing users. A change reaches the user's
-// open apps at once: a rename, a role change or the upload switch through an "account"
-// hint, an ended session by closing its live connection.
+// open apps at once: a rename, a role change, the upload switch or which libraries they see
+// through an "account" hint, an ended session by closing its live connection.
 public sealed class UserService : IUserService
 {
     private readonly IUserRepository _users;
@@ -17,10 +17,12 @@ public sealed class UserService : IUserService
     private readonly IPasswordHasher _hasher;
     private readonly ILiveHints _hints;
     private readonly IDeviceSignInService _deviceSignIn;
+    private readonly ILibraryRepository _libraries;
 
     public UserService(IUserRepository users, ISessionRepository sessions, IPasswordHasher hasher, ILiveHints hints,
-        IDeviceSignInService deviceSignIn)
+        IDeviceSignInService deviceSignIn, ILibraryRepository libraries)
     {
+        _libraries = libraries;
         _users = users;
         _sessions = sessions;
         _hasher = hasher;
@@ -38,7 +40,8 @@ public sealed class UserService : IUserService
         return _users.GetSummary(id);
     }
 
-    public UserResult AddUser(string username, string password, UserRole role, bool canUpload = false)
+    public UserResult AddUser(string username, string password, UserRole role, bool canUpload = false, bool allLibraries = true,
+        List<long> libraryIds = null)
     {
         UserResult result = new UserResult();
         string normalized = AccountRules.NormalizeUsername(username);
@@ -54,6 +57,10 @@ public sealed class UserService : IUserService
         {
             result.Status = UserStatus.UsernameTaken;
         }
+        else if (!LibrariesExist(libraryIds))
+        {
+            result.Status = UserStatus.InvalidLibrary;
+        }
         else
         {
             long id = _users.Add(new UserData
@@ -62,14 +69,16 @@ public sealed class UserService : IUserService
                 PasswordHash = _hasher.Hash(password),
                 Role = role,
                 CanUpload = canUpload,
-            });
+                AllLibraries = allLibraries,
+            }, libraryIds);
             result.Status = UserStatus.Success;
             result.User = _users.GetSummary(id);
         }
         return result;
     }
 
-    public UserResult UpdateUser(UserData admin, long id, string username, UserRole role, bool? canUpload = null)
+    public UserResult UpdateUser(UserData admin, long id, string username, UserRole role, bool? canUpload = null, bool? allLibraries = null,
+        List<long> libraryIds = null)
     {
         UserResult result = new UserResult();
         UserData user = _users.Get(id);
@@ -91,13 +100,20 @@ public sealed class UserService : IUserService
         {
             result.Status = UserStatus.UsernameTaken;
         }
+        else if (!LibrariesExist(libraryIds))
+        {
+            result.Status = UserStatus.InvalidLibrary;
+        }
         else
         {
             // E-readers sign in with the username, and their remembered sign-ins hold the role.
             bool signInChanged = normalized != user.Username || role != user.Role;
             bool upload = canUpload ?? user.CanUpload;
             bool uploadChanged = upload != user.CanUpload;
-            if (!_users.Update(id, normalized, role, upload))
+            bool everyLibrary = allLibraries ?? user.AllLibraries;
+            bool librariesChanged = everyLibrary != user.AllLibraries
+                || (libraryIds != null && !new HashSet<long>(libraryIds).SetEquals(_users.GetSummary(id).LibraryIds));
+            if (!_users.Update(id, normalized, role, upload, everyLibrary, libraryIds))
             {
                 result.Status = _users.Get(id) == null ? UserStatus.NotFound : UserStatus.LastAdmin;
             }
@@ -109,13 +125,27 @@ public sealed class UserService : IUserService
                 {
                     _deviceSignIn.ForgetUser(id);
                 }
-                if (signInChanged || uploadChanged)
+                if (signInChanged || uploadChanged || librariesChanged)
                 {
                     _hints.AccountChanged(id, role == UserRole.Admin);
                 }
             }
         }
         return result;
+    }
+
+    // Every library named exists (none named: nothing to check).
+    private bool LibrariesExist(List<long> libraryIds)
+    {
+        bool exist = true;
+        if (libraryIds != null)
+        {
+            foreach (long libraryId in libraryIds)
+            {
+                exist = exist && _libraries.Get(libraryId) != null;
+            }
+        }
+        return exist;
     }
 
     public UserResult ResetPassword(UserData admin, long id, string password, out int signedOut)

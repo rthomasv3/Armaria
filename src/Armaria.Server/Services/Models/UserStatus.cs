@@ -15,4 +15,6 @@ public enum UserStatus
     OwnAccount,
     // It would leave no admin (two admins demoting or deleting each other at once).
     LastAdmin,
+    // A library to tick that doesn't exist.
+    InvalidLibrary,
 }

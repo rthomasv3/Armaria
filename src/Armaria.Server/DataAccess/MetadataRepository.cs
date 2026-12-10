@@ -8,8 +8,6 @@ namespace Armaria.Server.DataAccess;
 
 public sealed class MetadataRepository : IMetadataRepository
 {
-    private const string VisibleEdition = "(e.private_to_user_id IS NULL OR e.private_to_user_id = @userId)";
-
     private readonly ConnectionManager _connectionManager;
 
     public MetadataRepository(ConnectionManager connectionManager)
@@ -25,7 +23,7 @@ public sealed class MetadataRepository : IMetadataRepository
         using (SqliteCommand select = Command(connection, $@"
             SELECT b.id, b.library_id, b.title, b.sort_title, b.subtitle, b.description, b.updated_at
             FROM book b
-            WHERE b.id = @bookId AND EXISTS (SELECT 1 FROM edition e WHERE e.book_id = b.id AND {VisibleEdition})",
+            WHERE b.id = @bookId AND {BookVisibility.VisibleLibrary} AND EXISTS (SELECT 1 FROM edition e WHERE e.book_id = b.id)",
             bookId, userId))
         using (SqliteDataReader reader = select.ExecuteReader())
         {
@@ -288,12 +286,12 @@ public sealed class MetadataRepository : IMetadataRepository
     {
         Dictionary<long, EditionDetailsData> byId = new Dictionary<long, EditionDetailsData>();
         using (SqliteCommand select = Command(connection, $@"
-            SELECT e.id, e.name, e.private_to_user_id, e.publisher, e.published_year, e.isbn, e.language, e.page_count,
+            SELECT e.id, e.name, e.publisher, e.published_year, e.isbn, e.language, e.page_count,
                    e.cover_id, e.lookup_state, e.created_at, e.updated_at,
                    c.public_id, e.openlibrary_key, c.source, c.width, c.height
             FROM edition e
             LEFT JOIN cover c ON c.id = e.cover_id AND c.processed_at IS NOT NULL
-            WHERE e.book_id = @bookId AND {VisibleEdition}
+            WHERE e.book_id = @bookId
             ORDER BY e.id", book.Id, userId))
         using (SqliteDataReader reader = select.ExecuteReader())
         {
@@ -306,22 +304,21 @@ public sealed class MetadataRepository : IMetadataRepository
                         Id = reader.GetInt64(0),
                         BookId = book.Id,
                         Name = reader.GetString(1),
-                        PrivateToUserId = reader.IsDBNull(2) ? null : reader.GetInt64(2),
-                        Publisher = reader.IsDBNull(3) ? null : reader.GetString(3),
-                        PublishedYear = reader.IsDBNull(4) ? null : reader.GetInt32(4),
-                        Isbn = reader.IsDBNull(5) ? null : reader.GetString(5),
-                        Language = reader.IsDBNull(6) ? null : reader.GetString(6),
-                        PageCount = reader.IsDBNull(7) ? null : reader.GetInt32(7),
-                        CoverId = reader.IsDBNull(8) ? null : reader.GetInt64(8),
-                        LookupState = ParseLookupState(reader.GetString(9)),
-                        CreatedAt = reader.GetInt64(10),
-                        UpdatedAt = reader.GetInt64(11),
-                        OpenLibraryKey = reader.IsDBNull(13) ? null : reader.GetString(13),
+                        Publisher = reader.IsDBNull(2) ? null : reader.GetString(2),
+                        PublishedYear = reader.IsDBNull(3) ? null : reader.GetInt32(3),
+                        Isbn = reader.IsDBNull(4) ? null : reader.GetString(4),
+                        Language = reader.IsDBNull(5) ? null : reader.GetString(5),
+                        PageCount = reader.IsDBNull(6) ? null : reader.GetInt32(6),
+                        CoverId = reader.IsDBNull(7) ? null : reader.GetInt64(7),
+                        LookupState = ParseLookupState(reader.GetString(8)),
+                        CreatedAt = reader.GetInt64(9),
+                        UpdatedAt = reader.GetInt64(10),
+                        OpenLibraryKey = reader.IsDBNull(12) ? null : reader.GetString(12),
                     },
-                    CoverPublicId = reader.IsDBNull(12) ? null : reader.GetString(12),
-                    CoverSource = reader.IsDBNull(14) ? null : ParseCoverSource(reader.GetString(14)),
-                    CoverWidth = reader.IsDBNull(15) ? null : reader.GetInt32(15),
-                    CoverHeight = reader.IsDBNull(16) ? null : reader.GetInt32(16),
+                    CoverPublicId = reader.IsDBNull(11) ? null : reader.GetString(11),
+                    CoverSource = reader.IsDBNull(13) ? null : ParseCoverSource(reader.GetString(13)),
+                    CoverWidth = reader.IsDBNull(14) ? null : reader.GetInt32(14),
+                    CoverHeight = reader.IsDBNull(15) ? null : reader.GetInt32(15),
                 };
                 book.Editions.Add(edition);
                 byId[edition.Edition.Id] = edition;
@@ -331,7 +328,7 @@ public sealed class MetadataRepository : IMetadataRepository
         using (SqliteCommand select = Command(connection, $@"
             SELECT f.edition_id, f.format, f.id, s.size_bytes, s.missing_since IS NOT NULL
             FROM file f JOIN edition e ON e.id = f.edition_id JOIN stored_file s ON s.id = f.stored_file_id
-            WHERE e.book_id = @bookId AND {VisibleEdition}
+            WHERE e.book_id = @bookId
             ORDER BY f.id", book.Id, userId))
         using (SqliteDataReader reader = select.ExecuteReader())
         {

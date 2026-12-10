@@ -9,10 +9,15 @@ import { useSessionStore } from './session.js';
 //   { type: 'libraries' }                       a library was added, edited or removed
 //   { type: 'progress', bookIds }               this user's position or status changed
 //   { type: 'reconnected' }                     anything may have changed: fetch it all
-// One more, handled here rather than by pages: { type: 'account' } (an admin renamed this
-// user or changed their role) fetches who's signed in again. So does a dropped connection,
-// since the server closes a user's connections when it ends their sessions (deleted, or
-// their password reset): a session that's gone signs out at once.
+// One more comes from the server: { type: 'account' } (an admin renamed this user, or
+// changed their role, whether they can upload or which libraries they see). It's handled
+// here: who's signed in is fetched again, and since what they can see may have changed,
+// subscribers get 'reconnected' (held like any hint while the page is hidden). The
+// 'account' hint itself is passed on at once, hidden or not, for what shouldn't wait for
+// the page to be looked at (downloads from a library that was taken away are removed).
+// A dropped connection fetches who's signed in again too, since the server closes a
+// user's connections when it ends their sessions (deleted, or their password reset): a
+// session that's gone signs out at once.
 // A dropped connection retries with a growing wait; after it reconnects, subscribers get
 // 'reconnected'. While the page is hidden (a background tab, the app not in front) hints
 // are held and merged, then delivered together when it's visible again; past heldLimit
@@ -145,6 +150,8 @@ export const useLiveStore = defineStore('live', () => {
       }
       if (hint?.type === 'account') {
         session.refresh();
+        emit(hint);
+        deliver({ type: 'reconnected' });
       } else if (hint?.type) {
         deliver(hint);
       }

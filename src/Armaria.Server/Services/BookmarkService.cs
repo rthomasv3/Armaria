@@ -9,7 +9,7 @@ namespace Armaria.Server.Services;
 
 // Checks bookmarks the way positions are checked (ProgressService.ValidatePlace) and gives
 // them the same server-computed total progression. Whether the user can see the file comes
-// from the progress repository's file lookup (a visible edition of that book).
+// from the progress repository's file lookup (a file of that book).
 public sealed class BookmarkService : IBookmarkService
 {
     // The reader sends about 100 characters; room for a long word at the end, and a guard

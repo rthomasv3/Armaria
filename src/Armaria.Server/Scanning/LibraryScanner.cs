@@ -362,16 +362,14 @@ public sealed class LibraryScanner : ILibraryScanner
     }
 
     // A known file in the wrong place is removed and imported fresh (its old edition's
-    // progress doesn't follow; a private edition stays private to the same user).
+    // progress doesn't follow).
     private ImportedIds ImportInto(ScanRun run, FoundFile file, Placement placement, long? bookId, long? editionId, string editionName,
         ComicName comic)
     {
         ImportedIds ids = null;
         FileRead read = placement.Read;
-        long? privateTo = null;
         if (placement.Stored != null)
         {
-            privateTo = placement.Stored.Uses.Count > 0 ? placement.Stored.Uses[0].PrivateToUserId : null;
             _scans.RemoveStoredFile(placement.Stored.Id);
             // The book it leaves (deleted at the end of the scan if that was its last file).
             Updated(placement.Stored);
@@ -387,7 +385,6 @@ public sealed class LibraryScanner : ILibraryScanner
                 ExistingEditionId = editionId,
                 ExistingBookId = editionId == null ? bookId : null,
                 EditionName = editionName,
-                PrivateToUserId = privateTo,
                 Comic = bookId == null && comic != null ? ComicPlacement(comic) : null,
             };
             try

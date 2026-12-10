@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Services;
 using Armaria.Server.Services.Models;
@@ -12,6 +13,7 @@ public sealed class UserServiceTests
     private readonly FakeSessionRepository _sessions = new FakeSessionRepository();
     private readonly FakePasswordHasher _hasher = new FakePasswordHasher();
     private readonly FakeLiveHints _hints = new FakeLiveHints();
+    private readonly FakeLibraryRepository _libraries = new FakeLibraryRepository();
     private readonly UserService _service;
     private readonly UserData _admin;
     private readonly UserData _reader;
@@ -19,7 +21,7 @@ public sealed class UserServiceTests
     public UserServiceTests()
     {
         _service = new UserService(_users, _sessions, _hasher, _hints,
-            new DeviceSignInService(_users, new FakeDeviceRepository(), _hasher, new FakeTimeProvider(), new FakeLogService()));
+            new DeviceSignInService(_users, new FakeDeviceRepository(), _hasher, new FakeTimeProvider(), new FakeLogService()), _libraries);
         _admin = new UserData { Username = "admin", PasswordHash = _hasher.Hash("admin-password"), Role = UserRole.Admin };
         _users.Add(_admin);
         _reader = new UserData { Username = "reader", PasswordHash = _hasher.Hash("reader-password"), Role = UserRole.User };
@@ -202,5 +204,75 @@ public sealed class UserServiceTests
         Assert.Equal(UserStatus.LastAdmin, _service.DeleteUser(actingAdmin, other.Id));
 
         Assert.Equal(3, _users.Users.Count);
+    }
+
+    [Fact]
+    public void AddUser_SeesEveryLibrary_UnlessLimited()
+    {
+        long books = _libraries.Add(new LibraryData { Name = "Books", RootPath = "/b", Type = LibraryType.Books });
+
+        UserResult open = _service.AddUser("open", "open-password", UserRole.User);
+        UserResult limited = _service.AddUser("limited", "limited-password", UserRole.User, false, false, new List<long> { books });
+
+        Assert.True(open.User.AllLibraries);
+        Assert.Empty(open.User.LibraryIds);
+        Assert.False(limited.User.AllLibraries);
+        Assert.Equal(new[] { books }, limited.User.LibraryIds);
+    }
+
+    [Fact]
+    public void ALibraryThatIsntThere_IsRefused_AndNothingIsSaved()
+    {
+        long books = _libraries.Add(new LibraryData { Name = "Books", RootPath = "/b", Type = LibraryType.Books });
+
+        UserResult added = _service.AddUser("new", "new-password", UserRole.User, false, false, new List<long> { books, 999 });
+        UserResult updated = _service.UpdateUser(_admin, _reader.Id, "renamed", UserRole.User, null, false, new List<long> { 999 });
+
+        Assert.Equal(UserStatus.InvalidLibrary, added.Status);
+        Assert.Null(_users.GetByUsername("new"));
+        Assert.Equal(UserStatus.InvalidLibrary, updated.Status);
+        Assert.Equal("reader", _users.Get(_reader.Id).Username);
+        Assert.True(_users.Get(_reader.Id).AllLibraries);
+        Assert.Empty(_hints.Accounts);
+    }
+
+    [Fact]
+    public void UpdateUser_LibraryAccess_IsSet_AndTellsTheirApps()
+    {
+        long books = _libraries.Add(new LibraryData { Name = "Books", RootPath = "/b", Type = LibraryType.Books });
+        long comics = _libraries.Add(new LibraryData { Name = "Comics", RootPath = "/c", Type = LibraryType.Comics });
+
+        UserResult limited = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, null, false, new List<long> { books });
+
+        Assert.Equal(UserStatus.Success, limited.Status);
+        Assert.False(limited.User.AllLibraries);
+        Assert.Equal(new[] { books }, limited.User.LibraryIds);
+        Assert.Equal(new[] { (_reader.Id, false) }, _hints.Accounts);
+
+        // Other ticks, then the switch alone: each is a change.
+        _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, null, null, new List<long> { books, comics });
+        UserResult open = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, null, true);
+
+        Assert.True(open.User.AllLibraries);
+        Assert.Equal(new[] { books, comics }, open.User.LibraryIds);
+        Assert.Equal(3, _hints.Accounts.Count);
+    }
+
+    // A client that doesn't know about libraries (it sends only the name and role) leaves
+    // them alone, and saying what's already so isn't a change.
+    [Fact]
+    public void UpdateUser_LibraryAccessLeftOutOrTheSame_KeepsIt_AndSendsNoHint()
+    {
+        long books = _libraries.Add(new LibraryData { Name = "Books", RootPath = "/b", Type = LibraryType.Books });
+        _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, null, false, new List<long> { books });
+        _hints.Accounts.Clear();
+
+        UserResult leftOut = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User);
+        UserResult same = _service.UpdateUser(_admin, _reader.Id, "reader", UserRole.User, null, false, new List<long> { books, books });
+
+        Assert.False(leftOut.User.AllLibraries);
+        Assert.Equal(new[] { books }, leftOut.User.LibraryIds);
+        Assert.Equal(new[] { books }, same.User.LibraryIds);
+        Assert.Empty(_hints.Accounts);
     }
 }

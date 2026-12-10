@@ -84,7 +84,7 @@ public sealed class BookService : IBookService
 
     public LibraryFacetsData GetFacets(long libraryId, UserData user)
     {
-        return _libraries.Get(libraryId) == null ? null : _books.GetFacets(libraryId, user.Id);
+        return _libraries.GetVisible(libraryId, user.Id) == null ? null : _books.GetFacets(libraryId, user.Id);
     }
 
     public DownloadData GetDownload(long bookId, long fileId, UserData user)
@@ -134,8 +134,9 @@ public sealed class BookService : IBookService
         };
     }
 
+    // No library asked for, or one that's there and this user can see.
     private bool LibraryExists(BookQuery query)
     {
-        return query.LibraryId == null || _libraries.Get(query.LibraryId.Value) != null;
+        return query.LibraryId == null || _libraries.GetVisible(query.LibraryId.Value, query.UserId) != null;
     }
 }
