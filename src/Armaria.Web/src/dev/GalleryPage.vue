@@ -64,6 +64,7 @@ import Icon from '@/ui/Icon.vue';
 import IconButton from '@/ui/IconButton.vue';
 import LibraryCard from '@/ui/LibraryCard.vue';
 import LoadingState from '@/ui/LoadingState.vue';
+import Spinner from '@/ui/Spinner.vue';
 import Menu from '@/ui/Menu.vue';
 import MenuItem from '@/ui/MenuItem.vue';
 import Notice from '@/ui/Notice.vue';
@@ -1067,6 +1068,11 @@ function retry() {
             <BookCard to="/gallery" :title="book.title" :author="book.author" :cover="book.cover" :series-number="book.seriesNumber" />
           </template>
         </VirtualBookGrid>
+      </Section>
+
+      <Section title="Spinner">
+        <template #aside>A wait with nothing to draw yet (the app before it knows who's signed in); pages use skeletons</template>
+        <div class="grid h-32 place-items-center"><Spinner /></div>
       </Section>
 
       <Section title="Empty and error">

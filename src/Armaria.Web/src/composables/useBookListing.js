@@ -1,6 +1,7 @@
 import { ref, shallowReactive, shallowRef, watch } from 'vue';
 import { listBookGroups, listBooks, listBooksByIds } from '@/api/books.js';
 import { groupKeyOf } from '@/components/books/browseView.js';
+import { keeps } from './kept.js';
 import { useLiveHints } from './useLiveHints.js';
 
 // One book listing (a library's grid, later an author's or series'), fetched a slice at
@@ -26,12 +27,9 @@ const pageSize = 100;
 const kept = 4;
 const cache = new Map();
 
-// What the user can see may have changed (another user signed in, or their libraries
-// changed) while no listing was on screen to hear of it: none of the kept ones is shown
-// again. A listing on screen reloads itself (below).
-export function forgetListings() {
-  cache.clear();
-}
+// Forgotten when what the user can see may have changed while no listing was on screen to
+// hear of it (kept.js). A listing on screen reloads itself (below).
+keeps(() => cache.clear());
 
 // The books API, or another listing of the same shape (a Comics library's series tiles):
 //   list(params, offset, limit) -> { total, books }

@@ -20,8 +20,9 @@ export class ApiError extends Error {
 }
 
 // Every request goes out through here. A request that never got an answer (no connection,
-// the server down) becomes an ApiError with status 0, so callers can tell "offline" from a
-// refusal; an aborted request stays an AbortError.
+// the server down, or no answer within the caller's time limit) becomes an ApiError with
+// status 0, so callers can tell "offline" from a refusal; an aborted request stays an
+// AbortError.
 async function send(path, init) {
   try {
     return await platform.apiFetch(path, init);
@@ -70,7 +71,8 @@ async function failure(method, path, response) {
   );
 }
 
-async function request(method, path, body, accept = 'application/json', keepalive = false) {
+// `timeout` (ms; 0 for none): how long to wait for the server to start answering.
+async function request(method, path, body, accept = 'application/json', keepalive = false, timeout = 0) {
   const options = { method, headers: { Accept: accept }, keepalive };
   if (body instanceof Blob) {
     // A file (an uploaded cover) is sent as it is.
@@ -81,7 +83,27 @@ async function request(method, path, body, accept = 'application/json', keepaliv
     options.body = JSON.stringify(body);
   }
 
-  const response = await send(path, options);
+  let timedOut = false;
+  let timer = 0;
+  if (timeout > 0) {
+    const controller = new AbortController();
+    options.signal = controller.signal;
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeout);
+  }
+  let response;
+  try {
+    response = await send(path, options);
+  } catch (e) {
+    if (timedOut) {
+      throw new ApiError(0, 'unreachable', 'The server took too long to answer.');
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   if (!response.ok) {
     throw await failure(method, path, response);
   }
@@ -91,8 +113,10 @@ async function request(method, path, body, accept = 'application/json', keepaliv
   return accept === 'application/json' ? response.json() : response.text();
 }
 
-export function apiGet(path) {
-  return request('GET', path);
+// `timeout` (ms): give up when the server hasn't started answering by then, as unreachable
+// (the first session check; everything else waits as long as the browser does).
+export function apiGet(path, { timeout = 0 } = {}) {
+  return request('GET', path, undefined, 'application/json', false, timeout);
 }
 
 // For plain-text responses (log files).

@@ -1,19 +1,44 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppShell from '@/components/shell/AppShell.vue';
-import { forgetListings } from '@/composables/useBookListing.js';
+import { forgetKept } from '@/composables/kept.js';
+import { onFirstPage } from '@/router.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
 import { useLibrariesStore } from '@/stores/libraries.js';
 import { useLiveStore } from '@/stores/live.js';
 import { useProgressQueueStore } from '@/stores/progressQueue.js';
 import { useSessionStore } from '@/stores/session.js';
 import ErrorState from '@/ui/ErrorState.vue';
+import Spinner from '@/ui/Spinner.vue';
 import UiProvider from '@/ui/UiProvider.vue';
 
 const route = useRoute();
 const router = useRouter();
 const session = useSessionStore();
+
+// Nobody is remembered on this device, so there's no page to show until the server says
+// who's signed in (sign-in, setup or Home): a spinner, once the wait has lasted a moment (a
+// quick answer shows nothing). Someone remembered gets the frame at once instead
+// (stores/session.js).
+const spinnerDelay = 350;
+const slow = ref(false);
+setTimeout(() => (slow.value = true), spinnerDelay);
+const waiting = computed(() => slow.value && !session.loaded && !route.meta.dev);
+
+// Started as the remembered person and the server turned out to be unreachable: Home can't
+// load, Downloads can. Only while they're still on Home, the page the app opened on.
+watch(
+  () => session.offline,
+  async (offline) => {
+    if (offline) {
+      await router.isReady();
+      if (session.offline && route.name === 'home' && onFirstPage()) {
+        router.replace({ name: 'downloads' });
+      }
+    }
+  },
+);
 
 // The live-updates connection runs while someone's signed in, inside the app shell and
 // in the reader alike.
@@ -26,8 +51,8 @@ const libraries = useLibrariesStore();
 watch(
   () => session.user?.id,
   (userId) => {
-    // Listings kept for Back belong to whoever was signed in.
-    forgetListings();
+    // What pages kept for Back belongs to whoever was signed in.
+    forgetKept();
     if (userId) {
       live.start();
       downloads.start(userId);
@@ -43,11 +68,12 @@ watch(
 
 // What this user can see changed (a library added, edited or removed, or an admin changed
 // which libraries they see: 'reconnected'), on whatever page they are, the reader too: the
-// library list is fetched again (the navigation, the library pages), and listings kept
-// for Back are forgotten, so a page gone back to is fetched as it is now.
+// library list is fetched again (the navigation, the library pages), and what pages kept
+// for Back (listings, Home's rows) is forgotten, so a page gone back to is fetched as it is
+// now.
 live.subscribe((hint) => {
   if (hint.type === 'libraries' || hint.type === 'reconnected') {
-    forgetListings();
+    forgetKept();
     if (session.user) {
       libraries.load().catch(() => {});
     }
@@ -60,7 +86,9 @@ async function retry() {
   retrying.value = true;
   try {
     await session.ensureLoaded();
-    await router.replace(route.fullPath);
+    // The same address again, so forced: the router's check then sends someone who isn't
+    // signed in to sign-in (it lets a repeat of the current page through unchecked).
+    await router.replace({ path: route.path, query: route.query, hash: route.hash, force: true });
   } catch {
     // Still down; the error stays on screen.
   } finally {
@@ -78,6 +106,9 @@ async function retry() {
         :retrying="retrying"
         @retry="retry"
       />
+    </main>
+    <main v-else-if="waiting" class="grid min-h-dvh place-items-center bg-surface">
+      <Spinner />
     </main>
     <AppShell v-else-if="route.meta.shell">
       <RouterView />

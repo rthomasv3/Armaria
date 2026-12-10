@@ -146,7 +146,8 @@ router.beforeEach(async (to, from) => {
   }
 
   if (session.user) {
-    // Opened with no server (as the remembered user): Home can't load, Downloads can.
+    // Opened with no network (as the remembered user): Home can't load, Downloads can.
+    // (When the server turns out to be unreachable a moment later, App.vue does the same.)
     if (session.offline && from.matched.length === 0 && to.name === 'home') {
       return { name: 'downloads', replace: true };
     }
@@ -162,6 +163,18 @@ router.beforeEach(async (to, from) => {
 });
 
 followRouter(router);
+
+// Whether the app is still on the page it opened on (nothing has been navigated to since).
+let arrivals = 0;
+router.afterEach((to, from, failure) => {
+  if (!failure) {
+    arrivals++;
+  }
+});
+
+export function onFirstPage() {
+  return arrivals <= 1;
+}
 
 // The tab title, on going to another page (a page named from its data sets it again, through
 // usePageTitle); the same page with another query (a grid's sort) keeps its name.

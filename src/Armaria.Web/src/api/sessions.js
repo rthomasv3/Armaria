@@ -13,10 +13,10 @@ export function signIn(username, password) {
   });
 }
 
-// GET /api/sessions/v1/current - null when not signed in.
-export async function getCurrentSession() {
+// GET /api/sessions/v1/current - null when not signed in. `timeout` (ms): see apiGet.
+export async function getCurrentSession({ timeout = 0 } = {}) {
   try {
-    return await apiGet('/api/sessions/v1/current');
+    return await apiGet('/api/sessions/v1/current', { timeout });
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) {
       return null;

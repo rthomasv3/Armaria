@@ -1,4 +1,6 @@
 <script>
+import { keeps } from '@/composables/kept.js';
+
 // Rows already fetched, so Back to Home draws at once. Every row but Discover is fetched
 // again behind the one on screen; Discover keeps its picks for the visit they were shown in
 // (history entry), so Back from a book finds the same books, and a new visit reshuffles.
@@ -7,6 +9,16 @@
 // Discover keeps its picks, fetching just the ones a hint names by id (dropping gone
 // ones), so it never reshuffles. An empty Discover picks once books arrive.
 const cache = { reading: null, next: null, again: null, recent: null, discover: new Map() };
+
+// Forgotten when the signed-in user changes or what they can see may have changed while
+// Home wasn't on screen (kept.js); on screen, it follows the hints itself.
+keeps(() => {
+  cache.reading = null;
+  cache.next = null;
+  cache.again = null;
+  cache.recent = null;
+  cache.discover.clear();
+});
 
 // What Home drew last on this device (the opening block, which rows), so its skeleton has
 // the same shape and nothing moves when the rows arrive. A first visit guesses a new
@@ -278,9 +290,8 @@ watch(
       :retrying="retryingLibraries"
       @retry="retryLibraries"
     />
-    <LoadingState v-else-if="!libraries.loaded" kind="row" :count="8" />
     <EmptyState
-      v-else-if="libraries.libraries.length === 0"
+      v-else-if="libraries.loaded && libraries.libraries.length === 0"
       :icon="IconLibrary"
       :title="session.isAdmin ? 'No libraries yet' : 'No books yet'"
       :message="
@@ -294,13 +305,15 @@ watch(
       </template>
     </EmptyState>
     <EmptyState
-      v-else-if="noBooks"
+      v-else-if="libraries.loaded && noBooks"
       :icon="IconLibrary"
       title="No books yet"
       message="Books show up here as soon as a library scan finds them."
     />
 
-    <template v-else-if="!settled">
+    <!-- One loading state from the start: while the list of libraries is still on its way
+         (nothing is known yet), and then while the rows are. -->
+    <template v-else-if="!libraries.loaded || !settled">
       <LoadingState v-if="layout.now" kind="now" />
       <BookRow v-for="row in skeletonRows" :key="row.key" :title="row.title" :items="8">
         <BookCardSkeleton v-for="i in 8" :key="i" />
