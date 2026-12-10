@@ -119,7 +119,9 @@ function serviceWorker() {
         const precache = [];
         const fonts = [];
         for (const file of files) {
-          if (file === '/sw.js') {
+          // Not kept on the device: the service worker itself, and the iOS launch screens
+          // (iOS fetches the one it needs when the app is added to the home screen).
+          if (file === '/sw.js' || file.startsWith('/launch/')) {
             continue;
           }
           if (file.endsWith('.woff2') && !file.startsWith('/assets/source-serif-4-')) {
@@ -140,10 +142,53 @@ function serviceWorker() {
   };
 }
 
+// iOS launch screens: the image iOS shows while the installed app starts (Android makes its
+// own from the manifest). One <link rel="apple-touch-startup-image"> in index.html for each
+// screen in icon/launch-screens.txt, upright and on its side, light and dark; iOS takes the
+// one whose media query matches the device exactly, and shows its plain screen when none
+// does. The theme is always part of the query, so if a version of iOS doesn't follow it,
+// nothing matches and the plain screen shows, rather than a light image on a dark device.
+// The images are made by icon/render.sh from the same list (public/launch/).
+function launchScreens() {
+  const list = fileURLToPath(new URL('./icon/launch-screens.txt', import.meta.url));
+  return {
+    name: 'launch-screens',
+    transformIndexHtml() {
+      const tags = [];
+      for (const line of fs.readFileSync(list, 'utf8').split('\n')) {
+        const [, width, height, scale] = line.split('#')[0].trim().split(/\s+/).map(Number);
+        if (!scale) {
+          continue;
+        }
+        const ways = [
+          ['portrait', width * scale, height * scale],
+          ['landscape', height * scale, width * scale],
+        ];
+        for (const theme of ['light', 'dark']) {
+          for (const [orientation, across, down] of ways) {
+            tags.push({
+              tag: 'link',
+              attrs: {
+                rel: 'apple-touch-startup-image',
+                href: `/launch/launch-${across}x${down}-${theme}.png`,
+                // iOS gives device-width and device-height as held upright, whichever way up it is.
+                media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${scale}) and (orientation: ${orientation}) and (prefers-color-scheme: ${theme})`,
+              },
+              injectTo: 'head',
+            });
+          }
+        }
+      }
+      return tags;
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     pdfjsFiles(),
     pdfjsStylesScoped(),
+    launchScreens(),
     serviceWorker(),
     vue(),
     tailwindcss(),

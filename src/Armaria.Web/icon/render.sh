@@ -10,6 +10,9 @@
 #   public/icon-512.png            manifest icon ("any"), the rounded tile
 #   public/icon-maskable-512.png   manifest icon ("maskable"): full square, the art scaled
 #                                  to 85% so it stays inside the middle 80% Android keeps
+#   public/launch/*.png            iOS launch screens: the app's page colour with the tile in
+#                                  the middle, light and dark, for each screen in
+#                                  launch-screens.txt, upright and on its side
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -56,4 +59,32 @@ for size in 16 32 48; do
 done
 magick "$work/favicon-16.png" "$work/favicon-32.png" "$work/favicon-48.png" "$public/favicon.ico"
 
-echo "Wrote the icons to $(cd "$public" && pwd)."
+# Launch screens: what iOS shows while the installed app starts (Android makes its own from
+# the manifest). The page's own background, so the app appears on the same colour, with the
+# tile in the middle: 120 points across on a phone, 140 on a tablet. Named by their size in
+# pixels and their theme; vite.config.js links them from index.html, from the same list.
+light='#ffffff' # --color-surface in src/theme.css
+dark='#18181b'  # --color-surface under .dark there (zinc-900)
+launch="$public/launch"
+rm -rf "$launch"
+mkdir -p "$launch"
+count=0
+while read -r kind width height scale _; do
+  case "$kind" in '' | '#'*) continue ;; esac
+  if [ "$kind" = ipad ]; then points=140; else points=120; fi
+  size=$((points * scale))
+  tile="$work/launch-tile-$size.png"
+  [ -f "$tile" ] || png "$work/tile.svg" "$size" "$tile"
+  for theme in light dark; do
+    if [ "$theme" = light ]; then background="$light"; else background="$dark"; fi
+    for pixels in "$((width * scale))x$((height * scale))" "$((height * scale))x$((width * scale))"; do
+      # A palette PNG: the picture is two flat colours and the tile's soft edges, and it's
+      # about a fifth of the size. The background stays exactly the page's colour.
+      magick -size "$pixels" "xc:$background" "$tile" -gravity center -composite \
+        -strip -colors 255 -define png:compression-level=9 "PNG8:$launch/launch-$pixels-$theme.png"
+      count=$((count + 1))
+    done
+  done
+done < "$here/launch-screens.txt"
+
+echo "Wrote the icons and $count launch screens to $(cd "$public" && pwd)."

@@ -1,0 +1,30 @@
+# The screens iOS launch images are made for: one line per screen size.
+#   kind  width  height  scale     (width and height in points, upright; scale: pixels per point)
+# render.sh makes a light and a dark image for each, upright and on its side
+# (public/launch/), and vite.config.js links each one from index.html for exactly that
+# screen. iOS only uses an image whose size matches the screen exactly; a device that isn't
+# listed gets iOS's plain launch screen instead, so a new screen size means a new line here
+# and running render.sh.
+
+iphone  375  667  2    # iPhone 8, SE (2nd and 3rd)
+iphone  414  736  3    # iPhone 8 Plus
+iphone  375  812  3    # iPhone X, XS, 11 Pro, 12 mini, 13 mini
+iphone  414  896  2    # iPhone XR, 11
+iphone  414  896  3    # iPhone XS Max, 11 Pro Max
+iphone  390  844  3    # iPhone 12, 13, 14, 16e and the 12 / 13 Pro
+iphone  428  926  3    # iPhone 12 / 13 Pro Max, 14 Plus
+iphone  393  852  3    # iPhone 14 Pro, 15, 15 Pro, 16
+iphone  430  932  3    # iPhone 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus
+iphone  402  874  3    # iPhone 16 Pro, 17, 17 Pro
+iphone  440  956  3    # iPhone 16 Pro Max, 17 Pro Max
+iphone  420  912  3    # iPhone Air
+
+ipad    768  1024  2   # iPad 9.7-inch, iPad mini (to the 5th)
+ipad    744  1133  2   # iPad mini 8.3-inch (6th, A17 Pro)
+ipad    810  1080  2   # iPad 10.2-inch
+ipad    820  1180  2   # iPad 10.9 / 11-inch, iPad Air 10.9 / 11-inch
+ipad    834  1112  2   # iPad Air 10.5-inch, iPad Pro 10.5-inch
+ipad    834  1194  2   # iPad Pro 11-inch (to the 4th)
+ipad    834  1210  2   # iPad Pro 11-inch (M4 and later)
+ipad    1024 1366  2   # iPad Pro 12.9-inch, iPad Air 13-inch
+ipad    1032 1376  2   # iPad Pro 13-inch (M4 and later)

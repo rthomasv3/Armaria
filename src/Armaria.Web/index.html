@@ -10,6 +10,12 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- iOS shows a launch screen while the installed app starts: the build adds one link
+         per screen size, way up and theme here (launchScreens in vite.config.js; the
+         images are in public/launch). Apple documents launch images for pages that say
+         they're web apps, so this says so, in its own spelling and the standard one. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#f4f4f5" />
     <script>
       // Set the theme before the page draws, so there's no flash of the wrong one:
