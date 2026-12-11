@@ -31,7 +31,9 @@ const tabTitle = computed(() => (route.meta.back ? pageTitle.value : null) ?? ro
 watch(
   () => session.isAdmin,
   (admin) => {
-    if (!admin && route.meta.admin) {
+    // Only someone still signed in: when the session ends, sign-in keeps this page as the
+    // one to come back to.
+    if (!admin && session.user && route.meta.admin) {
       router.replace({ name: 'settings' });
     }
   },

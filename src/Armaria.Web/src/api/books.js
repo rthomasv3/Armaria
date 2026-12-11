@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost, apiPut } from './client.js';
+import { apiDelete, apiGet, apiPost, apiPut, noLimit } from './client.js';
 
 // Browsing. `params` is the listing's scope, filters and order, all optional:
 //   libraryId | authorId | seriesId, q, genre, tag, sort, order, group
@@ -101,17 +101,17 @@ export function updateEdition(id, editionId, metadata) {
 // authors, publishedYear, publisher, isbn, coverPreviewUrl }] }. An ISBN wins over the
 // title and author.
 export function searchCandidates(id, { title, author, isbn }) {
-  return apiGet(`/api/books/v1/${id}/identify${queryString({ title, author, isbn })}`);
+  return apiGet(`/api/books/v1/${id}/identify${queryString({ title, author, isbn })}`, { timeout: noLimit });
 }
 
 // POST /api/books/v1/{id}/identify: applies a candidate to the edition.
 export function identify(id, editionId, editionKey, replaceCover) {
-  return apiPost(`/api/books/v1/${id}/identify`, { editionId, editionKey, replaceCover });
+  return apiPost(`/api/books/v1/${id}/identify`, { editionId, editionKey, replaceCover }, { timeout: noLimit });
 }
 
 // POST /api/books/v1/{id}/refresh: fetches the edition's matched record (or ISBN) again.
 export function refresh(id, editionId, replaceCover) {
-  return apiPost(`/api/books/v1/${id}/refresh`, { editionId, replaceCover });
+  return apiPost(`/api/books/v1/${id}/refresh`, { editionId, replaceCover }, { timeout: noLimit });
 }
 
 const editionPath = (id, editionId) => `/api/books/v1/${id}/editions/${editionId}`;
@@ -120,17 +120,17 @@ const editionPath = (id, editionId) => `/api/books/v1/${id}/editions/${editionId
 // embeddedCoverUrl, openLibrary: [{ coverId, fromEdition, previewUrl }],
 // openLibraryUnavailable }.
 export function listCovers(id, editionId) {
-  return apiGet(`${editionPath(id, editionId)}/covers`);
+  return apiGet(`${editionPath(id, editionId)}/covers`, { timeout: noLimit });
 }
 
 // PUT .../cover: source "embedded", or "openlibrary" with a coverId from listCovers.
 export function setCover(id, editionId, source, coverId) {
-  return apiPut(`${editionPath(id, editionId)}/cover`, { source, coverId });
+  return apiPut(`${editionPath(id, editionId)}/cover`, { source, coverId }, { timeout: noLimit });
 }
 
 // POST .../cover: the image itself (JPEG, PNG or WebP, up to 20 MB).
 export function uploadCover(id, editionId, file) {
-  return apiPost(`${editionPath(id, editionId)}/cover`, file);
+  return apiPost(`${editionPath(id, editionId)}/cover`, file, { timeout: noLimit });
 }
 
 // DELETE .../cover: back to the title placeholder.

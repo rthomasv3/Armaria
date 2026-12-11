@@ -1,8 +1,8 @@
-import { apiGet, apiPost } from './client.js';
+import { answerLimit, apiGet, apiPost } from './client.js';
 import { getDefaultDeviceName, getInstallId } from './device.js';
 
 // GET /api/setup/v1 -> { required }. `timeout` (ms): see apiGet.
-export async function isSetupRequired({ timeout = 0 } = {}) {
+export async function isSetupRequired({ timeout = answerLimit } = {}) {
   const body = await apiGet('/api/setup/v1', { timeout });
   return body.required;
 }

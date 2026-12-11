@@ -20,7 +20,7 @@ export class ApiError extends Error {
 }
 
 // Every request goes out through here. A request that never got an answer (no connection,
-// the server down, or no answer within the caller's time limit) becomes an ApiError with
+// the server down, or no answer within the time limit) becomes an ApiError with
 // status 0, so callers can tell "offline" from a refusal; an aborted request stays an
 // AbortError.
 async function send(path, init) {
@@ -71,7 +71,17 @@ async function failure(method, path, response) {
   );
 }
 
-// `timeout` (ms; 0 for none): how long to wait for the server to start answering.
+// How long a request waits for the server to start answering before it counts as
+// unreachable. A server that takes connections and never answers (hung, paused, behind a
+// proxy that waits) would otherwise leave a page loading for as long as the browser waits;
+// with the limit, pages show that the server can't be reached, the reader opens a
+// downloaded copy, and reading changes go to the queue. Long enough for a NAS waking its
+// disks. Not for requests that are slow by nature (`noLimit`): a file on its way up, and
+// what the server itself waits on other sites for (Identify, covers, Refresh).
+export const answerLimit = 20000;
+export const noLimit = 0;
+
+// `timeout` (ms; noLimit for none): how long to wait for the server to start answering.
 async function request(method, path, body, accept = 'application/json', keepalive = false, timeout = 0) {
   const options = { method, headers: { Accept: accept }, keepalive };
   if (body instanceof Blob) {
@@ -113,25 +123,26 @@ async function request(method, path, body, accept = 'application/json', keepaliv
   return accept === 'application/json' ? response.json() : response.text();
 }
 
-// `timeout` (ms): give up when the server hasn't started answering by then, as unreachable
-// (the first session check; everything else waits as long as the browser does).
-export function apiGet(path, { timeout = 0 } = {}) {
+// `timeout` (ms) on each of these: give up when the server hasn't started answering by
+// then, as unreachable. answerLimit unless the caller says otherwise (the first session
+// check waits less; `noLimit` for what's slow by nature).
+export function apiGet(path, { timeout = answerLimit } = {}) {
   return request('GET', path, undefined, 'application/json', false, timeout);
 }
 
 // For plain-text responses (log files).
 export function apiGetText(path) {
-  return request('GET', path, undefined, 'text/plain');
+  return request('GET', path, undefined, 'text/plain', false, answerLimit);
 }
 
-export function apiPost(path, body) {
-  return request('POST', path, body);
+export function apiPost(path, body, { timeout = answerLimit } = {}) {
+  return request('POST', path, body, 'application/json', false, timeout);
 }
 
 // keepalive: the request outlives the page (sent as the tab closes). The browser limits
 // such requests to small bodies (64 KB in all).
-export function apiPut(path, body, { keepalive = false } = {}) {
-  return request('PUT', path, body, 'application/json', keepalive);
+export function apiPut(path, body, { keepalive = false, timeout = answerLimit } = {}) {
+  return request('PUT', path, body, 'application/json', keepalive, timeout);
 }
 
 // A file as a Blob (a book for the reader). onProgress(fraction) is called as it arrives
@@ -173,6 +184,6 @@ export async function apiGetRange(path, start, end) {
   return { bytes, total: Number.isFinite(total) ? total : bytes.length, whole: response.status !== 206 };
 }
 
-export function apiDelete(path) {
-  return request('DELETE', path);
+export function apiDelete(path, { timeout = answerLimit } = {}) {
+  return request('DELETE', path, undefined, 'application/json', false, timeout);
 }

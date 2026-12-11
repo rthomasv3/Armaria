@@ -1,4 +1,4 @@
-import { ApiError, apiDelete, apiGet, apiPost } from './client.js';
+import { answerLimit, ApiError, apiDelete, apiGet, apiPost } from './client.js';
 import { getDefaultDeviceName, getInstallId } from './device.js';
 
 // Session: { id, user: { id, username, role }, device: { id, name, type }, expiresAt }
@@ -14,7 +14,7 @@ export function signIn(username, password) {
 }
 
 // GET /api/sessions/v1/current - null when not signed in. `timeout` (ms): see apiGet.
-export async function getCurrentSession({ timeout = 0 } = {}) {
+export async function getCurrentSession({ timeout = answerLimit } = {}) {
   try {
     return await apiGet('/api/sessions/v1/current', { timeout });
   } catch (e) {

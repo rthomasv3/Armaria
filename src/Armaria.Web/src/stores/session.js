@@ -62,13 +62,15 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   // Nobody is remembered: wait for the server.
+  // loadError stays through another try, so its message does (with a busy Try again), and
+  // goes once the server has answered.
   async function load() {
-    loadError.value = null;
     try {
       const current = await getCurrentSession({ timeout: firstCheckLimit });
       setupRequired.value = current ? false : await isSetupRequired({ timeout: firstCheckLimit });
       confirmed(current);
       loaded.value = true;
+      loadError.value = null;
     } catch (e) {
       loadError.value = e;
       throw e;

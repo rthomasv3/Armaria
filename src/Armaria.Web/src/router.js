@@ -6,16 +6,12 @@ import { followRouter } from './stores/trail.js';
 import { followOverlays } from './ui/backCloses.js';
 
 // With exactly one library there's nothing to pick: /libraries opens it (the navigation
-// does the same).
-async function onlyLibrary() {
+// does the same). Going by the list as it is: the page never waits on the server to open,
+// and when the list isn't there yet (a cold start on /libraries, or just signed in) the
+// page does this itself once it arrives (LibrariesPage).
+function onlyLibrary() {
   const libraries = useLibrariesStore();
-  try {
-    await libraries.ensureLoaded();
-  } catch {
-    // The page shows the error.
-    return true;
-  }
-  return libraries.only ? { name: 'library', params: { libraryId: libraries.only.id }, replace: true } : true;
+  return libraries.loaded && libraries.only ? { name: 'library', params: { libraryId: libraries.only.id }, replace: true } : true;
 }
 
 // Settings' admin tabs (Libraries, Users, Logs; meta.admin): anyone else lands on Settings

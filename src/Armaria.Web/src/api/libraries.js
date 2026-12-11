@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost, apiPut } from './client.js';
+import { apiDelete, apiGet, apiPost, apiPut, noLimit } from './client.js';
 
 // GET /api/libraries/v1 -> { libraries: [{ id, name, type, bookCount, coverUrls }] }
 export async function listLibraries() {
@@ -42,9 +42,10 @@ export function listFolders(path) {
   return apiGet(`/api/libraries/v1/folders${path ? `?path=${encodeURIComponent(path)}` : ''}`);
 }
 
-// Admin only. Removes the library from Armaria; files on disk are untouched.
+// Admin only. Removes the library from Armaria; files on disk are untouched. No time limit:
+// forgetting a big library's books takes the server a while.
 export function deleteLibrary(id) {
-  return apiDelete(`/api/libraries/v1/${id}`);
+  return apiDelete(`/api/libraries/v1/${id}`, { timeout: noLimit });
 }
 
 // GET /api/libraries/v1/{id}/facets -> { genres: [{ name, count }], tags: [{ name, count }] }

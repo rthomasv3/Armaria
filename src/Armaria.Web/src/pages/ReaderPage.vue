@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getBook } from '@/api/books.js';
+import { ApiError } from '@/api/client.js';
 import { numberLabel } from '@/api/comics.js';
 import { getProgress } from '@/api/progress.js';
 import BookReader from '@/components/reader/BookReader.vue';
@@ -11,9 +12,11 @@ import { bookFile, comicFile, pdfFile, readChoice } from '@/reader/bookFile.js';
 import { prepareFont } from '@/reader/readingFonts.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
 import { useReadingSettingsStore } from '@/stores/readingSettings.js';
+import { useSessionStore } from '@/stores/session.js';
 import Button from '@/ui/Button.vue';
 import EmptyState from '@/ui/EmptyState.vue';
 import ErrorState from '@/ui/ErrorState.vue';
+import Spinner from '@/ui/Spinner.vue';
 
 // The reader (/books/:bookId/read), outside the app shell. Which edition and file open:
 //   ?edition= (the book page's edition switcher) and ?file= (a format's own Read), else
@@ -25,10 +28,15 @@ import ErrorState from '@/ui/ErrorState.vue';
 // keeps its own.
 // The book, its progress and the file are all loaded before the reader starts, so it
 // opens at the server's place and nothing is written until that's known.
+// A downloaded book doesn't wait long for that: when the server hasn't answered within
+// `downloadedWait` (or is already known not to be answering), it opens from the device as
+// it does offline, at the place kept with it; what's read then goes to the progress queue.
+const downloadedWait = 3000;
 const route = useRoute();
 const router = useRouter();
 const downloads = useDownloadsStore();
 const readingSettings = useReadingSettingsStore();
+const session = useSessionStore();
 
 const book = ref(null);
 const progress = ref(null);
@@ -37,6 +45,8 @@ const failed = ref(null);
 const nothing = ref(false);
 const percent = ref(null);
 const retrying = ref(false);
+// Opening has taken a moment with nothing else to show yet: a spinner, never a blank screen.
+const slow = ref(false);
 
 usePageTitle(() => book.value?.title);
 
@@ -56,6 +66,24 @@ let loading = 0;
 // Large files show how much has arrived once loading takes a moment (never a blank
 // screen); small ones open before it would show.
 let percentTimer = 0;
+let slowTimer = 0;
+
+// The download of this book that can stand in for the server's answer: the one the address
+// asks for, or any when it asks for none.
+function downloadFor(bookId) {
+  const record = downloads.forBook(bookId);
+  const wanted = (asked, has) => !asked || String(asked) === String(has);
+  return record?.state === 'done' && wanted(route.query.edition, record.editionId) && wanted(route.query.file, record.fileId) ? record : null;
+}
+
+// `promise`, or an unreachable error once `ms` have passed without it.
+function within(promise, ms) {
+  let timer = 0;
+  const late = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new ApiError(0, 'unreachable', 'The server took too long to answer.')), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
 
 async function load() {
   const run = ++loading;
@@ -63,14 +91,22 @@ async function load() {
   nothing.value = false;
   source.value = null;
   percent.value = null;
+  slow.value = false;
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => (slow.value = true), 400);
   try {
     let loadedBook;
     let loadedProgress;
     pinned.value = null;
     try {
-      [loadedBook, loadedProgress] = await Promise.all([getBook(route.params.bookId), getProgress(route.params.bookId)]);
+      const asked = Promise.all([getBook(route.params.bookId), getProgress(route.params.bookId)]);
+      // Left behind when the wait ends first: its failure is nobody's to handle.
+      asked.catch(() => {});
+      await downloads.whenReady();
+      [loadedBook, loadedProgress] = downloadFor(route.params.bookId) ? await within(asked, session.offline ? 0 : downloadedWait) : await asked;
     } catch (error) {
-      // Offline (or the server down): a downloaded book opens from what was kept with it.
+      // Offline, the server down, or not answering: a downloaded book opens from what was
+      // kept with it.
       await downloads.whenReady();
       const record = downloads.forBook(route.params.bookId);
       if (!error.unreachable || record?.state !== 'done') {
@@ -132,6 +168,9 @@ async function load() {
     }
   } finally {
     clearTimeout(percentTimer);
+    if (run === loading) {
+      clearTimeout(slowTimer);
+    }
   }
 }
 
@@ -166,6 +205,7 @@ useLiveHints(async (hint) => {
 onBeforeUnmount(() => {
   loading++;
   clearTimeout(percentTimer);
+  clearTimeout(slowTimer);
 });
 
 // Back to where the reader was opened (usually the book page or Home); opened from a
@@ -213,5 +253,6 @@ function close() {
         <div class="h-full rounded-full bg-accent" :style="{ width: `${percent * 100}%` }" />
       </div>
     </div>
+    <Spinner v-else-if="slow" />
   </main>
 </template>

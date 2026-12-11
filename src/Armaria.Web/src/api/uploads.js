@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost, apiPut } from './client.js';
+import { apiDelete, apiGet, apiPost, apiPut, noLimit } from './client.js';
 
 // Adding a file to a library from the app, for users who may upload (`session.canUpload`).
 // A file is staged first, inside the library's folder: started, sent in pieces, previewed,
@@ -36,21 +36,21 @@ export function getUpload(id) {
 // the Upload, with `received` moved on. A piece that already arrived is fine to send again.
 // Problems: 'wrong-offset' (409: ask where it stands with getUpload), 'piece-too-large'.
 export function sendPiece(id, offset, piece) {
-  return apiPut(`/api/uploads/v1/${id}/content?offset=${offset}`, piece);
+  return apiPut(`/api/uploads/v1/${id}/content?offset=${offset}`, piece, { timeout: noLimit });
 }
 
 // POST /api/uploads/v1/{id}/preview - the Preview, once every piece has arrived. Without
 // fields: the file's own details. With them: the outcome for those. `bookId`: the file is
 // meant for that book, whose own name is used. The first call reads the whole file.
 export function previewUpload(id, { bookId = null, fields = null } = {}) {
-  return apiPost(`/api/uploads/v1/${id}/preview`, { bookId, fields });
+  return apiPost(`/api/uploads/v1/${id}/preview`, { bookId, fields }, { timeout: noLimit });
 }
 
 // POST /api/uploads/v1/{id}/add - adds it as the preview with the same fields says:
 // { bookId, editionId, title, path }. Problems: 'not-addable' and 'name-taken' (preview
 // again), 'library-not-writable' (the file is still uploaded; its message says why).
 export function addUpload(id, { bookId = null, fields = null } = {}) {
-  return apiPost(`/api/uploads/v1/${id}/add`, { bookId, fields });
+  return apiPost(`/api/uploads/v1/${id}/add`, { bookId, fields }, { timeout: noLimit });
 }
 
 // DELETE /api/uploads/v1/{id} - cancels it; the uploaded bytes are deleted.

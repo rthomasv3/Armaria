@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import IconLibrary from '~icons/lucide/library';
 import IconPlus from '~icons/lucide/plus';
 import LibraryDialog from '@/components/settings/LibraryDialog.vue';
@@ -17,9 +18,14 @@ import PageHeader from '@/ui/PageHeader.vue';
 
 // Every library the user can see, as cards that open its grid. Browse only: adding and
 // editing libraries is in Settings. With exactly one library the router opens it
-// instead (router.js), as the navigation does.
+// instead (router.js), as the navigation does; when the page opened before the list was
+// there (a cold start here, or just signed in) the router couldn't tell, so the page does
+// it once the list has arrived.
 const libraries = useLibrariesStore();
 const session = useSessionStore();
+const route = useRoute();
+const router = useRouter();
+const openedWithoutList = !libraries.loaded;
 // Admins add the first library from the empty state.
 const adding = ref(false);
 
@@ -33,6 +39,9 @@ async function load() {
   failed.value = null;
   try {
     await libraries.load();
+    if (openedWithoutList && libraries.only && route.name === 'libraries') {
+      router.replace({ name: 'library', params: { libraryId: libraries.only.id } });
+    }
   } catch (e) {
     failed.value = e;
   }
