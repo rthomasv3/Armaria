@@ -40,6 +40,7 @@ E-readers and reading apps can browse and download your books over OPDS. Your pl
 - A home page with what you're reading, the next book in a series and what's new. Browse by series, author or genre, and search everything.
 - Details and covers come from the files, and for books the gaps are filled in from Open Library. Anything can be corrected in the app.
 - New files are picked up on their own. Armaria never changes, moves or deletes your files.
+- Upload books and comics from the app. Armaria names them and puts them in the library's folder.
 
 **Devices and e-readers**
 
@@ -51,7 +52,7 @@ E-readers and reading apps can browse and download your books over OPDS. Your pl
 **Multiple users**
 
 - Each user signs in with their own account and keeps their own reading progress, bookmarks and statuses.
-- Everyone shares the same libraries. Admins add users and manage the libraries.
+- Admins add users, choose which libraries each one sees, and decide who can upload.
 
 ## Quick start
 
@@ -100,6 +101,7 @@ These steps get Armaria running on your home network, where you can read in any 
 - [HTTPS](docs/https.md): what a reverse proxy has to do, with Caddy, nginx, Cloudflare Tunnel and Tailscale. Needed for the phone app and offline reading.
 - [Phones and offline reading](docs/phones-and-offline.md): installing the app, downloading books, and what works without a connection.
 - [Libraries](docs/libraries.md): how to name and organize books and comics, and where their details come from.
+- [Users](docs/users.md): adding people, admins and users, uploading, and which libraries each user sees.
 - [E-readers](docs/e-readers.md): the OPDS catalog, progress sync with KOReader, and the status plugin.
 - [Backups and upgrades](docs/backups-and-upgrades.md): what to back up, how to restore, and which image tag to follow.
 

@@ -66,7 +66,7 @@ first. Pre-releases (like `1.3.0-rc.1`) only ever get their own tag. See
 | In the container | What it is |
 |---|---|
 | `/data` | Armaria's own data: the database, covers and logs. Back this up. |
-| `/library` | Your books and comics. Armaria never changes, moves or deletes them. |
+| `/library` | Your books and comics. Armaria never changes, moves or deletes them. It only adds files uploaded from the app. |
 
 **`/data` must be on a local disk, never a network share (SMB, NFS).** The database is
 SQLite, whose file locking doesn't work reliably over a network share, and its write-ahead
@@ -81,11 +81,12 @@ With rootless Podman, run it as `podman unshare chown -R 1654:1654 /srv/armaria-
 instead.
 
 **`/library` can be anywhere, including a NAS share.** Armaria never changes, moves or
-deletes your files. If you want that enforced, mount the library read-only by adding `:ro`
-(`./library:/library:ro`). The folder needs to be readable by uid 1654. You don't have to
-use `/library`: mount as many folders as you like, wherever you like, and point each
-library at its folder when you add it (step 4). How to name the files inside is in
-[Libraries](libraries.md).
+deletes your files, and only adds one when it's uploaded from the app. To rule that out too,
+mount the library read-only by adding `:ro` (`./library:/library:ro`); uploads are then
+refused. The folder needs to be readable by uid 1654, and writable by it to take uploads.
+You don't have to use `/library`: mount as many folders as you like, wherever you like, and
+point each library at its folder when you add it (step 4). How to name the files inside is
+in [Libraries](libraries.md).
 
 To use an SMB share as the library without mounting it on the host first, let Docker mount
 it. Put the user name and password in an `.env` file next to `compose.yaml` (`NAS_USER=...`,
@@ -126,7 +127,7 @@ With Podman the commands are `podman` and `podman compose`, in place of `docker`
 
 Open Armaria in a browser. The first page asks for a **setup code**, a username and a
 password: that becomes the admin account. You can add other people later in
-**Settings → Users**.
+**Settings → Users** (see [Users](users.md)).
 
 The setup code is in the server's log until the admin account exists:
 
@@ -272,5 +273,6 @@ In Armaria, add a Books library at `/library/Books` and a Comics library at
 - [Phones and offline reading](phones-and-offline.md): installing the app and downloading
   books.
 - [Libraries](libraries.md): how to name and organize books and comics.
+- [Users](users.md): adding people, and what each one can see and do.
 - [E-readers](e-readers.md): the catalog and progress sync in KOReader.
 - [Backups and upgrades](backups-and-upgrades.md).

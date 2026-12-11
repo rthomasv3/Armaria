@@ -142,6 +142,9 @@ same either way, so sync isn't affected.
 | CBZ (downloaded) | Exact page | Exact page |
 | MOBI | Close (by percentage) | Not sent: KOReader stays where it is |
 
+- **Only the libraries you can see.** The catalog lists the libraries your account can see
+  (see [Users](users.md#library-access)), and a place sent for a book in a library you no
+  longer see is ignored.
 - **Your place is in one file.** Sync matches the exact file, so formats don't share a
   place: if you read a book's EPUB in the web app and download its PDF to the e-reader,
   the e-reader starts from its own place, and what you read there replaces the EPUB's.

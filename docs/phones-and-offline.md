@@ -16,6 +16,9 @@ Open Armaria in your browser and use the browser's own install option:
 - **Android and computers:** in Chrome or Edge, the browser's **Install** option. Chrome's
   steps are in [Use web apps](https://support.google.com/chrome/answer/9658361).
 
+An app installed on an iPhone or iPad before Armaria 1.1.0 has no launch screen until it's
+removed from the home screen and added again.
+
 Where those options are changes from one version to the next, which is why this links to
 the makers' own pages.
 
@@ -70,6 +73,7 @@ wins.
 
 - **Downloads follow the library.** When a book's file changes on the server, the device
   gets the new one the next time it's connected. When a book is removed from the library,
-  its download is removed too.
+  its download is removed too. So are downloads from a library an admin stops sharing with
+  you. A device that's offline keeps them until it next connects.
 - **Downloads belong to the person signed in on that device.** Signing out removes them,
   after asking: "Sign out and remove your 4 downloaded books (1.2 GB) from this device?"

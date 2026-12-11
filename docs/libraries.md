@@ -4,8 +4,9 @@ A library is a folder and a type, **Books** or **Comics**. The type decides whic
 takes and how they're named. You can have as many libraries as you like (books on one
 share, comics on another, manga in a library of its own), but they can't overlap.
 
-Armaria never changes, moves or deletes the files in a library. Everything it learns goes
-in its own database, and editing a book in the app doesn't touch its files.
+Armaria never changes, moves or deletes the files in a library. The only thing it writes
+there is a file you upload from the app (see [Uploading](#uploading)). Everything it learns
+goes in its own database, and editing a book in the app doesn't touch its files.
 
 The naming rules below are strict, on purpose: Armaria doesn't guess at names that don't
 follow them. What happens to a file that doesn't follow them depends on the library:
@@ -77,6 +78,7 @@ is grouped:
   "Dune" and "Dune Messiah". Give each book its own folder instead.
 
 Moving such a file into a folder of its own later keeps the book and your place in it.
+Until then, **Add a file** in the app is refused for it, because no other file can join it.
 
 **Calibre libraries.** A Calibre library's folder can be used as a Books library as it is.
 Calibre names a book's folder `Title (123)` and its files `Title - Author`, so every file
@@ -220,6 +222,39 @@ comics up on its own, but **Identify**, **Edit metadata**, **Change cover** and 
 metadata** work on a volume the same way they do on a book. Open Library has some comics,
 so Identify is worth a try.
 
+## Uploading
+
+Books and comics can also be added from the app, one file at a time, up to 1 GB each. Who
+can upload is in [Users](users.md#uploading).
+
+- **Upload** on a library's page adds a file to that library.
+- **Add a file** on a book's page adds another format or edition of that book.
+
+Armaria reads the file and shows what it found, to correct if needed: the title and authors
+of a book, the series and number of a comic. It then names the file by the rules above and
+puts it in the library's folder, making the folders it needs:
+`Frank Herbert/Dune/Dune.epub`, `One Piece/One Piece v03.cbz`. You see the path before
+anything is added.
+
+- **A book that's already in the library:** the file joins it as another format, or as
+  another edition when you give it an edition name.
+- **The same file twice:** a file that's already in the library isn't added again.
+- **Files Armaria can't read** (see [Files that aren't imported](#files-that-arent-imported))
+  are refused, with the reason.
+- **Add a file needs a book in a folder of its own.** For a book whose file is loose, move
+  the file into a folder named like it and scan the library first. **Upload** on the
+  library's page adds a file with the same title as a separate book.
+
+The library's folder:
+
+- **It has to be writable.** A library mounted read-only can't take uploads: see
+  [Install](install.md).
+- **`.armaria-uploads`** is a folder Armaria makes in the library's folder to hold a file
+  while it's being uploaded. It clears it itself, and it never counts as part of the
+  library.
+- **An empty folder is refused** while the library has books, because its share is probably
+  not mounted. A new library's empty folder takes uploads.
+
 ## What happens when files change
 
 - **Moved or renamed:** a file is recognized by its content, so the book and your place in
@@ -238,7 +273,11 @@ so Identify is worth a try.
 - **Removed:** a book with no files left is hidden, and forgotten after 7 days unless a
   file comes back. A book that has lost one of several files stays, with that file shown
   as "Missing from disk". If a library's whole folder can't be reached or is empty (a
-  share that's offline or not mounted), nothing is marked missing.
+  share that's offline or not mounted), nothing is marked missing. When the folder is meant
+  to be empty, use **Force scan** in the library's menu in **Settings → Libraries**: its
+  books are then marked missing like any removed book. Forced by mistake on a share that's
+  away, they come back on the first scan after the share returns. A folder that isn't there
+  at all is still skipped.
 - **Changed in place** (same path, new contents): it's the same book, with the same
   progress. Its details aren't read again, so re-tagging a file in Calibre or ComicTagger
   doesn't change what Armaria shows. Use **Edit metadata** for that.

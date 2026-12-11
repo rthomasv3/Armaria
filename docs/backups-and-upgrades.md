@@ -10,8 +10,8 @@ Everything Armaria keeps is in its `/data` folder:
 | `covers/` | Cover images, including ones you chose or uploaded. The database points at them, so back them up together. |
 | `logs/` | Daily log files. Not needed to restore. |
 
-Your book and comic files aren't in `/data`. Armaria never changes them, so back them up
-however you already do.
+Your book and comic files aren't in `/data`. Armaria never changes them, and only adds
+ones uploaded from the app, so back them up however you already do.
 
 ## Making a backup
 
@@ -71,7 +71,8 @@ day.
    docker compose up -d
    ```
 
-The database is updated automatically when the new version starts.
+The database is updated automatically when the new version starts. The log says when that
+happened: "Database upgraded from schema version 1 to 4."
 
 **Which tag you use decides what `pull` gets:**
 
