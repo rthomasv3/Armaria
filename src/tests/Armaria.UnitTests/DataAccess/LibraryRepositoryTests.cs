@@ -106,6 +106,24 @@ public sealed class LibraryRepositoryTests
         Assert.NotNull(repository.Get(kept));
     }
 
+    [Fact]
+    public void HasFiles_CountsOnlyFilesThatAreThere_InThatLibrary()
+    {
+        using InMemoryDatabase db = new InMemoryDatabase();
+        LibraryRepository repository = new LibraryRepository(db.ConnectionManager);
+        long empty = repository.Add(new LibraryData { Name = "A", RootPath = "/a", Type = LibraryType.Books });
+        long gone = repository.Add(new LibraryData { Name = "B", RootPath = "/b", Type = LibraryType.Books });
+        long there = repository.Add(new LibraryData { Name = "C", RootPath = "/c", Type = LibraryType.Books });
+        Execute(db, $@"
+            INSERT INTO stored_file (id, library_id, relative_path, sha256, koreader_md5, size_bytes, modified_at, missing_since, created_at)
+                VALUES (1, {gone}, 'b.epub', 's', 'm', 1, 0, 500, 0), (2, {there}, 'c.epub', 's', 'm', 1, 0, NULL, 0),
+                    (3, {there}, 'd.epub', 's', 'm', 1, 0, 500, 0);");
+
+        Assert.False(repository.HasFiles(empty));
+        Assert.False(repository.HasFiles(gone));
+        Assert.True(repository.HasFiles(there));
+    }
+
     private static void Execute(InMemoryDatabase db, string sql)
     {
         using Microsoft.Data.Sqlite.SqliteConnection connection = db.ConnectionManager.CreateConnection();

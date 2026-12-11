@@ -1,11 +1,13 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import IconEllipsisVertical from '~icons/lucide/ellipsis-vertical';
+import IconFolderSync from '~icons/lucide/folder-sync';
 import IconLibrary from '~icons/lucide/library';
 import IconPencil from '~icons/lucide/pencil';
 import IconPlus from '~icons/lucide/plus';
 import IconTrash from '~icons/lucide/trash-2';
 import { getLibrary, getScanStatus, listLibraries, startScan } from '@/api/libraries.js';
+import ForceScanDialog from '@/components/settings/ForceScanDialog.vue';
 import LibraryDialog from '@/components/settings/LibraryDialog.vue';
 import RemoveLibraryDialog from '@/components/settings/RemoveLibraryDialog.vue';
 import { useLibrariesStore } from '@/stores/libraries.js';
@@ -19,16 +21,17 @@ import Menu from '@/ui/Menu.vue';
 import MenuItem from '@/ui/MenuItem.vue';
 
 // Settings -> Libraries (admins): each library with its folder, how its scans went and
-// how changes are noticed; Scan, Edit and Remove; Add library. Scan states arrive as
-// live-updates hints, so nothing polls: a hint refetches that library's status, a
-// finished scan the list's book counts, and a libraries hint (another admin, another
-// tab) or a reconnect everything.
+// how changes are noticed; Scan, Force scan (in the menu, after a confirmation), Edit and
+// Remove; Add library. Scan states arrive as live-updates hints, so nothing polls: a hint
+// refetches that library's status, a finished scan the list's book counts, and a libraries
+// hint (another admin, another tab) or a reconnect everything.
 const libraries = ref(null); // [{ id, name, type, bookCount, rootPath, scan }]
 const loading = ref(true);
 const error = ref(null);
 const adding = ref(false);
 const editing = ref(null);
 const removing = ref(null);
+const forcing = ref(null);
 const navLibraries = useLibrariesStore();
 const live = useLiveStore();
 
@@ -109,7 +112,7 @@ const countNames = [
 
 const skipped = {
   'root-missing': 'Skipped: the folder isn’t there (is the share mounted?). Nothing was marked missing.',
-  'root-empty': 'Skipped: the folder is empty (is the share mounted?). Nothing was marked missing.',
+  'root-empty': 'Skipped: the folder is empty (is the share mounted?). Nothing was marked missing. If it’s meant to be empty, use Force scan.',
   'listing-failed': 'Skipped: a folder couldn’t be listed. Nothing was marked missing.',
   cancelled: 'The last scan stopped when the server shut down.',
   error: 'The last scan failed. The log has the details.',
@@ -186,6 +189,7 @@ function summary(library) {
             <template #trigger>
               <IconButton :icon="IconEllipsisVertical" :label="`More for ${library.name}`" variant="secondary" />
             </template>
+            <MenuItem :icon="IconFolderSync" :disabled="library.scan.state !== 'idle'" @select="forcing = library">Force scan</MenuItem>
             <MenuItem :icon="IconPencil" @select="editing = library">Edit</MenuItem>
             <MenuItem :icon="IconTrash" danger @select="removing = library">Remove</MenuItem>
           </Menu>
@@ -199,6 +203,13 @@ function summary(library) {
       :library="editing"
       @update:open="(open) => !open && (editing = null)"
       @saved="changed"
+    />
+    <ForceScanDialog
+      v-if="forcing"
+      :open="forcing !== null"
+      :library="forcing"
+      @update:open="(open) => !open && (forcing = null)"
+      @started="(scan) => (forcing.scan = scan)"
     />
     <RemoveLibraryDialog
       v-if="removing"

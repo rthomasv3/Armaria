@@ -60,7 +60,7 @@ public sealed class UploadService : IUploadService
             string probe = Path.Combine(StagingFolder(library), $"check-{NewId()}.tmp");
             try
             {
-                RequireRoot(library);
+                LibraryFolder.RequireThere(_files, _libraries, library);
                 _files.WriteAllBytes(probe, Array.Empty<byte>());
                 _files.DeleteFile(probe);
                 check.Writable = true;
@@ -115,7 +115,7 @@ public sealed class UploadService : IUploadService
             };
             try
             {
-                RequireRoot(library);
+                LibraryFolder.RequireThere(_files, _libraries, library);
                 using (Stream created = _files.OpenAppend(upload.Path))
                 {
                     // Made empty: its first piece is appended by Append.
@@ -353,15 +353,6 @@ public sealed class UploadService : IUploadService
         catch (Exception e) when (WriteProblems.IsWriteFailure(e))
         {
             _log.Debug($"Couldn't delete the staged upload {upload.Path} ({e.Message}); the sweep will");
-        }
-    }
-
-    // A share that isn't mounted must not get a folder made in its place.
-    private void RequireRoot(LibraryData library)
-    {
-        if (!_files.DirectoryExists(library.RootPath))
-        {
-            throw new DirectoryNotFoundException($"The folder {library.RootPath} isn't there");
         }
     }
 

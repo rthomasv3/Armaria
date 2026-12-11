@@ -133,6 +133,14 @@ public sealed class UploadPlacementService : IUploadPlacementService
         bool moved = false;
         try
         {
+            // The move makes the book's folders, so first: the library's folder is still
+            // there, and so is the file waiting in it. Otherwise a share that went away
+            // since the upload would get folders made in its place.
+            LibraryFolder.RequireThere(_files, _libraries, library);
+            if (!_files.FileExists(upload.Path))
+            {
+                throw new FileNotFoundException($"The uploaded file {upload.Path} isn't there");
+            }
             _files.MoveFile(upload.Path, destination);
             moved = true;
         }

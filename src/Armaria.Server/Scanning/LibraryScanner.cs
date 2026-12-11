@@ -46,10 +46,10 @@ public sealed class LibraryScanner : ILibraryScanner
         _time = time;
     }
 
-    public ScanSummary Scan(LibraryData library, CancellationToken stopping)
+    public ScanSummary Scan(LibraryData library, CancellationToken stopping, bool force = false)
     {
         Stopwatch watch = Stopwatch.StartNew();
-        WalkResult walk = new LibraryWalker(_files).Walk(library.RootPath, library.Type);
+        WalkResult walk = new LibraryWalker(_files).Walk(library.RootPath, library.Type, allowEmpty: force);
         ScanSummary summary = new ScanSummary { Status = walk.Status };
         if (walk.Status == WalkStatus.Complete)
         {
@@ -81,7 +81,7 @@ public sealed class LibraryScanner : ILibraryScanner
             }
         }
         summary.DurationMs = watch.ElapsedMilliseconds;
-        LogSummary(library, summary);
+        LogSummary(library, summary, force);
         return summary;
     }
 
@@ -479,7 +479,7 @@ public sealed class LibraryScanner : ILibraryScanner
         return _time.GetUtcNow().ToUnixTimeMilliseconds();
     }
 
-    private void LogSummary(LibraryData library, ScanSummary s)
+    private void LogSummary(LibraryData library, ScanSummary s, bool force)
     {
         switch (s.Status)
         {
@@ -496,7 +496,7 @@ public sealed class LibraryScanner : ILibraryScanner
                 _log.Info($"Stopped scanning \"{library.Name}\" for shutdown after {s.Added} added; the next scan picks up the rest.");
                 break;
             default:
-                _log.Info($"Scanned \"{library.Name}\" in {s.DurationMs / 1000.0:0.0} s: {s.Added} added, {s.Changed} changed, "
+                _log.Info($"{(force ? "Force scanned" : "Scanned")} \"{library.Name}\" in {s.DurationMs / 1000.0:0.0} s: {s.Added} added, {s.Changed} changed, "
                     + $"{s.Moved} moved, {s.Regrouped} regrouped, {s.NowMissing} now missing, {s.Returned} back, "
                     + $"{s.RemovedMissing} missing over 7 days removed, {s.RemovedBooks} books removed, {s.Problems} new problems");
                 break;

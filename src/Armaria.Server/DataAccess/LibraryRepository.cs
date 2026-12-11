@@ -46,6 +46,15 @@ public sealed class LibraryRepository : ILibraryRepository
         return library;
     }
 
+    public bool HasFiles(long id)
+    {
+        using SqliteConnection connection = _connectionManager.CreateConnection();
+        using SqliteCommand select = connection.CreateCommand();
+        select.CommandText = "SELECT EXISTS (SELECT 1 FROM stored_file WHERE library_id = @id AND missing_since IS NULL)";
+        select.Parameters.AddWithValue("@id", id);
+        return (long)select.ExecuteScalar() != 0;
+    }
+
     public List<LibraryData> GetVisible(long userId)
     {
         List<LibraryData> libraries = new List<LibraryData>();

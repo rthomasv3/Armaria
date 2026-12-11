@@ -207,13 +207,15 @@ public static class LibraryEndpoints
     }
 
     // POST /api/libraries/v1/{id}/scan - the Scan button. Queues a scan (or a single
-    // follow-up when one is running) and answers right away.
-    public static IResult StartScan(long id, ILibraryService libraries, IScanQueue scans)
+    // follow-up when one is running) and answers right away. ?force=true is Force scan: an
+    // empty folder is taken as it is (every book marked missing), not skipped as a share
+    // that's away.
+    public static IResult StartScan(long id, ILibraryService libraries, IScanQueue scans, bool force = false)
     {
         IResult result = ApiProblems.NotFound();
         if (libraries.GetLibrary(id) != null)
         {
-            scans.Request(id, "Scan button");
+            scans.Request(id, force ? "Force scan" : "Scan button", force);
             result = Results.Accepted($"/api/libraries/v1/{id}/scan", ToScanResponse(scans.GetStatus(id)));
         }
         return result;

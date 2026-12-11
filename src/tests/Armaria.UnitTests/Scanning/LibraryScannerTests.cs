@@ -363,6 +363,63 @@ public sealed class LibraryScannerTests : IDisposable
         Assert.Contains(_log.Entries, e => e.Severity == LogSeverity.Warn && e.Message.StartsWith("Skipped scanning \"Books\""));
     }
 
+    // What a share that isn't mounted leaves: the folder, empty (or with only the uploads
+    // folder an upload attempt made on it).
+    [Fact]
+    public void EmptyRoot_ChangesNothing()
+    {
+        AddEpub("Dune/Dune.epub", "Dune");
+        _scanner.Scan(_library, System.Threading.CancellationToken.None);
+        _files.Files.Clear();
+        _files.Directories.Add(Root);
+        _files.Directories.Add(Root + "/.armaria-uploads");
+
+        ScanSummary summary = _scanner.Scan(_library, System.Threading.CancellationToken.None);
+
+        Assert.Equal(WalkStatus.RootEmpty, summary.Status);
+        Assert.Null(MissingSince("Dune/Dune.epub"));
+    }
+
+    [Fact]
+    public void EmptyRoot_Forced_MarksEverythingMissing_AndTheFilesComeBack()
+    {
+        AddEpub("Dune/Dune.epub", "Dune");
+        byte[] dune = _files.Files[Root + "/Dune/Dune.epub"];
+        _scanner.Scan(_library, System.Threading.CancellationToken.None);
+        _files.Files.Clear();
+        _files.Directories.Add(Root);
+
+        ScanSummary forced = _scanner.Scan(_library, System.Threading.CancellationToken.None, force: true);
+
+        Assert.Equal(WalkStatus.Complete, forced.Status);
+        Assert.Equal(1, forced.NowMissing);
+        Assert.NotNull(MissingSince("Dune/Dune.epub"));
+        Assert.Contains(_log.Entries, e => e.Message.StartsWith("Force scanned \"Books\""));
+
+        // Later scans of the still-empty folder are skipped again, so nothing is removed
+        // however long it stays empty; the book is back when its file is.
+        _time.Advance(TimeSpan.FromDays(30));
+        Assert.Equal(WalkStatus.RootEmpty, _scanner.Scan(_library, System.Threading.CancellationToken.None).Status);
+        _files.Files[Root + "/Dune/Dune.epub"] = dune;
+        ScanSummary back = _scanner.Scan(_library, System.Threading.CancellationToken.None);
+        Assert.Equal(1, back.Returned);
+        Assert.Equal(0, back.RemovedBooks);
+        Assert.Null(MissingSince("Dune/Dune.epub"));
+    }
+
+    [Fact]
+    public void MissingRoot_Forced_IsStillSkipped()
+    {
+        AddEpub("Dune/Dune.epub", "Dune");
+        _scanner.Scan(_library, System.Threading.CancellationToken.None);
+        _files.Files.Clear();
+
+        ScanSummary summary = _scanner.Scan(_library, System.Threading.CancellationToken.None, force: true);
+
+        Assert.Equal(WalkStatus.RootMissing, summary.Status);
+        Assert.Null(MissingSince("Dune/Dune.epub"));
+    }
+
     private void AddEpub(string relativePath, string title)
     {
         string opf = TestBooks.MinimalOpf.Replace("<dc:title>Test Book</dc:title>", $"<dc:title>{title}</dc:title>");

@@ -64,6 +64,23 @@ public sealed class ScanQueueTests
     }
 
     [Fact]
+    public void ForcedRequest_ForcesThatScanOnly()
+    {
+        _queue.Request(_manga, "test");
+        _queue.Request(_books, "test");
+        // Already queued: the scan that's waiting becomes the forced one.
+        _queue.Request(_books, "Force scan", force: true);
+        _queue.RunQueued(System.Threading.CancellationToken.None);
+
+        Assert.Equal(new[] { _manga, _books }, _scanner.Scanned);
+        Assert.Equal(new[] { _books }, _scanner.Forced);
+
+        _queue.Request(_books, "test");
+        _queue.RunQueued(System.Threading.CancellationToken.None);
+        Assert.Equal(new[] { _books }, _scanner.Forced);
+    }
+
+    [Fact]
     public void RepeatedRequests_ScanOnce_InOrder()
     {
         _queue.Request(_manga, "test");

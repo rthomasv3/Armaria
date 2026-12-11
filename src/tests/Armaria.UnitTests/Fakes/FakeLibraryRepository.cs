@@ -34,6 +34,14 @@ public sealed class FakeLibraryRepository : ILibraryRepository
         return Hidden.Contains((userId, id)) ? null : Get(id);
     }
 
+    // Libraries with files on record.
+    public HashSet<long> WithFiles { get; } = new HashSet<long>();
+
+    public bool HasFiles(long id)
+    {
+        return WithFiles.Contains(id);
+    }
+
     public long Add(LibraryData library)
     {
         library.Id = _nextId++;

@@ -13,9 +13,16 @@ public sealed class FakeLibraryScanner : ILibraryScanner
     public Action<LibraryData> During { get; set; }
     public bool Throw { get; set; }
 
-    public ScanSummary Scan(LibraryData library, System.Threading.CancellationToken stopping)
+    // The scans that were forced, by library.
+    public List<long> Forced { get; } = new List<long>();
+
+    public ScanSummary Scan(LibraryData library, System.Threading.CancellationToken stopping, bool force = false)
     {
         Scanned.Add(library.Id);
+        if (force)
+        {
+            Forced.Add(library.Id);
+        }
         During?.Invoke(library);
         if (Throw)
         {

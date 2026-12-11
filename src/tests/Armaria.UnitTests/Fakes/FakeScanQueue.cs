@@ -10,9 +10,16 @@ public sealed class FakeScanQueue : IScanQueue
     public List<string> AllRequests { get; } = new List<string>();
     public LibraryScanStatus Status { get; set; } = new LibraryScanStatus();
 
-    public void Request(long libraryId, string reason)
+    // The libraries a forced scan was asked for.
+    public List<long> Forced { get; } = new List<long>();
+
+    public void Request(long libraryId, string reason, bool force = false)
     {
         Requests.Add((libraryId, reason));
+        if (force)
+        {
+            Forced.Add(libraryId);
+        }
     }
 
     public void RequestAll(string reason)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Scanning.Models;
+using Armaria.Server.Services;
 using Armaria.Server.Storage;
 using Armaria.Server.Storage.Abstractions;
 
@@ -12,7 +13,8 @@ namespace Armaria.Server.Scanning;
 // modified times only; nothing is opened. In a Comics library a file in a folder shape the
 // convention doesn't allow (too deep, Series/Vol 01/Extras/) is listed as unsupported, so it's
 // logged and never imported. Any folder that can't be listed fails the whole
-// walk, so a flaky share never makes books look missing.
+// walk, so a flaky share never makes books look missing; so does a root that isn't there or
+// is empty (LibraryFolder.IsEmpty), which is what a share that isn't mounted leaves.
 public sealed class LibraryWalker
 {
     private readonly IFileSystem _files;
@@ -22,7 +24,8 @@ public sealed class LibraryWalker
         _files = files;
     }
 
-    public WalkResult Walk(string root, LibraryType type = LibraryType.Books)
+    // allowEmpty: an empty root is walked like any other (a forced scan), finding nothing.
+    public WalkResult Walk(string root, LibraryType type = LibraryType.Books, bool allowEmpty = false)
     {
         WalkResult result = new WalkResult();
         if (!_files.DirectoryExists(root))
@@ -33,7 +36,7 @@ public sealed class LibraryWalker
         {
             try
             {
-                if (IsEmpty(root))
+                if (!allowEmpty && LibraryFolder.IsEmpty(_files, root))
                 {
                     result.Status = WalkStatus.RootEmpty;
                 }
@@ -52,11 +55,6 @@ public sealed class LibraryWalker
             }
         }
         return result;
-    }
-
-    private bool IsEmpty(string root)
-    {
-        return _files.ListFiles(root).Count == 0 && _files.ListDirectories(root).Count == 0;
     }
 
     // Iterative, so deep trees can't overflow the stack.

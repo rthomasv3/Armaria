@@ -17,6 +17,8 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
 {
     private readonly object _lock = new object();
     private readonly List<long> _queued = new List<long>();
+    // The queued libraries whose scan is a forced one.
+    private readonly HashSet<long> _forced = new HashSet<long>();
     private readonly Dictionary<long, LastScan> _lastScans = new Dictionary<long, LastScan>();
     private readonly SemaphoreSlim _wake = new SemaphoreSlim(0);
     private readonly ILibraryRepository _libraries;
@@ -45,7 +47,7 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
         _time = time;
     }
 
-    public void Request(long libraryId, string reason)
+    public void Request(long libraryId, string reason, bool force = false)
     {
         bool added = false;
         lock (_lock)
@@ -54,6 +56,10 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
             {
                 _queued.Add(libraryId);
                 added = true;
+            }
+            if (force)
+            {
+                _forced.Add(libraryId);
             }
         }
         if (added)
@@ -90,12 +96,12 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
     // retry of failed ones). The background loop calls this; tests call it directly.
     public void RunQueued(CancellationToken stopping)
     {
-        long? next = TakeNext(stopping);
+        long? next = TakeNext(stopping, out bool force);
         bool scanned = next != null;
         while (next != null)
         {
-            RunOne(next.Value, stopping);
-            next = TakeNext(stopping);
+            RunOne(next.Value, force, stopping);
+            next = TakeNext(stopping, out force);
         }
         if (scanned && !stopping.IsCancellationRequested)
         {
@@ -136,15 +142,17 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
         }
     }
 
-    private long? TakeNext(CancellationToken stopping)
+    private long? TakeNext(CancellationToken stopping, out bool force)
     {
         long? next = null;
+        force = false;
         lock (_lock)
         {
             if (!stopping.IsCancellationRequested && _queued.Count > 0)
             {
                 next = _queued[0];
                 _queued.RemoveAt(0);
+                force = _forced.Remove(next.Value);
             }
             _scanning = next;
         }
@@ -157,7 +165,7 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
 
     // The library is read fresh, so a rename or new root since it was queued counts, and a
     // deleted library is simply skipped. A scan that throws is logged, never fatal.
-    private void RunOne(long libraryId, CancellationToken stopping)
+    private void RunOne(long libraryId, bool force, CancellationToken stopping)
     {
         LastScan last = new LastScan { StartedAt = Now() };
         bool ran = false;
@@ -168,7 +176,7 @@ public sealed class ScanQueue : BackgroundService, IScanQueue
             {
                 ran = true;
                 _uploads.Sweep(library);
-                last.Summary = _scanner.Scan(library, stopping);
+                last.Summary = _scanner.Scan(library, stopping, force);
             }
         }
         catch (Exception e) when (e is not OutOfMemoryException)

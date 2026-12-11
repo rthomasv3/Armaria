@@ -1127,6 +1127,50 @@ public sealed class UploadPlacementServiceTests : IDisposable
         Assert.Equal(new[] { "Dune: Standard [epub]" }, BookLayout());
     }
 
+    // The library's share went away after the upload: its mount point is there and empty,
+    // and nothing may be made on it.
+    [Fact]
+    public void Add_WhenTheLibrarysFolderHasGoneEmpty_WritesNothing()
+    {
+        AddFile(_books, "Emma/Emma.epub", Epub("Emma", null));
+        Scan(_books);
+        string id = Upload(_books, "dune.epub", Epub("Dune", null));
+        Preview(id);
+        _files.Files.Clear();
+
+        UploadAddResult failed = _service.Add(_ada, id, null, null);
+
+        Assert.Equal(UploadAddStatus.NotWritable, failed.Status);
+        Assert.Equal(Armaria.Server.Storage.WriteProblem.Empty, failed.Problem);
+        Assert.Empty(_files.Files);
+        Assert.Equal(1, Number("SELECT COUNT(*) FROM stored_file"));
+    }
+
+    [Fact]
+    public void Add_WhenTheLibrarysFolderOrTheUploadIsGone_SaysItCantBeReached()
+    {
+        string id = Upload(_books, "dune.epub", Epub("Dune", null));
+        string staged = Preview(id).Upload.Path;
+        byte[] bytes = _files.Files[staged];
+
+        // The staged file is gone though the folder is there (a new library's share came
+        // back without it).
+        _files.Files.Clear();
+        UploadAddResult noFile = _service.Add(_ada, id, null, null);
+        Assert.Equal(UploadAddStatus.NotWritable, noFile.Status);
+        Assert.Equal(Armaria.Server.Storage.WriteProblem.Missing, noFile.Problem);
+
+        // The whole folder is gone.
+        _files.Directories.Remove(BooksRoot);
+        UploadAddResult noFolder = _service.Add(_ada, id, null, null);
+        Assert.Equal(Armaria.Server.Storage.WriteProblem.Missing, noFolder.Problem);
+        Assert.Empty(_files.Files);
+
+        _files.Directories.Add(BooksRoot);
+        _files.Files[staged] = bytes;
+        Assert.Equal(UploadAddStatus.Added, _service.Add(_ada, id, null, null).Status);
+    }
+
     [Fact]
     public void Add_WhenItCantBeRecorded_TheFileGoesBackToStaging()
     {

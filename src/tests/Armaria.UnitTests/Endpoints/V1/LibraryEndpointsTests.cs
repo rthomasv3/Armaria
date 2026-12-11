@@ -165,6 +165,21 @@ public sealed class LibraryEndpointsTests
         Assert.Equal("queued", accepted.Value.State);
         Assert.Null(accepted.Value.LastScan);
         Assert.Equal(new[] { (3L, "Scan button") }, scans.Requests);
+        Assert.Empty(scans.Forced);
+    }
+
+    [Fact]
+    public void StartScan_Forced_QueuesAForcedScan()
+    {
+        FakeLibraryService libraries = new FakeLibraryService();
+        libraries.Libraries.Add(new LibraryData { Id = 3, Name = "Books", RootPath = "/b", Type = LibraryType.Books });
+        FakeScanQueue scans = new FakeScanQueue { Status = new LibraryScanStatus { State = ScanState.Queued } };
+
+        IResult result = LibraryEndpoints.StartScan(3, libraries, scans, force: true);
+
+        Assert.IsType<Accepted<ScanStatusResponse>>(result);
+        Assert.Equal(new[] { (3L, "Force scan") }, scans.Requests);
+        Assert.Equal(new[] { 3L }, scans.Forced);
     }
 
     [Fact]

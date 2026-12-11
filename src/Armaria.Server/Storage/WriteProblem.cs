@@ -11,5 +11,8 @@ public enum WriteProblem
     Full,
     // The folder isn't there: a share that's offline or not mounted.
     Missing,
+    // The folder is empty although the library has files on record: most likely a share
+    // that isn't mounted.
+    Empty,
     Other,
 }

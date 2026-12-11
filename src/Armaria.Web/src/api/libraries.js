@@ -30,8 +30,10 @@ export function getScanStatus(id) {
 }
 
 // Admin only. POST /api/libraries/v1/{id}/scan: the Scan button (202, the same body).
-export function startScan(id) {
-  return apiPost(`/api/libraries/v1/${id}/scan`);
+// `force` (?force=true) is Force scan: an empty folder is taken as it is, so every book is
+// marked missing, where a scan otherwise skips it as a share that isn't mounted.
+export function startScan(id, { force = false } = {}) {
+  return apiPost(`/api/libraries/v1/${id}/scan${force ? '?force=true' : ''}`);
 }
 
 // Admin only. GET /api/libraries/v1/folders?path= -> { path, parent (null at the top),

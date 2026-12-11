@@ -96,6 +96,44 @@ public sealed class UploadServiceTests
         Assert.Empty(_files.Files);
     }
 
+    // What a share that isn't mounted leaves is its mount point: there, and empty. With
+    // files on record for the library, nothing is written to it.
+    [Fact]
+    public void Check_EmptyFolderOfALibraryWithFiles_WritesNothing()
+    {
+        _libraries.WithFiles.Add(_books);
+
+        UploadCheck check = _service.Check(_ada, _books);
+
+        Assert.False(check.Writable);
+        Assert.Equal(WriteProblem.Empty, check.Problem);
+        Assert.Empty(_files.Files);
+        Assert.Contains(_log.Entries, e => e.Message.Contains("is empty, but the library has files on record"));
+
+        // The uploads folder left by an earlier try doesn't make it look mounted.
+        _files.Directories.Add(Staging);
+        Assert.Equal(WriteProblem.Empty, _service.Check(_ada, _books).Problem);
+        Assert.Equal(UploadStatus.NotWritable, _service.Start(_ada, 1, _books, "dune.epub", 10).Status);
+        Assert.Empty(_files.Files);
+
+        // With anything of the library's in it, it's the real folder.
+        _files.WriteAllBytes(Root + "/Dune/Dune.epub", new byte[1]);
+        Assert.True(_service.Check(_ada, _books).Writable);
+    }
+
+    // A new library starts with an empty folder and nothing on record: uploads fill it.
+    [Fact]
+    public void Check_And_Start_EmptyFolderOfANewLibrary_Work()
+    {
+        Assert.True(_service.Check(_ada, _books).Writable);
+
+        UploadResult started = _service.Start(_ada, 1, _books, "dune.epub", 10);
+
+        Assert.Equal(UploadStatus.Success, started.Status);
+        // Now only the uploads folder is in it: still a new library's folder.
+        Assert.True(_service.Check(_ada, _books).Writable);
+    }
+
     [Fact]
     public void Start_MakesAnEmptyStagedFileInTheLibrary()
     {

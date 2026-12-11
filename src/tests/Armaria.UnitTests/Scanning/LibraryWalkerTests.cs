@@ -66,6 +66,38 @@ public sealed class LibraryWalkerTests
         Assert.Equal(WalkStatus.RootEmpty, new LibraryWalker(_files).Walk(Root).Status);
     }
 
+    // Armaria's own uploads folder is never part of the library: a share that isn't mounted
+    // still looks empty after an upload was tried on it.
+    [Fact]
+    public void RootWithOnlyTheUploadsFolder_IsRootEmpty()
+    {
+        Add(".armaria-uploads/0123.part");
+
+        Assert.Equal(WalkStatus.RootEmpty, new LibraryWalker(_files).Walk(Root).Status);
+
+        _files.Files.Clear();
+        _files.Directories.Add(Root);
+        _files.Directories.Add(Root + "/.armaria-uploads");
+        Assert.Equal(WalkStatus.RootEmpty, new LibraryWalker(_files).Walk(Root).Status);
+
+        _files.Directories.Add(Root + "/.other");
+        Assert.Equal(WalkStatus.Complete, new LibraryWalker(_files).Walk(Root).Status);
+    }
+
+    [Fact]
+    public void EmptyRoot_Allowed_IsCompleteWithNothingFound()
+    {
+        _files.Directories.Add(Root);
+
+        WalkResult result = new LibraryWalker(_files).Walk(Root, allowEmpty: true);
+
+        Assert.Equal(WalkStatus.Complete, result.Status);
+        Assert.Empty(result.Files);
+        // A root that isn't there stays skipped.
+        _files.Directories.Clear();
+        Assert.Equal(WalkStatus.RootMissing, new LibraryWalker(_files).Walk(Root, allowEmpty: true).Status);
+    }
+
     [Fact]
     public void RootWithOnlyIgnoredFiles_IsCompleteWithNothingFound()
     {

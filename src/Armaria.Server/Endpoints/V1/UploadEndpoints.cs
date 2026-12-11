@@ -309,6 +309,9 @@ public static class UploadEndpoints
             case WriteProblem.Missing:
                 code = "missing";
                 break;
+            case WriteProblem.Empty:
+                code = "empty";
+                break;
             default:
                 code = "failed";
                 break;
@@ -334,6 +337,10 @@ public static class UploadEndpoints
                 break;
             case WriteProblem.Missing:
                 message = "Its folder can’t be reached right now.";
+                break;
+            case WriteProblem.Empty:
+                message = "Its folder is empty, but the library has books, so its share may not be mounted. "
+                    + "Whoever runs this server can check that, or force a scan if the folder is meant to be empty.";
                 break;
             default:
                 message = "Its folder couldn’t be written to. The server’s log says why.";

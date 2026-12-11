@@ -18,6 +18,9 @@ public interface ILibraryRepository
     // Null when no library has this id, or this user can't see it.
     LibraryData GetVisible(long id, long userId);
 
+    // Whether any file of the library is on record as there (not missing).
+    bool HasFiles(long id);
+
     // Inserts the library and returns its new id (also set on the passed object).
     // CreatedAt defaults to now when left at 0.
     long Add(LibraryData library);

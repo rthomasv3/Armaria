@@ -19,7 +19,11 @@ public static class WriteProblems
     public static WriteProblem Of(Exception exception)
     {
         WriteProblem problem = WriteProblem.Other;
-        if (exception is UnauthorizedAccessException)
+        if (exception is EmptyLibraryFolderException)
+        {
+            problem = WriteProblem.Empty;
+        }
+        else if (exception is UnauthorizedAccessException)
         {
             problem = WriteProblem.NotAllowed;
         }
