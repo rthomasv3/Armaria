@@ -9,6 +9,28 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.1.0 - 2026-12-11
+
+- **Uploads:** add books and comics from the web app, from a library's page or a book's
+  page. Armaria names and places the file by its own naming rules. Admins can always
+  upload; other users need **Can upload** turned on in **Settings → Users**.
+- **Library access:** admins choose which libraries each user sees, in **Settings →
+  Users**. A hidden library doesn't exist for that user in the app, search, the OPDS
+  catalog or KOReader sync.
+- **Launch screen:** the installed app on iPhone and iPad shows a launch screen, light or
+  dark with the device. An app installed before 1.1.0 gets it after being removed from the
+  home screen and added again.
+- **Start-up:** the app opens faster, and no longer waits indefinitely on a slow or
+  unresponsive server.
+- **Force scan:** scans a library even when its folder is empty, from the library's menu in
+  **Settings → Libraries**.
+- **Fixed:** a downloaded book could open offline at an older place than where reading
+  online had got to.
+- **Minor fixes and polish.**
+
+**Upgrading:** the database is upgraded on the first start and 1.0.0 can't open it
+afterwards. Back up `/data` first if you might want to go back.
+
 ## 1.1.0-rc.2 - 2026-12-11
 
 The second release candidate for 1.1.0: fixes for the issues found while testing rc.1. The
