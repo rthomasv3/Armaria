@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue';
+import { getBook } from '@/api/books.js';
+import { names, useLiveHints } from '@/composables/useLiveHints.js';
 import { useBookActionsStore } from '@/stores/bookActions.js';
 import { toast } from '@/ui/toast.js';
 import ChangeCoverDialog from './ChangeCoverDialog.vue';
@@ -38,6 +40,25 @@ const open = computed({
       }
     }
   },
+});
+
+// The book was removed, or it's in a library this user no longer sees, while a dialog is
+// open on it: the dialog closes, saying why, since it shows the book's details and could
+// save nothing. Asked when a hint says the book was removed or that anything may have
+// changed; a server that doesn't answer changes nothing.
+useLiveHints(async (hint) => {
+  const shown = actions.dialog;
+  if (shown && (hint.type === 'libraries' || hint.type === 'reconnected' || (hint.type === 'books' && names(hint.removed, [shown.bookId])))) {
+    try {
+      await getBook(shown.bookId);
+    } catch (error) {
+      if (error.status === 404 && actions.dialog === shown) {
+        savedKind = null;
+        actions.close();
+        toast('This book isn’t here any more');
+      }
+    }
+  }
 });
 </script>
 

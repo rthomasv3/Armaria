@@ -318,6 +318,15 @@ async function add() {
   }
 }
 
+// The library was removed, or taken from this user, while the dialog is open: it closes,
+// saying why (what was sent is deleted, as on any close).
+watch(library, (now, before) => {
+  if (before && !now && libraries.loaded && open.value) {
+    open.value = false;
+    toast('This library isn’t here any more');
+  }
+});
+
 watch(open, (value) => {
   if (!value) {
     attempt += 1;
