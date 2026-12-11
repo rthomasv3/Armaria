@@ -17,6 +17,8 @@ import { useLibrariesStore } from './libraries.js';
 //     from search (markJump; search isn't going deeper), the page gets its natural trail:
 //     its parents, which the page reports once it has its data (setParents);
 //   - Back / Forward bring back the trail that entry had.
+// The trails name what whoever was signed in could see, so they're all forgotten when the
+// signed-in user changes (clear, from App.vue).
 // Titles come from the route's meta.title, or from the page once its data is there
 // (setTitle, through usePageTitle).
 export const useTrailStore = defineStore('trail', () => {
@@ -68,7 +70,15 @@ export const useTrailStore = defineStore('trail', () => {
     }
   }
 
-  return { steps, deeper, current, previous, section, entries, show, setTitle, setParents, setPosition: (p) => (position = p) };
+  // Forgets every trail: the one on screen and each history entry's. The next page gets
+  // its natural trail, as on a cold start.
+  function clear() {
+    entries.clear();
+    steps.value = [];
+    natural = false;
+  }
+
+  return { steps, deeper, current, previous, section, entries, show, setTitle, setParents, clear, setPosition: (p) => (position = p) };
 });
 
 const libraryStep = (library) => ({ key: `/libraries/${library.id}`, to: `/libraries/${library.id}`, title: library.name });

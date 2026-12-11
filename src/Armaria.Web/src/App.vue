@@ -9,6 +9,7 @@ import { useLibrariesStore } from '@/stores/libraries.js';
 import { useLiveStore } from '@/stores/live.js';
 import { useProgressQueueStore } from '@/stores/progressQueue.js';
 import { useSessionStore } from '@/stores/session.js';
+import { useTrailStore } from '@/stores/trail.js';
 import ErrorState from '@/ui/ErrorState.vue';
 import Spinner from '@/ui/Spinner.vue';
 import UiProvider from '@/ui/UiProvider.vue';
@@ -48,11 +49,17 @@ const live = useLiveStore();
 const downloads = useDownloadsStore();
 const queue = useProgressQueueStore();
 const libraries = useLibrariesStore();
+const trail = useTrailStore();
 watch(
   () => session.user?.id,
-  (userId) => {
+  (userId, before) => {
     // What pages kept for Back belongs to whoever was signed in.
     forgetKept();
+    // So do the header's trails, which name what they could see. Forgotten as that user
+    // goes, not as the next one arrives: by then the trail may be the new user's first.
+    if (before) {
+      trail.clear();
+    }
     if (userId) {
       live.start();
       downloads.start(userId);
