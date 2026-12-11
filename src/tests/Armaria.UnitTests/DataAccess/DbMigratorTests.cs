@@ -13,9 +13,11 @@ public sealed class DbMigratorTests
         using SqliteConnection connection = Open();
         List<int> ran = new List<int>();
 
-        bool created = new DbMigrator().Add(new Step(2, ran)).Add(new Step(1, ran)).Run(connection);
+        MigrationResult result = new DbMigrator().Add(new Step(2, ran)).Add(new Step(1, ran)).Run(connection);
 
-        Assert.True(created);
+        Assert.True(result.Created);
+        Assert.Equal((0, 2), (result.FoundVersion, result.ReachedVersion));
+        Assert.Equal("Database created at schema version 2.", result.Summary());
         Assert.Equal(new[] { 1, 2 }, ran);
         Assert.Equal(2, Version(connection));
     }
@@ -27,11 +29,13 @@ public sealed class DbMigratorTests
         new DbMigrator().Add(new Step(1, new List<int>())).Run(connection);
         List<int> ran = new List<int>();
 
-        bool created = new DbMigrator().Add(new Step(1, ran)).Add(new Step(2, ran)).Run(connection);
+        MigrationResult result = new DbMigrator().Add(new Step(1, ran)).Add(new Step(2, ran)).Add(new Step(4, ran)).Run(connection);
 
-        Assert.False(created);
-        Assert.Equal(new[] { 2 }, ran);
-        Assert.Equal(2, Version(connection));
+        Assert.False(result.Created);
+        Assert.Equal((1, 4), (result.FoundVersion, result.ReachedVersion));
+        Assert.Equal("Database upgraded from schema version 1 to 4.", result.Summary());
+        Assert.Equal(new[] { 2, 4 }, ran);
+        Assert.Equal(4, Version(connection));
     }
 
     [Fact]
@@ -41,9 +45,12 @@ public sealed class DbMigratorTests
         new DbMigrator().Add(new Step(1, new List<int>())).Run(connection);
         List<int> ran = new List<int>();
 
-        new DbMigrator().Add(new Step(1, ran)).Run(connection);
+        MigrationResult result = new DbMigrator().Add(new Step(1, ran)).Run(connection);
 
         Assert.Empty(ran);
+        Assert.Equal((1, 1), (result.FoundVersion, result.ReachedVersion));
+        // An ordinary start: nothing to say.
+        Assert.Null(result.Summary());
         Assert.Equal(1, Version(connection));
     }
 

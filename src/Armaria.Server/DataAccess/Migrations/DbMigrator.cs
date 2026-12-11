@@ -17,8 +17,8 @@ public sealed class DbMigrator
         return this;
     }
 
-    // Returns true when the schema was built from nothing.
-    public bool Run(SqliteConnection connection)
+    // Returns the version the database was at (0: a new one) and the version it's at now.
+    public MigrationResult Run(SqliteConnection connection)
     {
         if (connection.State != ConnectionState.Open)
         {
@@ -27,7 +27,7 @@ public sealed class DbMigrator
 
         EnsureVersionTable(connection);
         int current = GetCurrentVersion(connection);
-        bool created = current == 0;
+        int reached = current;
 
         _migrations.Sort((a, b) => a.Version.CompareTo(b.Version));
         int newest = _migrations.Count == 0 ? 0 : _migrations[_migrations.Count - 1].Version;
@@ -49,10 +49,11 @@ public sealed class DbMigrator
                 update.ExecuteNonQuery();
 
                 transaction.Commit();
+                reached = migration.Version;
             }
         }
 
-        return created;
+        return new MigrationResult(current, reached);
     }
 
     private static void EnsureVersionTable(SqliteConnection connection)

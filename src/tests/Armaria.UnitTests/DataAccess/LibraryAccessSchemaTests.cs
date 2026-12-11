@@ -21,7 +21,7 @@ public sealed class LibraryAccessSchemaTests
         {
             migrator.Add(migration);
         }
-        bool created = migrator.Run(connection);
+        bool created = migrator.Run(connection).Created;
 
         Assert.False(created);
         Assert.Equal(2L, Scalar(connection, "SELECT COUNT(*) FROM app_user WHERE all_libraries = 1"));

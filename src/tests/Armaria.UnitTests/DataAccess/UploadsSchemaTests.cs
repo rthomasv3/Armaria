@@ -15,7 +15,7 @@ public sealed class UploadsSchemaTests
         new DbMigrator().Add(new Db001_CoreSchema()).Run(connection);
         Seed(connection);
 
-        bool created = new DbMigrator().Add(new Db001_CoreSchema()).Add(new Db002_Uploads()).Run(connection);
+        bool created = new DbMigrator().Add(new Db001_CoreSchema()).Add(new Db002_Uploads()).Run(connection).Created;
 
         Assert.False(created);
         Assert.Equal(2L, Scalar(connection, "SELECT version FROM schema_version"));

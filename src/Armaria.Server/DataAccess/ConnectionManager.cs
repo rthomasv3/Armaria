@@ -13,8 +13,9 @@ public sealed class ConnectionManager
 
     public string ConnectionString { get; private set; }
 
-    // Returns true when this call created the schema (an empty database).
-    public bool Open(string databasePath, IReadOnlyList<IMigration> migrations)
+    // Returns what the migrations did: the schema version found (0: an empty database,
+    // whose schema this call created) and the version it's at now.
+    public MigrationResult Open(string databasePath, IReadOnlyList<IMigration> migrations)
     {
         SqliteConnectionStringBuilder builder = new SqliteConnectionStringBuilder
         {
@@ -82,7 +83,7 @@ public sealed class ConnectionManager
         ConnectionString = null;
     }
 
-    private static bool Migrate(SqliteConnection connection, IReadOnlyList<IMigration> migrations)
+    private static MigrationResult Migrate(SqliteConnection connection, IReadOnlyList<IMigration> migrations)
     {
         DbMigrator migrator = new DbMigrator();
         foreach (IMigration migration in migrations)

@@ -20,7 +20,7 @@ public sealed class NoPrivateEditionsSchemaTests
         {
             migrator.Add(migration);
         }
-        bool created = migrator.Run(connection);
+        bool created = migrator.Run(connection).Created;
 
         Assert.False(created);
         Assert.Equal(0L, Scalar(connection, "SELECT COUNT(*) FROM pragma_table_info('edition') WHERE name = 'private_to_user_id'"));

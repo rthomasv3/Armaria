@@ -34,7 +34,12 @@ internal static class Program
 
             // Fail fast on a broken database: a crash loop in Docker is the visible error.
             ConnectionManager connectionManager = new ConnectionManager();
-            connectionManager.Open(config.DatabasePath, MigrationSet.All());
+            string schemaChange = connectionManager.Open(config.DatabasePath, MigrationSet.All()).Summary();
+            if (schemaChange != null)
+            {
+                // A new database, or an upgrade: worth a line when someone reports a problem.
+                log.Info(schemaChange);
+            }
 
             ServerApp.Create(config, connectionManager, log, args).Run();
         }
