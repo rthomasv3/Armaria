@@ -10,7 +10,7 @@ public sealed class UploadPlan
     // Which case this is, for the app: new-book, another-format, another-edition,
     // separate-book, new-series, new-in-series, one-shot, special (Add); needs-title,
     // needs-series, needs-number, needs-edition, name-taken, name-unusable (Ask);
-    // duplicate, cant-add (Stop).
+    // duplicate, cant-add, loose-book, another-book (Stop).
     public string Code { get; set; }
     // The line itself ("Another format of Dune") and an optional second sentence.
     public string Title { get; set; }

@@ -28,7 +28,9 @@ import { toast } from '@/ui/toast.js';
 // "Add to library". Closing the dialog, or choosing another file, deletes what was sent.
 //
 // With `request.book` ("Add a file" on a book's page) the file is for that book: no
-// library to choose, and the book's name is shown instead of fields.
+// library to choose, and the book's name is shown instead of fields. The first check also
+// asks whether that book can take a file (one whose file is loose can't), and the server
+// never adds the file as, or to, another book.
 const props = defineProps({
   // { libraryId, book: null | { id, title }, edition: null | a name to start with }
   request: { type: Object, required: true },
@@ -112,9 +114,10 @@ async function check() {
   step.value = 'checking';
   blocked.value = null;
   try {
-    const result = await checkLibrary(libraryId.value);
+    const result = await checkLibrary(libraryId.value, book.value?.id ?? null);
     if (mine === attempt) {
-      blocked.value = result.writable ? null : { title: `Armaria can’t add files to ${library.value?.name ?? 'this library'}`, message: result.message };
+      const title = result.reason === 'loose-book' ? 'Can’t be added to this book' : `Armaria can’t add files to ${library.value?.name ?? 'this library'}`;
+      blocked.value = result.writable ? null : { title, message: result.message };
       step.value = result.writable ? 'pick' : 'blocked';
     }
   } catch (e) {

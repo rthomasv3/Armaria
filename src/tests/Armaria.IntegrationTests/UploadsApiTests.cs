@@ -63,6 +63,32 @@ public sealed class UploadsApiTests
             HttpStatusCode.NotFound, "not-found");
     }
 
+    [Fact]
+    public async Task Check_ForABook_SaysWhenItsFileIsLoose_BeforeAnythingIsWritten()
+    {
+        using ServerFixture server = new ServerFixture();
+        (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
+        string root = Path.Combine(server.LibraryRoot, "Books");
+        SampleFiles.Epub(Path.Combine(root, "Frank Herbert", "Dune", "Dune.epub"), new SampleFiles.Book { Title = "Dune", Author = "Frank Herbert" });
+        SampleFiles.Epub(Path.Combine(root, "Neuromancer.epub"), new SampleFiles.Book { Title = "Neuromancer", Author = "William Gibson" });
+        long library = await AddLibrary(server, "Books", "books");
+        await WaitForScan(server, library);
+        long dune = Scalar(server, "SELECT id FROM book WHERE title = 'Dune'");
+        long neuromancer = Scalar(server, "SELECT id FROM book WHERE title = 'Neuromancer'");
+
+        JsonElement loose = await ReadJson(await server.Client.PostAsJsonAsync("/api/uploads/v1/check", new { libraryId = library, bookId = neuromancer }, Cancel));
+
+        Assert.False(loose.GetProperty("writable").GetBoolean());
+        Assert.Equal("loose-book", loose.GetProperty("reason").GetString());
+        Assert.Contains("Move the file to Neuromancer/Neuromancer.epub", loose.GetProperty("message").GetString());
+        Assert.False(Directory.Exists(Path.Combine(root, Staging)));
+
+        JsonElement own = await ReadJson(await server.Client.PostAsJsonAsync("/api/uploads/v1/check", new { libraryId = library, bookId = dune }, Cancel));
+        Assert.True(own.GetProperty("writable").GetBoolean());
+        await AssertProblem(await server.Client.PostAsJsonAsync("/api/uploads/v1/check", new { libraryId = library, bookId = 999 }, Cancel),
+            HttpStatusCode.NotFound, "not-found");
+    }
+
     // A folder the server's user may read but not write, as a share can be. (A folder mounted
     // read-only answers "read-only" the same way; a test can't mount one.)
     [Fact]

@@ -20,6 +20,10 @@ public interface IUploadPlacementService
     // When the move fails the file stays staged, so Add can be tried again.
     UploadAddResult Add(UserData user, string id, long? bookId, UploadFields fields);
 
+    // "Add a file" on a book, before anything is sent: whether that book can take a file.
+    // A Books library's book whose file isn't in a folder of its own can't.
+    UploadBookCheck CheckBook(UserData user, long libraryId, long bookId);
+
     // The file's own cover, small; null when it has none, or before the first Preview.
     UploadCover GetCover(UserData user, string id);
 }

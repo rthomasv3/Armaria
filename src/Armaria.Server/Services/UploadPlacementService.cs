@@ -123,6 +123,18 @@ public sealed class UploadPlacementService : IUploadPlacementService
         return _uploads.Get(user, id)?.Cover;
     }
 
+    public UploadBookCheck CheckBook(UserData user, long libraryId, long bookId)
+    {
+        LibraryData library = _libraries.GetVisible(libraryId, user.Id);
+        UploadMatchBookData book = library == null ? null : _matches.GetBook(bookId);
+        bool found = book != null && book.LibraryId == library.Id && UsedFiles(book).Count > 0;
+        return new UploadBookCheck
+        {
+            Found = found,
+            Problem = found && library.Type == LibraryType.Books && OwnFolder(book) == null ? LooseBookDetail(book) : null,
+        };
+    }
+
     // The gate is held. Moves the file to its planned path, then records it.
     private void Place(UserData user, UploadPreview preview, UploadAddResult result)
     {
@@ -514,8 +526,34 @@ public sealed class UploadPlacementService : IUploadPlacementService
             {
                 plan = PlanBook(library, read, fields, fixedBook);
             }
+            // Meant for one book: never added as, or to, another.
+            if (fixedBook != null && plan.Outcome == UploadOutcome.Add && plan.BookId != fixedBook.Id)
+            {
+                plan = NotThisBook("another-book",
+                    $"Armaria’s naming rules would make this file a different book, not part of {fixedBook.Title}. "
+                    + "To add it that way, use Upload on the library’s page.");
+            }
         }
         return plan;
+    }
+
+    private static UploadPlan NotThisBook(string code, string detail)
+    {
+        return new UploadPlan { Outcome = UploadOutcome.Stop, Code = code, Title = "Can’t be added to this book", Detail = detail };
+    }
+
+    // A file joins a book by sitting in the folder named after it, so a book whose file is
+    // loose can't be given another. Names the folder that would do: one of its own, where
+    // the file is now.
+    private static string LooseBookDetail(UploadMatchBookData book)
+    {
+        string path = UsedFiles(book)[0].RelativePath;
+        string name = FileName(path);
+        string parent = FolderOf(path);
+        string own = (parent.Length == 0 ? "" : parent + "/") + FileClassifier.WithoutExtension(name) + "/" + name;
+        return $"{book.Title} can’t take another format or edition, because its file isn’t in a folder of its own. "
+            + $"Move the file to {own} and scan the library; the book and your place in it are kept. "
+            + "To add a file as a separate book, use Upload on the library’s page.";
     }
 
     private static UploadPlan CantAdd(FileRead read)
@@ -567,7 +605,11 @@ public sealed class UploadPlacementService : IUploadPlacementService
             fields.Series = new List<SeriesEdit>();
         }
 
-        if (fields.Title.Length == 0)
+        if (fixedBook != null && OwnFolder(fixedBook) == null)
+        {
+            plan = NotThisBook("loose-book", LooseBookDetail(fixedBook));
+        }
+        else if (fields.Title.Length == 0)
         {
             plan = Ask("needs-title", "Give the book a title", null);
         }

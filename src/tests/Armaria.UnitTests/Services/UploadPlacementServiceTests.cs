@@ -490,9 +490,58 @@ public sealed class UploadPlacementServiceTests : IDisposable
 
         UploadPreview loose = Preview(Upload(_books, "scan.pdf", TestPdfs.Pdf(2, "Scanned document")), null, neuromancer);
 
+        // A loose file can't be joined by another, and a second Neuromancer isn't what was asked for.
         Assert.Equal("Neuromancer", loose.Fields.Title);
-        Assert.Equal("separate-book", loose.Plan.Code);
-        Assert.Equal("William Gibson/Neuromancer/Neuromancer.pdf", loose.Plan.RelativePath);
+        Assert.Equal(UploadOutcome.Stop, loose.Plan.Outcome);
+        Assert.Equal("loose-book", loose.Plan.Code);
+        Assert.Equal("Can’t be added to this book", loose.Plan.Title);
+        Assert.Equal("Neuromancer can’t take another format or edition, because its file isn’t in a folder of its own. "
+            + "Move the file to Loose/Neuromancer/Neuromancer.epub and scan the library; the book and your place in it are kept. "
+            + "To add a file as a separate book, use Upload on the library’s page.", loose.Plan.Detail);
+        Assert.Null(loose.Plan.BookId);
+    }
+
+    [Fact]
+    public void CheckBook_SaysWhetherTheBookCanTakeAFile()
+    {
+        AddFile(_books, "Frank Herbert/Dune/Dune.epub", Epub("Dune", "Frank Herbert"));
+        AddFile(_books, "Neuromancer.epub", Epub("Neuromancer", "William Gibson"));
+        AddFile(_comics, "Rocket to the Moon.cbz", Cbz(null));
+        Scan(_books);
+        Scan(_comics);
+        long dune = Number("SELECT id FROM book WHERE title = 'Dune'");
+        long neuromancer = Number("SELECT id FROM book WHERE title = 'Neuromancer'");
+        long rocket = Number($"SELECT id FROM book WHERE library_id = {_comics.Id}");
+
+        UploadBookCheck own = _service.CheckBook(_ada, _books.Id, dune);
+        UploadBookCheck loose = _service.CheckBook(_ada, _books.Id, neuromancer);
+        // A loose comic is joined by its series and number, wherever its file is.
+        UploadBookCheck comic = _service.CheckBook(_ada, _comics.Id, rocket);
+
+        Assert.Equal((true, null), (own.Found, own.Problem));
+        Assert.True(loose.Found);
+        Assert.Contains("Move the file to Neuromancer/Neuromancer.epub and scan the library", loose.Problem);
+        Assert.Equal((true, null), (comic.Found, comic.Problem));
+        Assert.False(_service.CheckBook(_ada, _comics.Id, dune).Found);
+        Assert.False(_service.CheckBook(_ada, _books.Id, 999).Found);
+        Assert.False(_service.CheckBook(_ada, 999, dune).Found);
+    }
+
+    [Fact]
+    public void AFileMeantForAComic_ThatItsOwnDetailsMakeADifferentBook_IsStopped()
+    {
+        AddFile(_comics, "Berserk/Berserk.pdf", TestPdfs.Pdf(1));
+        Scan(_comics);
+        long special = Number("SELECT id FROM book");
+
+        // Named like the Special's file, but its ComicInfo gives it a number: volume 3 to any scan.
+        UploadPreview preview = Preview(Upload(_comics, "x.cbz", Cbz("<Series>Berserk</Series><Volume>3</Volume>")), null, special);
+
+        Assert.Equal(UploadOutcome.Stop, preview.Plan.Outcome);
+        Assert.Equal("another-book", preview.Plan.Code);
+        Assert.Equal("Can’t be added to this book", preview.Plan.Title);
+        Assert.Equal("Armaria’s naming rules would make this file a different book, not part of Berserk. "
+            + "To add it that way, use Upload on the library’s page.", preview.Plan.Detail);
     }
 
     [Fact]
@@ -981,6 +1030,25 @@ public sealed class UploadPlacementServiceTests : IDisposable
         Assert.Equal(layout, BookLayout());
         AssertAScanChangesNothing(_books);
         Assert.Equal(layout, BookLayout());
+    }
+
+    [Fact]
+    public void Add_AFileMeantForALooseBook_IsRefused_AndNothingIsMade()
+    {
+        AddFile(_books, "Loose/Neuromancer.epub", Epub("Neuromancer", "William Gibson"));
+        Scan(_books);
+        long bookId = Number("SELECT id FROM book");
+        string id = Upload(_books, "scan.pdf", TestPdfs.Pdf(1, "Scanned document"));
+        List<string> before = _files.Files.Keys.OrderBy(path => path, StringComparer.Ordinal).ToList();
+
+        UploadAddResult added = _service.Add(_ada, id, bookId, null);
+
+        Assert.Equal(UploadAddStatus.NotAddable, added.Status);
+        Assert.Equal("loose-book", added.Preview.Plan.Code);
+        Assert.Equal(before, _files.Files.Keys.OrderBy(path => path, StringComparer.Ordinal).ToList());
+        Assert.Equal(new[] { "Neuromancer: Standard [epub]" }, BookLayout());
+        // Still uploaded: without the book, it's a book of its own.
+        Assert.Equal("new-book", Preview(id).Plan.Code);
     }
 
     [Fact]

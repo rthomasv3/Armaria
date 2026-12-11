@@ -31,19 +31,35 @@ public static class UploadEndpoints
         group.MapPost("/{id}/add", AddUpload);
     }
 
-    // POST /api/uploads/v1/check {libraryId} - whether the library's folder can be written to
-    // right now, tried with a real write. 200 either way: {writable, reason, message}.
-    public static IResult CheckLibrary(CheckUploadRequest request, IUploadService uploads, CurrentSession current)
+    // POST /api/uploads/v1/check {libraryId, bookId?} - whether the library's folder can be
+    // written to right now, tried with a real write. With bookId ("Add a file" on a book),
+    // first whether that book can take a file at all. 200 either way: {writable, reason,
+    // message}.
+    public static IResult CheckLibrary(CheckUploadRequest request, IUploadService uploads, IUploadPlacementService placement,
+        CurrentSession current)
     {
-        UploadCheck check = uploads.Check(current.User, request.LibraryId);
-        IResult result = !check.Found
-            ? ApiProblems.NotFound()
-            : Results.Ok(new UploadCheckResponse
-            {
-                Writable = check.Writable,
-                Reason = check.Writable ? null : ReasonCode(check.Problem),
-                Message = check.Writable ? null : ReasonMessage(check.Problem),
-            });
+        IResult result;
+        UploadBookCheck book = request.BookId == null ? null : placement.CheckBook(current.User, request.LibraryId, request.BookId.Value);
+        if (book != null && !book.Found)
+        {
+            result = ApiProblems.NotFound();
+        }
+        else if (book?.Problem != null)
+        {
+            result = Results.Ok(new UploadCheckResponse { Writable = false, Reason = "loose-book", Message = book.Problem });
+        }
+        else
+        {
+            UploadCheck check = uploads.Check(current.User, request.LibraryId);
+            result = !check.Found
+                ? ApiProblems.NotFound()
+                : Results.Ok(new UploadCheckResponse
+                {
+                    Writable = check.Writable,
+                    Reason = check.Writable ? null : ReasonCode(check.Problem),
+                    Message = check.Writable ? null : ReasonMessage(check.Problem),
+                });
+        }
         return result;
     }
 

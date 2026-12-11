@@ -15,9 +15,11 @@ import { apiDelete, apiGet, apiPost, apiPut, noLimit } from './client.js';
 //   book ({ id, title }: the book it joins, or the one that already has this very file) }
 
 // POST /api/uploads/v1/check - whether files can be added to the library right now, tried
-// with a real write: { writable, reason, message (for the person uploading) }.
-export function checkLibrary(libraryId) {
-  return apiPost('/api/uploads/v1/check', { libraryId });
+// with a real write: { writable, reason, message (for the person uploading) }. With bookId
+// ("Add a file" on a book), also whether that book can take a file: reason 'loose-book'
+// when its file isn't in a folder of its own.
+export function checkLibrary(libraryId, bookId = null) {
+  return apiPost('/api/uploads/v1/check', { libraryId, bookId });
 }
 
 // POST /api/uploads/v1 - the new Upload. Problems, each with a message to show:
