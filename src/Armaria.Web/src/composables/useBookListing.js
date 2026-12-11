@@ -95,12 +95,14 @@ export function useBookListing(params, source = bookSource) {
       if (JSON.stringify(params.value) !== key) {
         return;
       }
+      // A first response always has its total; none would break the grid, so it's taken as 0.
+      const count = first.total ?? 0;
       const listing = {
         params: value,
-        total: first.total,
+        total: count,
         groups: grouped ? grouped.groups : null,
         // Shallow: each slot is watched (a book arriving redraws its card), not each book.
-        books: shallowReactive(new Array(first.total)),
+        books: shallowReactive(new Array(count)),
         loaded: new Set([0]),
         pending: new Set(),
       };
@@ -192,7 +194,7 @@ export function useBookListing(params, source = bookSource) {
       if (request !== reloads || JSON.stringify(params.value) !== key) {
         return;
       }
-      const total = bodies[0].total;
+      const total = bodies[0].total ?? 0;
       const listing = {
         params: value,
         total,

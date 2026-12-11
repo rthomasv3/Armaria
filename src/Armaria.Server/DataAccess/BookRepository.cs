@@ -44,6 +44,8 @@ public sealed class BookRepository : IBookRepository
         string seriesName = SeriesName(connection, query.SeriesId, query.UserId);
         if (query.SeriesId != null && seriesName == null)
         {
+            // No such series for this user: no books, and like any first page it says so.
+            page.Total = query.Offset == 0 ? 0 : null;
             return page;
         }
 

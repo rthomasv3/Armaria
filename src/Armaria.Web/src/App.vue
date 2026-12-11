@@ -9,7 +9,7 @@ import { useLibrariesStore } from '@/stores/libraries.js';
 import { useLiveStore } from '@/stores/live.js';
 import { useProgressQueueStore } from '@/stores/progressQueue.js';
 import { useSessionStore } from '@/stores/session.js';
-import { useTrailStore } from '@/stores/trail.js';
+import { forgetTrails, useTrailStore } from '@/stores/trail.js';
 import ErrorState from '@/ui/ErrorState.vue';
 import Spinner from '@/ui/Spinner.vue';
 import UiProvider from '@/ui/UiProvider.vue';
@@ -86,6 +86,19 @@ live.subscribe((hint) => {
     }
   }
 });
+
+// A library this user could see is gone from the list (removed, or taken from them): the
+// header's trails may name it and what was in it, so they're forgotten, and the page on
+// screen starts again from its natural trail. Watching the list, not the hints: a phone
+// gets 'reconnected' every time the app comes back to the front, mostly with nothing changed.
+watch(
+  () => libraries.libraries,
+  (now, before) => {
+    if (libraries.loaded && before.some((was) => !now.some((library) => library.id === was.id))) {
+      forgetTrails();
+    }
+  },
+);
 
 // The server didn't answer the first session check: say so, and try again on request.
 const retrying = ref(false);

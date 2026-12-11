@@ -137,6 +137,10 @@ public sealed class LibraryAccessApiTests
             Assert.Equal(await forNone.Content.ReadAsStringAsync(Cancel), await forHidden.Content.ReadAsStringAsync(Cancel));
         }
         Assert.Equal(HttpStatusCode.NotFound, (await s.Reader.GetAsync($"/api/series/v1/{hidden}", Cancel)).StatusCode);
+        // Its listing is an empty one with a count, as a grid that's open on it expects.
+        JsonElement none = await GetJson(s.Reader, $"/api/books/v1?seriesId={hidden}");
+        Assert.Equal(0, none.GetProperty("total").GetInt32());
+        Assert.Equal(0, none.GetProperty("books").GetArrayLength());
 
         // Their own series has their one book, spelled their way; nothing says OPEN SAGA.
         JsonElement mine = await GetJson(s.Reader, $"/api/series/v1/{theirs}");

@@ -107,6 +107,21 @@ public sealed class BookBrowseTests
     }
 
     [Fact]
+    public void ListPage_OfASeriesThatIsntThere_IsEmptyWithACount()
+    {
+        using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
+        BookRepository books = new BookRepository(db.ConnectionManager);
+
+        BookPageData first = books.ListPage(new BookQuery { UserId = 1, SeriesId = 999, Limit = 2 });
+        BookPageData later = books.ListPage(new BookQuery { UserId = 1, SeriesId = 999, Offset = 2, Limit = 2 });
+
+        Assert.Equal(0, first.Total);
+        Assert.Empty(first.Books);
+        Assert.Null(later.Total);
+    }
+
+    [Fact]
     public void GroupedBySeries_GroupsInNameOrderWithNoneLast_BooksInSeriesOrder()
     {
         using InMemoryDatabase db = new InMemoryDatabase();

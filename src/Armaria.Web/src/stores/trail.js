@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { useLibrariesStore } from './libraries.js';
 
 // The trail: where you are and the steps that led there, one per
@@ -18,7 +18,8 @@ import { useLibrariesStore } from './libraries.js';
 //     its parents, which the page reports once it has its data (setParents);
 //   - Back / Forward bring back the trail that entry had.
 // The trails name what whoever was signed in could see, so they're all forgotten when the
-// signed-in user changes (clear, from App.vue).
+// signed-in user changes (clear, from App.vue), and when a library they could see is gone
+// (forgetTrails, from App.vue): the page on screen then starts again from its natural trail.
 // Titles come from the route's meta.title, or from the page once its data is there
 // (setTitle, through usePageTitle).
 export const useTrailStore = defineStore('trail', () => {
@@ -27,6 +28,9 @@ export const useTrailStore = defineStore('trail', () => {
   let natural = false;
   let position = null;
   const entries = new Map();
+  // Goes up when the trail on screen was started again: pages report their name and
+  // parents once more (usePageTitle).
+  const restarts = ref(0);
 
   const deeper = computed(() => steps.value.length > 1);
   const current = computed(() => steps.value.at(-1) ?? null);
@@ -70,6 +74,15 @@ export const useTrailStore = defineStore('trail', () => {
     }
   }
 
+  // The page with this path has no parents to report any more (what it showed is gone):
+  // a natural trail goes back to how it started.
+  function dropParents(key) {
+    const last = steps.value.at(-1);
+    if (natural && last?.key === key && steps.value.length > 1) {
+      show([librariesRoot(), last], true);
+    }
+  }
+
   // Forgets every trail: the one on screen and each history entry's. The next page gets
   // its natural trail, as on a cold start.
   function clear() {
@@ -78,7 +91,29 @@ export const useTrailStore = defineStore('trail', () => {
     natural = false;
   }
 
-  return { steps, deeper, current, previous, section, entries, show, setTitle, setParents, clear, setPosition: (p) => (position = p) };
+  // Forgets every trail, and gives the page on screen this one to start again from.
+  function restart(next, isNatural) {
+    entries.clear();
+    show(next, isNatural);
+    restarts.value += 1;
+  }
+
+  return {
+    steps,
+    deeper,
+    current,
+    previous,
+    section,
+    entries,
+    restarts,
+    show,
+    setTitle,
+    setParents,
+    dropParents,
+    clear,
+    restart,
+    setPosition: (p) => (position = p),
+  };
 });
 
 const libraryStep = (library) => ({ key: `/libraries/${library.id}`, to: `/libraries/${library.id}`, title: library.name });
@@ -102,6 +137,20 @@ export function libraryParents(libraryId) {
 let popped = false;
 let jumping = false;
 let lastPosition = null;
+let followed = null;
+
+// Forgets every trail, as clear does, without leaving the page on screen bare: it gets the
+// trail it would have after a refresh (its fixed or natural one), and names itself again.
+export function forgetTrails() {
+  const trail = useTrailStore();
+  const route = followed?.currentRoute.value;
+  if (!route?.meta.shell) {
+    trail.clear();
+    return;
+  }
+  const fixed = fixedTrail(followed, route);
+  trail.restart(fixed ?? [librariesRoot(), { key: route.path, to: route.fullPath, title: route.meta.title ?? '' }], !fixed);
+}
 
 // The next navigation is a jump (a search result): the page gets its natural trail.
 export function markJump() {
@@ -110,6 +159,7 @@ export function markJump() {
 
 // Keeps the trail as the router moves (call once, with the router).
 export function followRouter(router) {
+  followed = router;
   router.options.history.listen(() => {
     popped = true;
   });

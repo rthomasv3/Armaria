@@ -11,6 +11,7 @@ import { useTrailStore } from '@/stores/trail.js';
 //
 // `parents` (a getter of trail steps, e.g. libraryParents(id) and the series): where the
 // page sits, for when it's reached with no trail to go on (a link, a refresh, search).
+// When it has none again (the page's data is gone), a natural trail loses them.
 export function usePageTitle(title, { parents } = {}) {
   const trail = useTrailStore();
   // The route as it is when the data arrives: a page reused for another book (the next
@@ -39,14 +40,32 @@ export function usePageTitle(title, { parents } = {}) {
   if (parents) {
     watch(
       parents,
-      (steps) => {
+      (steps, before) => {
         if (steps) {
           trail.setParents(route.path, steps);
+        } else if (before) {
+          // What the page showed is gone: so are the steps that led to it.
+          trail.dropParents(route.path);
         }
       },
       { immediate: true },
     );
   }
+  // The trail was started again (a library this user could see is gone): what the page
+  // still has, it reports again.
+  watch(
+    () => trail.restarts,
+    () => {
+      const value = title();
+      if (value) {
+        trail.setTitle(route.path, value);
+      }
+      const steps = parents?.();
+      if (steps) {
+        trail.setParents(route.path, steps);
+      }
+    },
+  );
   onBeforeUnmount(() => {
     if (mine === null || document.title === mine) {
       document.title = 'Armaria';
