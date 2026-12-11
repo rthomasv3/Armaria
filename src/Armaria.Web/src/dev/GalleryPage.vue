@@ -1108,7 +1108,7 @@ function retry() {
       <Section title="File drop">
         <template #aside>One file, dropped or chosen (the upload dialog); a check running first and a reason it can't be used take its place at the same height</template>
         <div class="grid max-w-5xl gap-4 md:grid-cols-3">
-          <FileDrop label="Drop a book here" hint="EPUB, AZW3, MOBI or PDF, up to 1 GB" @pick="(file) => act(`Picked ${file.name}`)" />
+          <FileDrop label="Drop a book here" hint="EPUB, AZW3, MOBI or PDF, up to 1 GB" @pick="(file) => act(`Picked ${file.name}`)" @several="act('Several dropped')" />
           <FileDrop busy="Checking this library’s folder…" />
           <FileDrop :problem="{ title: 'Armaria can’t add files to Archive', message: 'Its folder is read-only. Whoever runs this server can change that where the folder is mounted.' }" />
         </div>

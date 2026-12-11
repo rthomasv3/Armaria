@@ -370,6 +370,7 @@ check();
           :busy="step === 'checking' ? 'Checking this library’s folder…' : null"
           :problem="step === 'blocked' ? blocked : null"
           @pick="pick"
+          @several="error = 'One file at a time. Drop them one by one.'"
         />
       </template>
 

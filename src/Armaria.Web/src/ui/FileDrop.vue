@@ -6,7 +6,8 @@ import { platform } from '@/platform/index.js';
 import Icon from './Icon.vue';
 
 // A place to drop one file, or tap to pick one (Upload): `label` and a `hint` under it
-// (the formats and the size limit), `accept` for the picker. Emits `pick` with the File.
+// (the formats and the size limit), `accept` for the picker. Emits `pick` with the File,
+// or `several` when more than one was dropped at once (none is taken, so the page can say so).
 // `busy` (a sentence) takes the place of the picker while something is checked first,
 // and `problem` ({ title, message }) when the file can't go here at all; all three are
 // one height, so the dialog around it doesn't jump.
@@ -18,7 +19,7 @@ const props = defineProps({
   problem: { type: Object, default: null },
 });
 
-const emit = defineEmits(['pick']);
+const emit = defineEmits(['pick', 'several']);
 
 const over = ref(false);
 
@@ -31,9 +32,11 @@ async function choose() {
 
 function drop(event) {
   over.value = false;
-  const file = event.dataTransfer?.files?.[0];
-  if (file) {
-    emit('pick', file);
+  const files = event.dataTransfer?.files ?? [];
+  if (files.length > 1) {
+    emit('several');
+  } else if (files.length === 1) {
+    emit('pick', files[0]);
   }
 }
 </script>
