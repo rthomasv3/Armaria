@@ -1,10 +1,12 @@
 <script setup>
 import { computed, reactive, ref, useId, watch } from 'vue';
+import IconRotateCcw from '~icons/lucide/rotate-ccw';
 import { addUser, updateUser } from '@/api/users.js';
 import { useLibrariesStore } from '@/stores/libraries.js';
 import Button from '@/ui/Button.vue';
 import Dialog from '@/ui/Dialog.vue';
 import Field from '@/ui/Field.vue';
+import LoadingState from '@/ui/LoadingState.vue';
 import SegmentedControl from '@/ui/SegmentedControl.vue';
 import Switch from '@/ui/Switch.vue';
 import TextInput from '@/ui/TextInput.vue';
@@ -18,6 +20,10 @@ import { focusFirstInvalid } from '@/ui/field.js';
 // a switch for each library (on for the ones they were given; none for someone never
 // limited), and a library added later stays hidden until it's switched on here. For an admin it shows on
 // and disabled too, the same way.
+// The libraries are fetched each time the dialog opens, and only what's on screen is saved:
+// until they've arrived, the list of libraries says it's loading (or that it couldn't, with
+// Try again) and can't be saved, and a save without that list on screen (All libraries on, an
+// admin) sends no libraries at all, which leaves the user's as they are on the server.
 // A user with e-readers gets a hint on the username: they sign in with it.
 // `saved` with the user the server returned. Passwords aren't offered to password managers
 // (autocomplete off): they're someone else's.
@@ -64,14 +70,32 @@ watch(open, (value) => {
       allLibraries: props.user?.allLibraries ?? true,
       libraryIds: [...(props.user?.libraryIds ?? [])],
     });
-    libraries.load().catch(() => {});
+    loadLibraries();
     Object.assign(errors, { username: null, password: null, confirm: null });
     dialogError.value = null;
   }
 });
 
-// Every library (only admins open this dialog), fetched again each time it opens.
+// Every library (only admins open this dialog), fetched again each time it opens:
+// `listed` is 'loading', 'ready' or 'failed' for this opening's fetch.
 const libraries = useLibrariesStore();
+const listed = ref('loading');
+let listRequest = 0;
+
+async function loadLibraries() {
+  const request = ++listRequest;
+  listed.value = 'loading';
+  try {
+    await libraries.load();
+    if (request === listRequest) {
+      listed.value = 'ready';
+    }
+  } catch {
+    if (request === listRequest) {
+      listed.value = 'failed';
+    }
+  }
+}
 
 function shows(library) {
   return fields.libraryIds.includes(library.id);
@@ -84,9 +108,17 @@ function setShown(library, shown) {
 // Only libraries that are still there: one removed since the user was loaded would be refused.
 const shownIds = computed(() => libraries.libraries.filter(shows).map((library) => library.id));
 
-const ready = computed(() => fields.username.trim() && (editing.value || (fields.password && fields.confirm)));
+// The list of libraries is on screen: it's what would be saved, so it has to be there.
+const limiting = computed(() => fields.role !== 'admin' && !fields.allLibraries);
+const waitsForLibraries = computed(() => limiting.value && listed.value !== 'ready');
+
+const ready = computed(() => fields.username.trim() && (editing.value || (fields.password && fields.confirm)) && !waitsForLibraries.value);
 
 async function save() {
+  if (waitsForLibraries.value) {
+    // Enter in a field: the same as the disabled button.
+    return;
+  }
   Object.assign(errors, { username: null, password: null, confirm: null });
   dialogError.value = null;
   if (!editing.value) {
@@ -102,7 +134,8 @@ async function save() {
   }
   busy.value = true;
   try {
-    const allowed = { canUpload: fields.canUpload, allLibraries: fields.allLibraries, libraryIds: shownIds.value };
+    // Without the libraries, none are sent: the server keeps the ones the user has.
+    const allowed = { canUpload: fields.canUpload, allLibraries: fields.allLibraries, ...(listed.value === 'ready' ? { libraryIds: shownIds.value } : {}) };
     const saved = editing.value
       ? await updateUser(props.user.id, fields.username, fields.role, allowed)
       : await addUser(fields.username, fields.password, fields.role, allowed);
@@ -162,21 +195,29 @@ async function save() {
         <Switch v-model="fields.allLibraries" label="All libraries" hint="See every library, and new ones as they’re added." />
         <div v-if="!fields.allLibraries" class="flex flex-col gap-3" role="group" :aria-labelledby="librariesLabel">
           <p :id="librariesLabel" class="text-label">Libraries</p>
-          <Switch
-            v-for="library in libraries.libraries"
-            :key="library.id"
-            :model-value="shows(library)"
-            :label="library.name"
-            @update:model-value="setShown(library, $event)"
-          />
-          <p v-if="libraries.loaded && libraries.libraries.length === 0" class="text-body text-on-surface-muted">There are no libraries yet.</p>
-          <p v-else-if="libraries.loaded" class="text-secondary">
-            {{
-              shownIds.length === 0
-                ? 'None is switched on, so they won’t see any books or comics.'
-                : 'They see only the libraries switched on here. A library added later stays hidden until you switch it on.'
-            }}
-          </p>
+          <LoadingState v-if="listed === 'loading'" kind="lines" :count="2" />
+          <!-- One line and a button: ErrorState is a page's worth of room, more than a part of a form has. -->
+          <div v-else-if="listed === 'failed'" class="flex flex-col items-start gap-3" role="alert">
+            <p class="text-body text-danger">Couldn’t load the libraries.</p>
+            <Button :icon="IconRotateCcw" @click="loadLibraries">Try again</Button>
+          </div>
+          <template v-else>
+            <Switch
+              v-for="library in libraries.libraries"
+              :key="library.id"
+              :model-value="shows(library)"
+              :label="library.name"
+              @update:model-value="setShown(library, $event)"
+            />
+            <p v-if="libraries.libraries.length === 0" class="text-body text-on-surface-muted">There are no libraries yet.</p>
+            <p v-else class="text-secondary">
+              {{
+                shownIds.length === 0
+                  ? 'None is switched on, so they won’t see any books or comics.'
+                  : 'They see only the libraries switched on here. A library added later stays hidden until you switch it on.'
+              }}
+            </p>
+          </template>
         </div>
       </template>
       <!-- Enter in a field submits; the dialog's own button is outside the form. -->
