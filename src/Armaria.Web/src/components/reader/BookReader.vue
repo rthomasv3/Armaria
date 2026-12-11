@@ -15,6 +15,7 @@ import { openFoliateBook } from '@/reader/foliateBook.js';
 import { createProgressWriter } from '@/reader/progressWriter.js';
 import { copyText, inRange, lookupText, screenPoint, screenRect, tintRange, watchTouchSelection, wordAt } from '@/reader/wordLookup.js';
 import { createReadingClock, durationText, timeLeftText } from '@/reader/readingSpeed.js';
+import { useDownloadsStore } from '@/stores/downloads.js';
 import { unreachable, useProgressQueueStore } from '@/stores/progressQueue.js';
 import { useReadingSettingsStore } from '@/stores/readingSettings.js';
 import { useThemeStore } from '@/stores/theme.js';
@@ -139,11 +140,25 @@ const bookLine = computed(() => {
 let engine = null;
 let clock = null;
 const queue = useProgressQueueStore();
+// While this reader is open it keeps the download's copy of the place itself (above), so
+// the downloads store leaves this book's progress hints alone.
+const downloads = useDownloadsStore();
+downloads.reading(props.bookId);
 const writer = createProgressWriter({
   bookId: props.bookId,
   editionId: props.editionId,
   fileId: props.file.id,
-  onSaved: (progress) => (status.value = progress.status),
+  // The server's word also goes into a downloaded book's copy of the place, unless a newer
+  // place is already waiting to be sent (the copy has that one).
+  onSaved: (progress) => {
+    status.value = progress.status;
+    if (!writer.waiting) {
+      downloads.rememberProgress(props.bookId, progress);
+    }
+  },
+  // Each place as it leaves: a downloaded book's copy takes it at once, so the book opens
+  // there with no connection even if the answer never comes back.
+  onSent: (place, at) => queue.keep(props.bookId, props.editionId, place, at, { fraction: fraction.value }),
   // Not sent (offline): it waits in the progress queue, which also moves a download's place.
   onUnsent: (place, at) => queue.position(props.bookId, props.editionId, place, at, { fraction: fraction.value }),
   extra: () => clock?.report() ?? {},
@@ -1126,6 +1141,7 @@ async function recheck() {
   try {
     const progress = await getProgress(props.bookId);
     status.value = progress.status;
+    downloads.rememberProgress(props.bookId, progress);
     const theirs = writer.newerThanKnown(progress);
     writer.know(progress);
     // Their place is in this file: go there. In another file of the edition, it waits
@@ -1273,6 +1289,7 @@ onMounted(() => {
 let closed = false;
 onBeforeUnmount(() => {
   closed = true;
+  downloads.reading(null);
   window.removeEventListener('pagehide', onPageHide);
   window.removeEventListener('pointerdown', onPress, true);
   stopWaiting();

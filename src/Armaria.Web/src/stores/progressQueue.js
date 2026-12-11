@@ -24,6 +24,7 @@ import { useLiveStore } from './live.js';
 // A downloaded book's record (stores/downloads.js) takes each change at once, so it opens
 // at the new place and its card's bar moves while offline.
 //   position(...), setStatus(...), startOver(...)   queue one
+//   keep(...)   a place the reader is sending: only the downloaded book's record takes it
 //   addBookmark(...), removeBookmark(...), bookmarksOf(fileId)
 //   flush()   sends what's waiting, oldest first; true once nothing is
 //   unreachable(error)   whether a failed call never reached the server (so it queues)
@@ -107,20 +108,32 @@ export const useProgressQueueStore = defineStore('progressQueue', () => {
       position: { fileId, resourceIndex, progression, anchorKind, anchor },
       at,
     });
-    return local(bookId, (progress, summary) => {
-      const kept = progress.positions.find((p) => p.editionId === editionId);
-      const total = fraction ?? kept?.totalProgression ?? null;
-      const mine = { ...kept, editionId, fileId, resourceIndex, progression, anchorKind, anchor, totalProgression: total, readAt: at, device: null };
-      progress.positions = [mine, ...progress.positions.filter((p) => p.editionId !== editionId)];
-      if (progress.status !== 'finished') {
-        progress.status = 'in_progress';
-        progress.startedAt ??= at;
-        if (summary) {
-          summary.status = 'in_progress';
-          summary.progress = total;
+    return keep(bookId, editionId, place, at, { fraction, announce: true });
+  }
+
+  // A place the reader read, put into the downloaded book's record so it opens there
+  // with no connection: every place as it's sent (nothing waits in the queue for those),
+  // and the ones that couldn't be sent. `announce`: pages hear of it (a local hint).
+  function keep(bookId, editionId, place, at, { fraction = null, announce = false } = {}) {
+    const { fileId, resourceIndex, progression, anchorKind, anchor } = place;
+    return local(
+      Number(bookId),
+      (progress, summary) => {
+        const kept = progress.positions.find((p) => p.editionId === editionId);
+        const total = fraction ?? kept?.totalProgression ?? null;
+        const mine = { ...kept, editionId, fileId, resourceIndex, progression, anchorKind, anchor, totalProgression: total, readAt: at, device: null };
+        progress.positions = [mine, ...progress.positions.filter((p) => p.editionId !== editionId)];
+        if (progress.status !== 'finished') {
+          progress.status = 'in_progress';
+          progress.startedAt ??= at;
+          if (summary) {
+            summary.status = 'in_progress';
+            summary.progress = total;
+          }
         }
-      }
-    });
+      },
+      { announce },
+    );
   }
 
   // Mark as finished / unread; resolves with the record's progress afterwards.
@@ -165,7 +178,7 @@ export const useProgressQueueStore = defineStore('progressQueue', () => {
 
   // A downloaded book's progress (and card) changed in place; its progress, or null when it
   // isn't downloaded.
-  function local(bookId, change) {
+  function local(bookId, change, { announce = true } = {}) {
     const downloads = useDownloadsStore();
     const record = downloads.forBook(bookId);
     if (!record?.progress) {
@@ -175,7 +188,9 @@ export const useProgressQueueStore = defineStore('progressQueue', () => {
     const summary = record.summary ? { ...record.summary } : null;
     change(progress, summary, record);
     downloads.remember(record.fileId, { progress, summary });
-    useLiveStore().notify({ type: 'progress', bookIds: [bookId] });
+    if (announce) {
+      useLiveStore().notify({ type: 'progress', bookIds: [bookId] });
+    }
     return progress;
   }
 
@@ -320,6 +335,7 @@ export const useProgressQueueStore = defineStore('progressQueue', () => {
     start,
     stop,
     position,
+    keep,
     setStatus: status,
     startOver: again,
     addBookmark: bookmarkAdded,

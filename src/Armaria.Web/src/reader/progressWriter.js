@@ -8,6 +8,9 @@
 //     or when asked (the live connection coming back); one that didn't reach the server
 //     also goes to `onUnsent(place, at)` (the progress queue), with when it was read, so
 //     it survives the app closing
+//   - every place sent also goes to `onSent(place, at)` as it leaves, so a downloaded
+//     book's copy on the device has it even when the answer never comes back (the app
+//     closing right after a page turn)
 // Only reading actions reach record(); opening, restoring and reflowing never do.
 import { ApiError } from '@/api/client.js';
 import { savePosition } from '@/api/progress.js';
@@ -18,7 +21,7 @@ const delay = 2000;
 // Places are in one file of one edition. onSaved(progress) gets the server's answer
 // (getProgress' shape) after each write. extra() adds to each write what's current then
 // (the reading clock's text length and speed).
-export function createProgressWriter({ bookId, editionId, fileId, onSaved, onUnsent, extra }) {
+export function createProgressWriter({ bookId, editionId, fileId, onSaved, onSent, onUnsent, extra }) {
   let pending = null;
   // When the place waiting was read (this device's clock).
   let pendingAt = 0;
@@ -45,6 +48,7 @@ export function createProgressWriter({ bookId, editionId, fileId, onSaved, onUns
     const at = pendingAt;
     pending = null;
     flushAfter = false;
+    onSent?.({ fileId, ...position }, at);
     sending = savePosition(bookId, editionId, { fileId, ...position, ...extra?.() }, { keepalive })
       .then((progress) => {
         know(progress);
@@ -103,6 +107,10 @@ export function createProgressWriter({ bookId, editionId, fileId, onSaved, onUns
     // A place waiting to be sent or being sent: this reader is the one reading.
     get busy() {
       return pending !== null || sending !== null;
+    },
+    // A place read since the last one sent: the answer to that one is already behind.
+    get waiting() {
+      return pending !== null;
     },
     hold() {
       held = true;

@@ -24,7 +24,8 @@ import { useReadingSettingsStore } from './readingSettings.js';
 //   queuedAt, downloadedAt
 //   summary             the book as cards show it (the book list's shape)
 //   details, progress   the book's details and progress, for opening the reader offline;
-//                       refreshed whenever the reader opens it online
+//                       refreshed whenever the reader opens it online, and the progress
+//                       also as the reader reads and on this user's progress hints
 //   bookmarks           the file's bookmarks, likewise
 //   comic               a CBZ's page list ({ readingDirection, pages: [{ entry, ... }] })
 //   cover               the cover thumbnail itself (a Blob), or null
@@ -157,6 +158,8 @@ export const useDownloadsStore = defineStore('downloads', () => {
         if (list.value.some((r) => ids.has(r.bookId))) {
           check();
         }
+      } else if (hint.type === 'progress') {
+        followProgress(hint.bookIds ?? []);
       }
     });
     window.addEventListener('online', pump);
@@ -639,6 +642,44 @@ export const useDownloadsStore = defineStore('downloads', () => {
     return platform.storage.read(`${folder(record.userId)}/${record.name}`);
   }
 
+  // The server's word on a book's progress goes into its download: the place it opens at
+  // with no connection, and its card's bar.
+  function rememberProgress(bookId, progress) {
+    const record = forBook(bookId);
+    if (record && progress) {
+      const summary = record.summary
+        ? { ...record.summary, status: progress.status, progress: progress.status === 'in_progress' ? (progress.positions?.[0]?.totalProgression ?? null) : null }
+        : record.summary;
+      remember(record.fileId, { progress, summary });
+    }
+  }
+
+  // The book the reader on this device has open, if any: it keeps that download's place
+  // itself, as it reads and when it checks the server.
+  let readingBook = null;
+  function reading(bookId) {
+    readingBook = bookId === null ? null : Number(bookId);
+  }
+
+  // This user's progress in downloaded books changed (read on another device, or marked
+  // here): the downloads follow, so each opens at the new place with no connection. A
+  // server that doesn't answer changes nothing.
+  const progressAsks = new Map();
+  async function followProgress(bookIds) {
+    const owner = userId;
+    for (const id of bookIds) {
+      const bookId = Number(id);
+      if (bookId !== readingBook && forBook(bookId)) {
+        const ask = (progressAsks.get(bookId) ?? 0) + 1;
+        progressAsks.set(bookId, ask);
+        const progress = await getProgress(bookId).catch(() => null);
+        if (userId === owner && progressAsks.get(bookId) === ask && bookId !== readingBook) {
+          rememberProgress(bookId, progress);
+        }
+      }
+    }
+  }
+
   // The reader opened a downloaded book online: keep what it fetched for next time offline
   // (also the progress queue's changes made offline, and the server's answer to them).
   function remember(fileId, change) {
@@ -650,5 +691,5 @@ export const useDownloadsStore = defineStore('downloads', () => {
     }
   }
 
-  return { supported, records, list, downloadedBooks, buttonState, progressOf, usage, refreshCards, plan, planMany, downloadMany, start, stop, whenReady, download, remove, removeAll, retry, check, forFile, forBook, localFile, remember };
+  return { supported, records, list, downloadedBooks, buttonState, progressOf, usage, refreshCards, plan, planMany, downloadMany, start, stop, whenReady, download, remove, removeAll, retry, check, forFile, forBook, localFile, remember, rememberProgress, reading };
 });
