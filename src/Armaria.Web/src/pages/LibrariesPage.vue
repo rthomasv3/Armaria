@@ -75,7 +75,7 @@ useLiveHints((hint) => {
       :message="
         session.isAdmin
           ? 'Add a library, a folder of books on the server, to start browsing.'
-          : 'Once an admin adds a library, its books show up here.'
+          : 'Once an admin gives you access to a library, its books show up here.'
       "
     >
       <template v-if="session.isAdmin" #action>
