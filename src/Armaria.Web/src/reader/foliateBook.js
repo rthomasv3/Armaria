@@ -21,7 +21,7 @@ import { snippetOf } from './bookmarks.js';
 import { slideTurn } from './pageTurn.js';
 import { textLengthOf } from './readingSpeed.js';
 import { prepareFont } from './readingFonts.js';
-import { bookCss, bookLayout } from './readingStyle.js';
+import { bookCss, bookLayout, keepBookAlignment } from './readingStyle.js';
 
 const readingReasons = new Set(['page', 'snap', 'scroll', 'navigation']);
 
@@ -103,6 +103,7 @@ export async function openFoliateBook(container, file, { onRelocate, onDocument,
   let markColor = 'currentColor';
 
   view.addEventListener('load', ({ detail }) => {
+    keepBookAlignment(detail.doc);
     onDocument?.(detail.doc);
     onText?.(detail.index, textLengthOf(detail.doc));
   });
