@@ -78,7 +78,7 @@ public sealed class ProgressService : IProgressService
                 }
             }
         }
-        return Changed(bookId, user, status);
+        return Changed(bookId, user, status, device);
     }
 
     public ProgressResult SaveKoReaderPosition(long bookId, long editionId, long fileId, UserData user, DeviceData device, KoReaderWrite write)
@@ -111,7 +111,7 @@ public sealed class ProgressService : IProgressService
                 }));
             }
         }
-        return Changed(bookId, user, status);
+        return Changed(bookId, user, status, device);
     }
 
     // A share of the whole file laid over its sections by size: the section it falls in and
@@ -351,12 +351,14 @@ public sealed class ProgressService : IProgressService
     }
 
     // On success: tells the user's other pages and devices, and reads back the book's state.
-    private ProgressResult Changed(long bookId, UserData user, ProgressStatus status)
+    // savedBy: the device a place save came from (the hint names it); not given for a change
+    // of status, which every open reader asks the server about.
+    private ProgressResult Changed(long bookId, UserData user, ProgressStatus status, DeviceData savedBy = null)
     {
         ProgressResult result = new ProgressResult { Status = status };
         if (status == ProgressStatus.Success)
         {
-            _hints.ProgressChanged(user.Id, bookId);
+            _hints.ProgressChanged(user.Id, bookId, savedBy?.Id);
             result.Progress = ForApp(_progress.Get(bookId, user.Id));
         }
         return result;

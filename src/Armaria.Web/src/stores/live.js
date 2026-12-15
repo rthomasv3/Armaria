@@ -7,7 +7,10 @@ import { useSessionStore } from './session.js';
 //   { type: 'scan', libraryId }                 a library's scan state changed (admins)
 //   { type: 'books', added, updated, removed }  book ids (only ones this user can see)
 //   { type: 'libraries' }                       a library was added, edited or removed
-//   { type: 'progress', bookIds }               this user's position or status changed
+//   { type: 'progress', bookIds, devices }      this user's position or status changed;
+//                                               `devices` ({ bookId: [deviceId] }) names, for
+//                                               a book whose only changes were place saves,
+//                                               the devices they came from (ownChange below)
 //   { type: 'reconnected' }                     anything may have changed: fetch it all
 // One more comes from the server: { type: 'account' } (an admin renamed this user, or
 // changed their role, whether they can upload or which libraries they see). It's handled
@@ -70,7 +73,9 @@ export const useLiveStore = defineStore('live', () => {
       libraries: false,
       scans: new Set(),
       books: { added: new Set(), updated: new Set(), removed: new Set() },
-      progress: new Set(),
+      // Book id -> the devices its place saves came from, or null once anything else
+      // changed it too.
+      progress: new Map(),
     };
     if (hint.type === 'reconnected') {
       held.reconnected = true;
@@ -82,7 +87,9 @@ export const useLiveStore = defineStore('live', () => {
       holdBooks(held.books, hint);
     } else if (hint.type === 'progress') {
       for (const id of hint.bookIds ?? []) {
-        held.progress.add(id);
+        const named = hint.devices?.[id];
+        const devices = held.progress.has(id) ? held.progress.get(id) : new Set();
+        held.progress.set(id, named && devices ? new Set([...devices, ...named]) : null);
       }
     }
     const { added, updated, removed } = held.books;
@@ -119,7 +126,13 @@ export const useLiveStore = defineStore('live', () => {
       emit({ type: 'books', added: [...added], updated: [...updated], removed: [...removed] });
     }
     if (hints.progress.size > 0) {
-      emit({ type: 'progress', bookIds: [...hints.progress] });
+      const devices = {};
+      for (const [id, named] of hints.progress) {
+        if (named) {
+          devices[id] = [...named];
+        }
+      }
+      emit({ type: 'progress', bookIds: [...hints.progress.keys()], devices });
     }
     for (const libraryId of hints.scans) {
       emit({ type: 'scan', libraryId });
@@ -207,5 +220,14 @@ export const useLiveStore = defineStore('live', () => {
     emit(hint);
   }
 
-  return { start, stop, subscribe, notify };
+  // Whether a progress hint's changes to a book were all place saves from this device (a
+  // reader open on it made them, or its queue of offline reading). The server's answer to
+  // each of those saves already said where the book stands.
+  function ownChange(hint, bookId) {
+    const devices = hint.devices?.[bookId];
+    const own = session.session?.device?.id;
+    return own != null && devices?.length > 0 && devices.every((id) => id === own);
+  }
+
+  return { start, stop, subscribe, notify, ownChange };
 });

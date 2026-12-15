@@ -167,11 +167,15 @@ public static class CoverProcessor
 
     private static byte[] ResizeToJpeg(byte[] rgba, int width, int height, int targetWidth, int targetHeight)
     {
-        byte[] resized = targetWidth == width && targetHeight == height
-            ? rgba
-            : AreaResize.Resize(rgba, width, height, targetWidth, targetHeight, 4);
         using SKBitmap bitmap = new SKBitmap(new SKImageInfo(targetWidth, targetHeight, SKColorType.Rgba8888, SKAlphaType.Opaque));
-        System.Runtime.InteropServices.Marshal.Copy(resized, 0, bitmap.GetPixels(), resized.Length);
+        if (targetWidth == width && targetHeight == height)
+        {
+            rgba.CopyTo(bitmap.GetPixelSpan());
+        }
+        else
+        {
+            AreaResize.Resize(rgba, width, height, bitmap.GetPixelSpan(), targetWidth, targetHeight, 4);
+        }
         using SKData jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, JpegQuality);
         return jpeg.ToArray();
     }

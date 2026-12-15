@@ -16,7 +16,7 @@ namespace Armaria.Server.Live;
 //   {"type":"scan","libraryId":3}                               admins
 //   {"type":"books","added":[..],"updated":[..],"removed":[..]}  per user, batched
 //   {"type":"libraries"}                                          everyone
-//   {"type":"progress","bookIds":[..]}                           that user only, batched
+//   {"type":"progress","bookIds":[..],"devices":{"7":[2]}}      that user only, batched
 //   {"type":"account"}                                            that user only: who they are changed
 // A user's connections are closed when their sessions end (deleted, password reset or
 // changed elsewhere, or the device removed), so an open app finds out it's signed out.
@@ -24,7 +24,11 @@ namespace Armaria.Server.Live;
 // scan importing thousands of books is a steady trickle and a run of page turns is one
 // progress hint. Before sending, each user's added and updated ids are narrowed to the
 // books they can see (one query per user), so a hint never names a book they can't see.
-// Progress hints only ever go to the user whose progress it is.
+// Progress hints only ever go to the user whose progress it is. "devices" lists, for each
+// book whose changes in the batch were all place saves, the devices they came from (book
+// id -> device ids): the device that saved gets the hint like every other, so its other
+// pages update, and a reader open on it can tell the change is its own. A book with any
+// other change (a status) isn't listed.
 public sealed class LiveHub : ILiveHints, IDisposable
 {
     public static readonly TimeSpan BatchDelay = TimeSpan.FromSeconds(2);
@@ -35,7 +39,8 @@ public sealed class LiveHub : ILiveHints, IDisposable
     private readonly TimeProvider _time;
     private readonly object _batchLock = new object();
     private BookBatch _batch = new BookBatch();
-    private Dictionary<long, HashSet<long>> _progress = new Dictionary<long, HashSet<long>>();
+    // User id -> book id -> who changed it.
+    private Dictionary<long, Dictionary<long, ProgressChange>> _progress = new Dictionary<long, Dictionary<long, ProgressChange>>();
     private ITimer _timer;
     private long _nextId;
 
@@ -124,16 +129,28 @@ public sealed class LiveHub : ILiveHints, IDisposable
         Collect(bookIds, (batch, id) => batch.Remove(id));
     }
 
-    public void ProgressChanged(long userId, long bookId)
+    public void ProgressChanged(long userId, long bookId, long? deviceId = null)
     {
         lock (_batchLock)
         {
-            if (!_progress.TryGetValue(userId, out HashSet<long> books))
+            if (!_progress.TryGetValue(userId, out Dictionary<long, ProgressChange> books))
             {
-                books = new HashSet<long>();
+                books = new Dictionary<long, ProgressChange>();
                 _progress[userId] = books;
             }
-            books.Add(bookId);
+            if (!books.TryGetValue(bookId, out ProgressChange change))
+            {
+                change = new ProgressChange();
+                books[bookId] = change;
+            }
+            if (deviceId == null)
+            {
+                change.Unnamed = true;
+            }
+            else
+            {
+                change.Devices.Add(deviceId.Value);
+            }
             StartTimer();
         }
     }
@@ -181,20 +198,30 @@ public sealed class LiveHub : ILiveHints, IDisposable
     }
 
     // Empties the progress batch and gives each user's "progress" hint, with that user's own
-    // book ids only.
+    // book ids only, and the devices behind the books that only had place saves.
     public Dictionary<long, string> TakeProgressHints()
     {
-        Dictionary<long, HashSet<long>> batch;
+        Dictionary<long, Dictionary<long, ProgressChange>> batch;
         lock (_batchLock)
         {
             batch = _progress;
-            _progress = new Dictionary<long, HashSet<long>>();
+            _progress = new Dictionary<long, Dictionary<long, ProgressChange>>();
         }
 
         Dictionary<long, string> hints = new Dictionary<long, string>();
-        foreach (KeyValuePair<long, HashSet<long>> user in batch)
+        foreach (KeyValuePair<long, Dictionary<long, ProgressChange>> user in batch)
         {
-            hints[user.Key] = $"{{\"type\":\"progress\",\"bookIds\":[{string.Join(",", Sorted(user.Value))}]}}";
+            List<long> bookIds = Sorted(new HashSet<long>(user.Value.Keys));
+            List<string> devices = new List<string>();
+            foreach (long bookId in bookIds)
+            {
+                ProgressChange change = user.Value[bookId];
+                if (!change.Unnamed)
+                {
+                    devices.Add($"\"{bookId}\":[{string.Join(",", Sorted(change.Devices))}]");
+                }
+            }
+            hints[user.Key] = $"{{\"type\":\"progress\",\"bookIds\":[{string.Join(",", bookIds)}],\"devices\":{{{string.Join(",", devices)}}}}}";
         }
         return hints;
     }
@@ -325,6 +352,14 @@ public sealed class LiveHub : ILiveHints, IDisposable
 
     // One batch of book changes, each id in one set: a book added and then changed is
     // still just added; one removed is only removed, whatever came before.
+    // One book's progress changes in a batch: the devices its place saves came from, and
+    // whether anything else changed it too.
+    private sealed class ProgressChange
+    {
+        public HashSet<long> Devices { get; } = new HashSet<long>();
+        public bool Unnamed { get; set; }
+    }
+
     private sealed class BookBatch
     {
         public HashSet<long> Added { get; } = new HashSet<long>();

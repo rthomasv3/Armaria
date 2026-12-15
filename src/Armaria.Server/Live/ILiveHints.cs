@@ -25,7 +25,10 @@ public interface ILiveHints
 
     // A user's position or reading status for a book changed. Collected with the book
     // changes and sent as one "progress" hint to that user's connections only.
-    void ProgressChanged(long userId, long bookId);
+    // deviceId: the device a place save came from, which the hint names so a reader open on
+    // that device knows the change is its own and needn't ask the server about it. Null for
+    // every other change (a status), which a reader always asks about.
+    void ProgressChanged(long userId, long bookId, long? deviceId = null);
 
     // The user was renamed or their role changed: their open apps fetch who they are again
     // ({"type":"account"}, sent at once), and scan hints follow the new role.

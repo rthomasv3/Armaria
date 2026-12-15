@@ -11,6 +11,8 @@ public sealed class FakeLiveHints : ILiveHints
     public HashSet<long> Removed { get; } = new HashSet<long>();
     public int LibraryHints { get; private set; }
     public List<(long UserId, long BookId)> Progress { get; } = new List<(long UserId, long BookId)>();
+    // The device each of those named, in the same order (null: none).
+    public List<long?> ProgressDevices { get; } = new List<long?>();
     public List<(long UserId, bool Admin)> Accounts { get; } = new List<(long UserId, bool Admin)>();
     public List<long> RemovedDevices { get; } = new List<long>();
     public List<(long UserId, long? KeepSessionId)> EndedSessions { get; } = new List<(long UserId, long? KeepSessionId)>();
@@ -40,9 +42,10 @@ public sealed class FakeLiveHints : ILiveHints
         LibraryHints++;
     }
 
-    public void ProgressChanged(long userId, long bookId)
+    public void ProgressChanged(long userId, long bookId, long? deviceId = null)
     {
         Progress.Add((userId, bookId));
+        ProgressDevices.Add(deviceId);
     }
 
     public void AccountChanged(long userId, bool admin)

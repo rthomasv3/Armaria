@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace Armaria.Server.Imaging;
 
@@ -6,52 +7,111 @@ namespace Armaria.Server.Imaging;
 // under it - the textbook anti-aliased downscale. Separable (horizontal, then vertical),
 // with per-column weights precomputed once. Downscale only (or same size).
 // Chosen over Skia's cubic filters, which alias badly on big shrinks (compared on real covers).
+// Works a few rows at a time: an output row needs only the source rows under it, so those
+// are shrunk sideways as they're reached and kept just until the rows below no longer use
+// them. Nothing the size of the image is allocated (a comic page shrunk through a whole
+// intermediate image took tens of megabytes a request).
 public static class AreaResize
 {
-    public static byte[] Resize(byte[] source, int sourceWidth, int sourceHeight, int width, int height, int channels)
+    // `source` and `target` are rows of `channels` bytes a pixel with no padding; `target`
+    // holds width × height pixels.
+    public static void Resize(ReadOnlySpan<byte> source, int sourceWidth, int sourceHeight, Span<byte> target, int width, int height,
+        int channels)
     {
         (int[] xStart, float[][] xWeights) = Weights(sourceWidth, width);
         (int[] yStart, float[][] yWeights) = Weights(sourceHeight, height);
+        int sourceStride = sourceWidth * channels;
+        int stride = width * channels;
 
-        float[] horizontal = new float[width * sourceHeight * channels];
-        for (int y = 0; y < sourceHeight; y++)
+        // The source rows under one output row, already shrunk sideways. Neighbouring output
+        // rows share at most the row on their border, so each slot remembers which it holds.
+        int kept = 0;
+        foreach (float[] weights in yWeights)
         {
-            int rowIn = y * sourceWidth * channels;
-            int rowOut = y * width * channels;
-            for (int x = 0; x < width; x++)
+            kept = Math.Max(kept, weights.Length);
+        }
+        float[][] rows = new float[kept][];
+        int[] holds = new int[kept];
+        for (int i = 0; i < kept; i++)
+        {
+            rows[i] = new float[stride];
+            holds[i] = -1;
+        }
+
+        float[] sums = new float[stride];
+        for (int y = 0; y < height; y++)
+        {
+            float[] weights = yWeights[y];
+            Array.Clear(sums);
+            for (int j = 0; j < weights.Length; j++)
             {
-                float[] weights = xWeights[x];
-                int start = rowIn + xStart[x] * channels;
+                int row = yStart[y] + j;
+                int slot = row % kept;
+                if (holds[slot] != row)
+                {
+                    ShrinkRow(source.Slice(row * sourceStride, sourceStride), rows[slot], xStart, xWeights, channels);
+                    holds[slot] = row;
+                }
+                AddWeighted(rows[slot], sums, weights[j]);
+            }
+
+            Span<byte> output = target.Slice(y * stride, stride);
+            for (int i = 0; i < stride; i++)
+            {
+                output[i] = (byte)Math.Clamp(MathF.Round(sums[i]), 0, 255);
+            }
+        }
+    }
+
+    // One source row to the output's width, as unrounded sums.
+    private static void ShrinkRow(ReadOnlySpan<byte> row, float[] output, int[] xStart, float[][] xWeights, int channels)
+    {
+        for (int x = 0; x < xWeights.Length; x++)
+        {
+            float[] weights = xWeights[x];
+            int start = xStart[x] * channels;
+            if (channels == 4)
+            {
+                // All four channels of a pixel at once; each still adds up in the same order.
+                Vector4 sum = Vector4.Zero;
+                for (int i = 0; i < weights.Length; i++)
+                {
+                    int at = start + i * 4;
+                    sum += new Vector4(row[at], row[at + 1], row[at + 2], row[at + 3]) * weights[i];
+                }
+                sum.CopyTo(output.AsSpan(x * 4, 4));
+            }
+            else
+            {
                 for (int c = 0; c < channels; c++)
                 {
                     float sum = 0;
                     for (int i = 0; i < weights.Length; i++)
                     {
-                        sum += source[start + i * channels + c] * weights[i];
+                        sum += row[start + i * channels + c] * weights[i];
                     }
-                    horizontal[rowOut + x * channels + c] = sum;
+                    output[x * channels + c] = sum;
                 }
             }
         }
+    }
 
-        byte[] result = new byte[width * height * channels];
-        int stride = width * channels;
-        for (int y = 0; y < height; y++)
+    // sums += row × weight, several values at a time where the processor can.
+    private static void AddWeighted(float[] row, float[] sums, float weight)
+    {
+        int i = 0;
+        if (Vector.IsHardwareAccelerated)
         {
-            float[] weights = yWeights[y];
-            int start = yStart[y] * stride;
-            int rowOut = y * stride;
-            for (int i = 0; i < stride; i++)
+            Vector<float> factor = new Vector<float>(weight);
+            for (; i <= row.Length - Vector<float>.Count; i += Vector<float>.Count)
             {
-                float sum = 0;
-                for (int j = 0; j < weights.Length; j++)
-                {
-                    sum += horizontal[start + j * stride + i] * weights[j];
-                }
-                result[rowOut + i] = (byte)Math.Clamp(MathF.Round(sum), 0, 255);
+                (new Vector<float>(sums, i) + new Vector<float>(row, i) * factor).CopyTo(sums, i);
             }
         }
-        return result;
+        for (; i < row.Length; i++)
+        {
+            sums[i] += row[i] * weight;
+        }
     }
 
     // For each output index: the first source index and normalized coverage weights.

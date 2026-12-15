@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using SkiaSharp;
 
 namespace Armaria.Server.Imaging;
@@ -21,11 +20,11 @@ public static class PageResizer
     public static byte[] ToWebP(byte[] image, int width)
     {
         byte[] webp = null;
-        Decoded page = Decode(image);
+        using Decoded page = Decode(image);
         if (page != null && page.Width > width)
         {
-            (byte[] pixels, int height) = Shrink(page, width);
-            webp = Encode(pixels, width, height, page.Opaque ? SKAlphaType.Opaque : SKAlphaType.Premul, SKEncodedImageFormat.Webp);
+            using SKBitmap small = Shrink(page, width, page.Opaque ? SKAlphaType.Opaque : SKAlphaType.Premul);
+            webp = Encode(small, SKEncodedImageFormat.Webp);
         }
         return webp;
     }
@@ -36,34 +35,50 @@ public static class PageResizer
     public static byte[] ToJpeg(byte[] image, int? width)
     {
         byte[] jpeg = null;
-        Decoded page = Decode(image);
+        using Decoded page = Decode(image);
         if (page != null)
         {
-            (byte[] pixels, int outWidth, int outHeight) = (page.Pixels, page.Width, page.Height);
-            if (width != null && page.Width > width.Value)
-            {
-                (pixels, outHeight) = Shrink(page, width.Value);
-                outWidth = width.Value;
-            }
+            using SKBitmap output = width != null && page.Width > width.Value
+                ? Shrink(page, width.Value, SKAlphaType.Opaque)
+                : Copy(page);
             if (!page.Opaque)
             {
-                OntoWhite(pixels);
+                OntoWhite(output.GetPixelSpan());
             }
-            jpeg = Encode(pixels, outWidth, outHeight, SKAlphaType.Opaque, SKEncodedImageFormat.Jpeg);
+            jpeg = Encode(output, SKEncodedImageFormat.Jpeg);
         }
         return jpeg;
     }
 
-    private sealed class Decoded
+    // A decoded page: upright RGBA, premultiplied, so averaging never bleeds a transparent
+    // pixel's color into its neighbours. The pixels stay in Skia's own memory and are read
+    // from there (a copy of a page is tens of megabytes); only a page stored turned (EXIF
+    // orientation, which comics hardly ever use) gets an upright copy of its own.
+    private sealed class Decoded : IDisposable
     {
-        public byte[] Pixels { get; init; }
-        public int Width { get; init; }
-        public int Height { get; init; }
-        public bool Opaque { get; init; }
+        private readonly SKBitmap _bitmap;
+        private readonly byte[] _turned;
+
+        public Decoded(SKBitmap bitmap, byte[] turned, int width, int height, bool opaque)
+        {
+            _bitmap = bitmap;
+            _turned = turned;
+            Width = width;
+            Height = height;
+            Opaque = opaque;
+        }
+
+        public int Width { get; }
+        public int Height { get; }
+        public bool Opaque { get; }
+        public ReadOnlySpan<byte> Pixels => _turned ?? _bitmap.GetPixelSpan();
+
+        public void Dispose()
+        {
+            _bitmap?.Dispose();
+        }
     }
 
-    // Upright RGBA, premultiplied, so averaging never bleeds a transparent pixel's color into
-    // its neighbours.
     private static Decoded Decode(byte[] image)
     {
         Decoded decoded = null;
@@ -73,25 +88,46 @@ public static class PageResizer
             && (long)codec.Info.Width * codec.Info.Height <= MaxSourcePixels)
         {
             SKImageInfo info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            using SKBitmap bitmap = new SKBitmap(info);
+            SKBitmap bitmap = new SKBitmap(info);
             SKCodecResult result = codec.GetPixels(info, bitmap.GetPixels());
-            if (result == SKCodecResult.Success || result == SKCodecResult.IncompleteInput)
+            bool opaque = codec.Info.AlphaType == SKAlphaType.Opaque;
+            bool read = result == SKCodecResult.Success || result == SKCodecResult.IncompleteInput;
+            if (read && (codec.EncodedOrigin == SKEncodedOrigin.TopLeft || codec.EncodedOrigin == SKEncodedOrigin.Default))
             {
-                (byte[] pixels, int width, int height) = CoverProcessor.Orient(bitmap.Bytes, info.Width, info.Height, codec.EncodedOrigin);
-                decoded = new Decoded { Pixels = pixels, Width = width, Height = height, Opaque = codec.Info.AlphaType == SKAlphaType.Opaque };
+                decoded = new Decoded(bitmap, null, info.Width, info.Height, opaque);
+            }
+            else
+            {
+                if (read)
+                {
+                    (byte[] pixels, int width, int height) = CoverProcessor.Orient(bitmap.Bytes, info.Width, info.Height, codec.EncodedOrigin);
+                    decoded = new Decoded(null, pixels, width, height, opaque);
+                }
+                bitmap.Dispose();
             }
         }
         return decoded;
     }
 
-    private static (byte[] Pixels, int Height) Shrink(Decoded page, int width)
+    // The page `width` wide, in a bitmap ready to encode.
+    private static SKBitmap Shrink(Decoded page, int width, SKAlphaType alpha)
     {
         int height = Math.Max(1, (int)Math.Round((double)page.Height * width / page.Width));
-        return (AreaResize.Resize(page.Pixels, page.Width, page.Height, width, height, 4), height);
+        SKBitmap small = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, alpha));
+        AreaResize.Resize(page.Pixels, page.Width, page.Height, small.GetPixelSpan(), width, height, 4);
+        return small;
+    }
+
+    // The page at its own size, in a bitmap ready to encode as JPEG.
+    private static SKBitmap Copy(Decoded page)
+    {
+        SKBitmap copy = new SKBitmap(new SKImageInfo(page.Width, page.Height, SKColorType.Rgba8888, SKAlphaType.Opaque));
+        page.Pixels.CopyTo(copy.GetPixelSpan());
+        return copy;
     }
 
     // Premultiplied over white: each channel gains what the alpha leaves uncovered.
-    private static void OntoWhite(byte[] rgba)
+    private static void OntoWhite(Span<byte> rgba)
     {
         for (int i = 0; i < rgba.Length; i += 4)
         {
@@ -103,11 +139,8 @@ public static class PageResizer
         }
     }
 
-    private static byte[] Encode(byte[] rgba, int width, int height, SKAlphaType alpha, SKEncodedImageFormat format)
+    private static byte[] Encode(SKBitmap bitmap, SKEncodedImageFormat format)
     {
-        SKImageInfo info = new SKImageInfo(width, height, SKColorType.Rgba8888, alpha);
-        using SKBitmap bitmap = new SKBitmap(info);
-        Marshal.Copy(rgba, 0, bitmap.GetPixels(), rgba.Length);
         using SKData encoded = bitmap.Encode(format, format == SKEncodedImageFormat.Jpeg ? JpegQuality : WebPQuality);
         return encoded.ToArray();
     }

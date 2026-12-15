@@ -128,9 +128,44 @@ public sealed class LiveHubTests : IDisposable
 
         Dictionary<long, string> hints = _hub.TakeProgressHints();
 
-        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[3,7]}", hints[_me]);
-        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[9]}", hints[_other]);
+        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[3,7],\"devices\":{}}", hints[_me]);
+        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[9],\"devices\":{}}", hints[_other]);
         Assert.Empty(_hub.TakeProgressHints());
+    }
+
+    [Fact]
+    public void ProgressHints_NameTheDevicesBehindPlaceSaves()
+    {
+        // Book 3: saved from one device, twice. Book 7: from two devices.
+        _hub.ProgressChanged(_me, 3, deviceId: 12);
+        _hub.ProgressChanged(_me, 3, deviceId: 12);
+        _hub.ProgressChanged(_me, 7, deviceId: 15);
+        _hub.ProgressChanged(_me, 7, deviceId: 12);
+
+        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[3,7],\"devices\":{\"3\":[12],\"7\":[12,15]}}", _hub.TakeProgressHints()[_me]);
+    }
+
+    [Fact]
+    public void ProgressHints_NameNoDevicesForABookWithAnotherChangeToo()
+    {
+        // Book 3's status changed as well as its place, in either order: a reader must ask.
+        _hub.ProgressChanged(_me, 3, deviceId: 12);
+        _hub.ProgressChanged(_me, 3);
+        _hub.ProgressChanged(_me, 5);
+        _hub.ProgressChanged(_me, 5, deviceId: 12);
+        _hub.ProgressChanged(_me, 7, deviceId: 12);
+
+        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[3,5,7],\"devices\":{\"7\":[12]}}", _hub.TakeProgressHints()[_me]);
+    }
+
+    [Fact]
+    public void ProgressHints_DevicesStartAgainWithEachBatch()
+    {
+        _hub.ProgressChanged(_me, 3);
+        _hub.TakeProgressHints();
+        _hub.ProgressChanged(_me, 3, deviceId: 12);
+
+        Assert.Equal("{\"type\":\"progress\",\"bookIds\":[3],\"devices\":{\"3\":[12]}}", _hub.TakeProgressHints()[_me]);
     }
 
     [Fact]

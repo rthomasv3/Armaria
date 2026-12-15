@@ -2,7 +2,13 @@
 // engine adapter, the same shape as reader/foliateBook.js and reader/pdfBook.js, so the
 // reader screen is the same for every format. Pages come a page at a time through
 // reader/bookFile.js' comicPage() as Blobs, at the width they're shown at (the server shrinks
-// them to its next step), the next few fetched ahead.
+// them to its next step).
+//   fetching    the pages on screen first, alone: shrinking a page is the server's slowest
+//               work, and pages asked for together share its processor, so the one being
+//               waited for would come later. Once they're here (or 1.5 s have passed), the
+//               next three spreads and the one before, nearest first and two pages at a
+//               time, so the spread needed next is ready first and the server is left room
+//               for its other work. A page turned to before its turn came is fetched at once
 //   positions   pages: resourceIndex is the page (0-based), progression always 0; two pages
 //               side by side write the first in reading order, and a place opens the spread
 //               holding it, so switching spreads or the shift never loses it
@@ -33,10 +39,13 @@ const range = (from, to) => Array.from({ length: Math.round((to - from) / 0.05) 
 export const zoomSteps = range(1, 4);
 // The server's widths (Services/ComicPageService.cs' SnapWidth); anything wider is the original.
 const widthSteps = [320, 640, 960, 1280, 1600, 1920, 2560];
-// Pages fetched ahead (spreads after the current one) and kept behind.
-const ahead = 2;
+// Pages fetched ahead (spreads after the current one) and kept behind, and how many of
+// them are on their way at a time.
+const ahead = 3;
 const behind = 1;
-// How long a turn waits for its pages before showing them as they load.
+const aheadAtOnce = 2;
+// How long a turn waits for its pages before showing them as they load, and how long the
+// pages ahead wait for the ones on screen.
 const turnWait = 1500;
 // Scrolling: the column's widest (as PDF scrolling), and how far past the screen pages load.
 const maxStripRem = 56;
@@ -176,6 +185,27 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
     }
   }
 
+  // The pages wanted beyond the ones on screen, nearest first: [{ index, width }]. Filled
+  // again from the new place on every move, so pages no longer near are never asked for.
+  let queue = [];
+  let fetchingAhead = 0;
+  function fetchAhead() {
+    while (!closed && fetchingAhead < aheadAtOnce && queue.length) {
+      const { index, width } = queue.shift();
+      // Not when it's here already, or on its way (it may be on screen by now).
+      const have = [loaded.get(index), pending.get(index)].some((entry) => entry && enough(entry.width, width));
+      if (!have) {
+        fetchingAhead++;
+        load(index, width)
+          .ready.catch(() => {})
+          .finally(() => {
+            fetchingAhead--;
+            fetchAhead();
+          });
+      }
+    }
+  }
+
   // Layout and fit --------------------------------------------------------------------
 
   // The fitted height of a spread's pages (equal heights, side by side), in CSS px.
@@ -246,6 +276,7 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
       URL.revokeObjectURL(entry.url);
     }
     loaded.clear();
+    queue = [];
   }
 
   // Scrolling: the page at the top of the screen (the first whose bottom is below it), and
@@ -338,28 +369,43 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
     );
   }
 
+  // Queues the spreads around the current one: the ones ahead in reading order, then the
+  // one before (already here when reading forwards).
   function prefetch() {
-    const height = (s) => fitHeight(spreads[s]) * zoom;
+    const around = [];
     for (let s = at + 1; s <= Math.min(spreads.length - 1, at + ahead); s++) {
-      spreads[s].forEach((index) => load(index, snapWidth(height(s) * aspect(index), pages[index].width)).ready.catch(() => {}));
+      around.push(s);
     }
     if (at > 0) {
-      spreads[at - 1].forEach((index) => load(index, snapWidth(height(at - 1) * aspect(index), pages[index].width)).ready.catch(() => {}));
+      around.push(at - 1);
     }
+    queue = around.flatMap((s) => {
+      const height = fitHeight(spreads[s]) * zoom;
+      return spreads[s].map((index) => ({ index, width: snapWidth(height * aspect(index), pages[index].width) }));
+    });
     keepNear(at);
+    fetchAhead();
   }
 
   // Shows spread `s` (no turn of its own); resolves once its pages are drawn, or after
-  // `wait` ms with whatever has come.
+  // `wait` ms with whatever has come. The pages around it are asked for only once its own
+  // are here (or `turnWait` has passed), unless the reader has moved on by then.
+  let shows = 0;
   async function show(s, { wait = 0 } = {}) {
     at = s;
+    const mine = ++shows;
     const images = draw(s);
     startAtTop();
     const filled = fill(images);
+    const after = (ms) => Promise.race([filled, new Promise((resolve) => setTimeout(resolve, ms))]);
+    after(turnWait).then(() => {
+      if (mine === shows && !closed && !scrolling) {
+        prefetch();
+      }
+    });
     if (wait) {
-      await Promise.race([filled, new Promise((resolve) => setTimeout(resolve, wait))]);
+      await after(wait);
     }
-    prefetch();
     relocate();
   }
 
@@ -772,6 +818,7 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
       }
       loaded.clear();
       pending.clear();
+      queue = [];
       closed = true;
       scroller.remove();
     },

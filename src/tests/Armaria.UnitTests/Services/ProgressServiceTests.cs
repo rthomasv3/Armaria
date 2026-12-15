@@ -71,6 +71,19 @@ public sealed class ProgressServiceTests : IDisposable
         Assert.Equal((_time.NowMs, "Phone"), (position.ReadAt, position.DeviceName));
         Assert.Equal((ReadingStatus.InProgress, (long?)_time.NowMs), (result.Progress.State.Status, result.Progress.State.StartedAt));
         Assert.Equal((_alice.Id, book.BookId), Assert.Single(_hints.Progress));
+        // The hint names the device the place came from.
+        Assert.Equal(_phone.Id, Assert.Single(_hints.ProgressDevices));
+    }
+
+    [Fact]
+    public void AStatusChange_HintsWithoutNamingADevice()
+    {
+        ImportedIds book = AddEpub("a.epub");
+
+        _service.SetStatus(book.BookId, _alice, ReadingStatus.Finished);
+        _service.StartOver(book.BookId, _alice, _phone, null);
+
+        Assert.Equal(new long?[] { null, null }, _hints.ProgressDevices);
     }
 
     [Fact]

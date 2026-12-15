@@ -16,6 +16,7 @@ import { createProgressWriter } from '@/reader/progressWriter.js';
 import { copyText, inRange, lookupText, screenPoint, screenRect, tintRange, watchTouchSelection, wordAt } from '@/reader/wordLookup.js';
 import { createReadingClock, durationText, timeLeftText } from '@/reader/readingSpeed.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
+import { useLiveStore } from '@/stores/live.js';
 import { unreachable, useProgressQueueStore } from '@/stores/progressQueue.js';
 import { useReadingSettingsStore } from '@/stores/readingSettings.js';
 import { useThemeStore } from '@/stores/theme.js';
@@ -143,6 +144,7 @@ const queue = useProgressQueueStore();
 // While this reader is open it keeps the download's copy of the place itself (above), so
 // the downloads store leaves this book's progress hints alone.
 const downloads = useDownloadsStore();
+const live = useLiveStore();
 downloads.reading(props.bookId);
 const writer = createProgressWriter({
   bookId: props.bookId,
@@ -1164,7 +1166,11 @@ useLiveHints((hint) => {
     recheck();
     bookmarks.load();
   } else if (hint.type === 'progress' && hint.bookIds?.some((id) => String(id) === String(props.bookId))) {
-    recheck();
+    // Not when the only changes were place saves from this device: this reader's own,
+    // whose answers already said where the book stands.
+    if (!live.ownChange(hint, props.bookId)) {
+      recheck();
+    }
   } else if (hint.type === 'bookmarks' && hint.fileIds.includes(props.file.id)) {
     // Bookmarks made offline have reached the server.
     bookmarks.load();

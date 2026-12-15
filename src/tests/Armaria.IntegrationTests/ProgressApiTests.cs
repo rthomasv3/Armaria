@@ -48,11 +48,18 @@ public sealed class ProgressApiTests
         JsonElement hint = JsonDocument.Parse(await Receive(socket, TimeSpan.FromSeconds(15))).RootElement;
         Assert.Equal("progress", hint.GetProperty("type").GetString());
         Assert.Equal(book.BookId, hint.GetProperty("bookIds")[0].GetInt64());
+        // A place save's hint names the device it came from: this session's.
+        long device = (await ReadJson(await reader.GetAsync("/api/sessions/v1/current", Cancel))).GetProperty("device").GetProperty("id").GetInt64();
+        JsonElement devices = hint.GetProperty("devices").GetProperty(book.BookId.ToString());
+        Assert.Equal((1, device), (devices.GetArrayLength(), devices[0].GetInt64()));
 
         JsonElement finished = await ReadJson(await reader.PutAsJsonAsync($"/api/books/v1/{book.BookId}/status", new { status = "finished" }, Cancel));
         Assert.Equal("finished", finished.GetProperty("status").GetString());
         Assert.True(finished.GetProperty("finishedAt").GetInt64() > 0);
         Assert.Equal(1, finished.GetProperty("positions")[0].GetProperty("resourceIndex").GetInt32());
+        // A status change's hint names no device, so an open reader asks the server.
+        JsonElement statusHint = JsonDocument.Parse(await Receive(socket, TimeSpan.FromSeconds(15))).RootElement;
+        Assert.Equal(("progress", 0), (statusHint.GetProperty("type").GetString(), statusHint.GetProperty("devices").EnumerateObject().Count()));
 
         JsonElement again = await ReadJson(await reader.PostAsJsonAsync($"/api/books/v1/{book.BookId}/start-over", new { }, Cancel));
         Assert.Equal("in_progress", again.GetProperty("status").GetString());
