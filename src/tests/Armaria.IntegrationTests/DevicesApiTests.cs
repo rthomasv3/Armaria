@@ -124,9 +124,7 @@ public sealed class DevicesApiTests
         HttpClient phone = new HttpClient(new HttpClientHandler { CookieContainer = jar }) { BaseAddress = server.Client.BaseAddress };
         (await server.SignInAsync(phone, installId: "phone")).EnsureSuccessStatusCode();
         long phoneId = (await ReadJson(await phone.GetAsync("/api/sessions/v1/current", Cancel))).GetProperty("device").GetProperty("id").GetInt64();
-        using ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = jar;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(jar, Cancel);
 
         (await server.Client.DeleteAsync($"/api/devices/v1/{phoneId}", Cancel)).EnsureSuccessStatusCode();
 

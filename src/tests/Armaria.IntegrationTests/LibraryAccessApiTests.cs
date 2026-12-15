@@ -491,9 +491,7 @@ public sealed class LibraryAccessApiTests
     {
         using ServerFixture server = new ServerFixture();
         Scenario s = await Scenario.BuildAsync(server);
-        using ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = s.ReaderCookies;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(s.ReaderCookies, Cancel);
 
         long open = s.OpenBook;
         long secret = s.SecretBook;
@@ -536,9 +534,7 @@ public sealed class LibraryAccessApiTests
         using ServerFixture server = new ServerFixture();
         Scenario s = await Scenario.BuildAsync(server);
         long file = s.FileOf(s.OpenBook);
-        using ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = s.ReaderCookies;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(s.ReaderCookies, Cancel);
 
         // Saying what's already so tells nobody; taking a library away does.
         await Put(s.Admin, s.ReaderId, new { username = "reader", role = "user", allLibraries = false, libraryIds = new[] { s.Books, s.Comics } });

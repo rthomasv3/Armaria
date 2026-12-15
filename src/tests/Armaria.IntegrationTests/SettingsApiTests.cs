@@ -156,9 +156,7 @@ public sealed class SettingsApiTests
         CookieContainer jar = new CookieContainer();
         HttpClient admin = new HttpClient(new HttpClientHandler { CookieContainer = jar }) { BaseAddress = server.Client.BaseAddress };
         (await server.CompleteSetupAsync(admin)).EnsureSuccessStatusCode();
-        using ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = jar;
-        await socket.ConnectAsync(LiveUri(server), Cancel);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(jar, Cancel);
 
         string books = Path.Combine(server.LibraryRoot, "Books");
         Directory.CreateDirectory(books);

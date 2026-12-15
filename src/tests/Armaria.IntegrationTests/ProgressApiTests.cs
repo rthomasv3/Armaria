@@ -30,7 +30,7 @@ public sealed class ProgressApiTests
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer jar) = await SignInReader(server);
         ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
-        using ClientWebSocket socket = await Connect(server, jar);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(jar, Cancel);
 
         JsonElement untouched = await ReadJson(await reader.GetAsync($"/api/books/v1/{book.BookId}/progress", Cancel));
         Assert.Equal("unread", untouched.GetProperty("status").GetString());
@@ -82,7 +82,7 @@ public sealed class ProgressApiTests
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         (HttpClient reader, CookieContainer jar) = await SignInReader(server);
         ImportedIds book = AddBook(server, AddLibrary(server), "a.epub");
-        using ClientWebSocket socket = await Connect(server, jar);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(jar, Cancel);
         string position = $"/api/books/v1/{book.BookId}/editions/{book.EditionId}/progress";
         string status = $"/api/books/v1/{book.BookId}/status";
         long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -260,14 +260,6 @@ public sealed class ProgressApiTests
         (await reader.PostAsJsonAsync("/api/sessions/v1",
             new { username = "reader", password = "reader-password", installId = "reader-phone", deviceName = "Phone" }, Cancel)).EnsureSuccessStatusCode();
         return (reader, jar);
-    }
-
-    private static async Task<ClientWebSocket> Connect(ServerFixture server, CookieContainer jar)
-    {
-        ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = jar;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
-        return socket;
     }
 
     private static async Task<string> Receive(ClientWebSocket socket, TimeSpan wait)

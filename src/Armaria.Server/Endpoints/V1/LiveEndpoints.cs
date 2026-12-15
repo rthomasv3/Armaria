@@ -15,6 +15,10 @@ namespace Armaria.Server.Endpoints.V1;
 // The live-updates WebSocket: the signed-in app opens one and receives hints (see
 // LiveHub). The session cookie (or header) is checked by the usual middleware before the
 // upgrade. The app never sends anything; the loop only waits for the close.
+// A session that ends closes its connections through the hub, which can only close the
+// ones on its list. One that ended after the middleware's check and before the connection
+// was listed was never closed, so the session is looked up again once it's listed. Ending
+// a session deletes it first and tells the hub second, so one or the other always sees it.
 public static class LiveEndpoints
 {
     public const string Path = "/api/live/v1";
@@ -25,7 +29,7 @@ public static class LiveEndpoints
     }
 
     public static async Task Connect(HttpContext context, CurrentSession current, LiveHub hub, IPermissionService permissions,
-        IHostApplicationLifetime lifetime)
+        ISessionService sessions, IHostApplicationLifetime lifetime)
     {
         if (!context.WebSockets.IsWebSocketRequest)
         {
@@ -45,7 +49,10 @@ public static class LiveEndpoints
                 context.RequestAborted, lifetime.ApplicationStopping);
             try
             {
-                await WaitForClose(socket, stop.Token);
+                if (sessions.StillOpen(current.Session))
+                {
+                    await WaitForClose(socket, stop.Token);
+                }
             }
             catch (Exception e) when (e is WebSocketException or OperationCanceledException)
             {

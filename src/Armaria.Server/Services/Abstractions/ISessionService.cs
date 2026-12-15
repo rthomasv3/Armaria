@@ -16,5 +16,9 @@ public interface ISessionService
     // forward at most once a day.
     AuthenticatedSession Validate(string token);
 
+    // False once the session has been ended: signed out, its device removed, its user
+    // deleted, or their password reset or changed elsewhere.
+    bool StillOpen(SessionData session);
+
     void SignOut(long sessionId);
 }

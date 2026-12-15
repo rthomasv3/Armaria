@@ -65,9 +65,7 @@ public sealed class TwoUserVisibilityTests
     {
         using ServerFixture server = new ServerFixture();
         Scenario s = await Scenario.BuildAsync(server);
-        using ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = s.ReaderCookies;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(s.ReaderCookies, Cancel);
         long book = s.OpenBook;
         long comic = s.OpenComic;
 

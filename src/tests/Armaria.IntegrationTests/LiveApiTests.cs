@@ -34,8 +34,8 @@ public sealed class LiveApiTests
         long library = AddLibrary(server);
         long first = AddBook(server, library, "first.epub", "First");
         long second = AddBook(server, library, "second.epub", "Second");
-        using ClientWebSocket adminSocket = await Connect(server, adminJar);
-        using ClientWebSocket readerSocket = await Connect(server, readerJar);
+        using ClientWebSocket adminSocket = await server.ConnectLiveAsync(adminJar, Cancel);
+        using ClientWebSocket readerSocket = await server.ConnectLiveAsync(readerJar, Cancel);
 
         (await admin.PutAsJsonAsync($"/api/books/v1/{first}", new { title = "First, edited" }, Cancel)).EnsureSuccessStatusCode();
         (await admin.PutAsJsonAsync($"/api/books/v1/{second}", new { title = "Second, edited" }, Cancel)).EnsureSuccessStatusCode();
@@ -54,7 +54,7 @@ public sealed class LiveApiTests
         (HttpClient admin, CookieContainer _) = Client(server);
         (await server.CompleteSetupAsync(admin)).EnsureSuccessStatusCode();
         (HttpClient _, CookieContainer readerJar) = await SignInReader(server);
-        using ClientWebSocket readerSocket = await Connect(server, readerJar);
+        using ClientWebSocket readerSocket = await server.ConnectLiveAsync(readerJar, Cancel);
         string books = Path.Combine(server.LibraryRoot, "Books");
         Directory.CreateDirectory(books);
 
@@ -125,14 +125,6 @@ public sealed class LiveApiTests
         (await reader.PostAsJsonAsync("/api/sessions/v1",
             new { username = "reader", password = "reader-password", installId = "reader-phone" }, Cancel)).EnsureSuccessStatusCode();
         return (reader, jar);
-    }
-
-    private static async Task<ClientWebSocket> Connect(ServerFixture server, CookieContainer jar)
-    {
-        ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = jar;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
-        return socket;
     }
 
     private static async Task<string> Receive(ClientWebSocket socket, TimeSpan wait)

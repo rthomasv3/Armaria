@@ -159,6 +159,12 @@ public sealed class SessionService : ISessionService
         return result;
     }
 
+    public bool StillOpen(SessionData session)
+    {
+        SessionData stored = _sessions.GetByTokenHash(session.TokenHash);
+        return stored != null && stored.Id == session.Id;
+    }
+
     public void SignOut(long sessionId)
     {
         _sessions.Delete(sessionId);

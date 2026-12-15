@@ -350,8 +350,6 @@ public sealed class LiveHub : ILiveHints, IDisposable
         }
     }
 
-    // One batch of book changes, each id in one set: a book added and then changed is
-    // still just added; one removed is only removed, whatever came before.
     // One book's progress changes in a batch: the devices its place saves came from, and
     // whether anything else changed it too.
     private sealed class ProgressChange
@@ -360,6 +358,8 @@ public sealed class LiveHub : ILiveHints, IDisposable
         public bool Unnamed { get; set; }
     }
 
+    // One batch of book changes, each id in one set: a book added and then changed is
+    // still just added; one removed is only removed, whatever came before.
     private sealed class BookBatch
     {
         public HashSet<long> Added { get; } = new HashSet<long>();

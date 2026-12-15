@@ -1,14 +1,19 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Net.WebSockets;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Armaria.Server;
 using Armaria.Server.DataAccess;
 using Armaria.Server.DataAccess.Migrations;
+using Armaria.Server.Endpoints.V1;
+using Armaria.Server.Live;
 using Armaria.Server.Logging;
 using Armaria.Server.Metadata.Abstractions;
 using Armaria.Server.Storage;
@@ -108,6 +113,31 @@ public sealed class ServerFixture : IDisposable
             installId,
             deviceName = "Test client",
         });
+    }
+
+    // Opens a live-updates socket signed in by these cookies, and returns once the server has
+    // it on the hub's list. The server answers the connect a moment before that, and a hint
+    // sent or a session ended in between wouldn't reach the socket. It counts up from the
+    // connections there before, so no other socket may be closing while this one opens.
+    public async Task<ClientWebSocket> ConnectLiveAsync(CookieContainer cookies, CancellationToken cancel)
+    {
+        LiveHub hub = Services.GetRequiredService<LiveHub>();
+        int before = hub.Count;
+        ClientWebSocket socket = new ClientWebSocket();
+        socket.Options.Cookies = cookies;
+        await socket.ConnectAsync(new Uri(_app.Urls.First().Replace("http://", "ws://") + LiveEndpoints.Path), cancel);
+
+        DateTime deadline = DateTime.UtcNow.AddSeconds(30);
+        while (hub.Count <= before && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(5, cancel);
+        }
+        if (hub.Count <= before)
+        {
+            socket.Dispose();
+            throw new TimeoutException("The server never listed the live-updates socket.");
+        }
+        return socket;
     }
 
     // Waits (up to 30 s) until the background cover worker has made every cover's sizes.

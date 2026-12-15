@@ -219,6 +219,28 @@ public sealed class SessionServiceTests
     }
 
     [Fact]
+    public void StillOpen_IsTrueUntilTheSessionEnds()
+    {
+        SignInResult signIn = _service.SignIn("robert", "password1", "install-1", null);
+        Assert.True(_service.StillOpen(signIn.Session.Session));
+
+        _service.SignOut(signIn.Session.Session.Id);
+
+        Assert.False(_service.StillOpen(signIn.Session.Session));
+    }
+
+    [Fact]
+    public void StillOpen_IsFalseForASessionReplacedOnItsDevice()
+    {
+        SessionData first = _service.SignIn("robert", "password1", "install-1", null).Session.Session;
+
+        SessionData second = _service.SignIn("robert", "password1", "install-1", null).Session.Session;
+
+        Assert.False(_service.StillOpen(first));
+        Assert.True(_service.StillOpen(second));
+    }
+
+    [Fact]
     public void SignOut_EndsSession()
     {
         SignInResult signIn = _service.SignIn("robert", "password1", "install-1", null);

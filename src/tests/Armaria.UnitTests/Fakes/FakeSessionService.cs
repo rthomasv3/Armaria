@@ -31,6 +31,11 @@ public sealed class FakeSessionService : ISessionService
         return null;
     }
 
+    public bool StillOpen(SessionData session)
+    {
+        return true;
+    }
+
     public void SignOut(long sessionId)
     {
         SignedOutSessionId = sessionId;

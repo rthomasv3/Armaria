@@ -169,9 +169,7 @@ public sealed class UsersApiTests
         HttpClient reader = new HttpClient(new HttpClientHandler { CookieContainer = jar }) { BaseAddress = server.Client.BaseAddress };
         (await reader.PostAsJsonAsync("/api/sessions/v1",
             new { username = "reader", password = "reader-password", installId = "reader-phone" }, Cancel)).EnsureSuccessStatusCode();
-        using ClientWebSocket socket = new ClientWebSocket();
-        socket.Options.Cookies = jar;
-        await socket.ConnectAsync(new Uri(new Uri(server.Client.BaseAddress.ToString().Replace("http://", "ws://")), "/api/live/v1"), Cancel);
+        using ClientWebSocket socket = await server.ConnectLiveAsync(jar, Cancel);
 
         (await server.Client.PutAsJsonAsync($"/api/users/v1/{id}", new { username = "Reader", role = "user" }, Cancel)).EnsureSuccessStatusCode();
         Assert.Equal("{\"type\":\"account\"}", await Receive(socket));
