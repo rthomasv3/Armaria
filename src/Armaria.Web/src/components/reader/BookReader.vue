@@ -5,7 +5,9 @@ import IconBookmark from '~icons/lucide/bookmark';
 import IconContents from '~icons/lucide/table-of-contents';
 import IconMore from '~icons/lucide/ellipsis-vertical';
 import IconSearch from '~icons/lucide/search';
+import IconServerOff from '~icons/lucide/server-off';
 import IconUndo from '~icons/lucide/undo-2';
+import IconWifiOff from '~icons/lucide/wifi-off';
 import { getProgress, saveResources, setStatus } from '@/api/progress.js';
 import { useLiveHints } from '@/composables/useLiveHints.js';
 import { createBookmarks } from '@/reader/bookmarks.js';
@@ -29,6 +31,7 @@ import Icon from '@/ui/Icon.vue';
 import IconButton from '@/ui/IconButton.vue';
 import Menu from '@/ui/Menu.vue';
 import MenuItem from '@/ui/MenuItem.vue';
+import { online } from '@/ui/online.js';
 import PanelTabs from '@/ui/PanelTabs.vue';
 import Popover from '@/ui/Popover.vue';
 import Scrubber from '@/ui/Scrubber.vue';
@@ -105,12 +108,15 @@ const props = defineProps({
   // The server's progress when the reader was opened (api/progress.js).
   progress: { type: Object, required: true },
 });
-const emit = defineEmits(['close']);
+// gone (the server's error): the open file isn't there any more (a PDF read a part at a time).
+const emit = defineEmits(['close', 'gone']);
 
 const root = ref(null);
 const stage = ref(null);
 const ready = ref(false);
 const failed = ref(null);
+// A PDF's page (or its opening) is held up by a part of the file that won't arrive.
+const waiting = ref(false);
 const controls = ref(false);
 const chapter = ref(null);
 const fraction = ref(null);
@@ -1218,6 +1224,9 @@ onMounted(async () => {
       },
       onLink: followingLink,
       onZoom: (value) => (zoom.value = value),
+      onWaiting: (value) => (waiting.value = value),
+      onGone: (error) => emit('gone', error),
+      signal: opening.signal,
       // A PDF draws as it opens: the look and layout it should draw with.
       initial: { look: look(), width: root.value.clientWidth, settings: effective.value },
     };
@@ -1293,8 +1302,11 @@ onMounted(() => {
 });
 
 let closed = false;
+// Aborted when the reader closes: an engine still opening stops there.
+const opening = new AbortController();
 onBeforeUnmount(() => {
   closed = true;
+  opening.abort();
   downloads.reading(null);
   window.removeEventListener('pagehide', onPageHide);
   window.removeEventListener('pointerdown', onPress, true);
@@ -1345,6 +1357,15 @@ function close() {
           <Button @click="emit('close')">Back</Button>
         </template>
       </EmptyState>
+    </div>
+
+    <!-- A PDF page that can't load yet: it draws by itself once the server answers. -->
+    <div v-else-if="waiting" class="pointer-events-none absolute inset-0 grid place-items-center p-6" role="status">
+      <EmptyState
+        :icon="online ? IconServerOff : IconWifiOff"
+        :title="online ? 'Can’t reach the Armaria server' : 'You’re offline'"
+        message="This page will load when the connection is back."
+      />
     </div>
 
     <!-- While reading: time left in the chapter, the percentage and a thin bar, in the bottom

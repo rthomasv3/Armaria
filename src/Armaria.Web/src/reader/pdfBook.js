@@ -20,7 +20,7 @@
 //                from it page by page (see search() below)
 import { AnnotationEditorType, AnnotationMode, getDocument, GlobalWorkerOptions, PDFDataRangeTransport } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
-import { EventBus, LinkTarget, PDFFindController, PDFLinkService, PDFViewer, ScrollMode, SpreadMode } from 'pdfjs-dist/legacy/web/pdf_viewer.mjs';
+import { EventBus, LinkTarget, PDFFindController, PDFLinkService, PDFViewer, RenderingStates, ScrollMode, SpreadMode } from 'pdfjs-dist/legacy/web/pdf_viewer.mjs';
 import 'pdfjs-dist/legacy/web/pdf_viewer.css';
 import './pdfBook.css';
 import { snippetOf } from './bookmarks.js';
@@ -52,12 +52,25 @@ function rgbOf(color) {
 // A PDF page with fewer characters of text than this is a scanned page.
 const minTextPerPage = 40;
 
+// A part of the file that didn't arrive is asked for again after these waits (ms), the last
+// one from then on, and the reader hears (onWaiting) once a part that failed has been
+// awaited this long.
+const retryWaits = [1000, 2000, 4000, 8000];
+const waitingAfter = 3000;
+// The server's answer means the file isn't there for this user any more, which asking again
+// won't change. A 401 is the session ending: the app signs out on its own.
+const refused = (error) => error.status >= 400 && error.status < 500 && ![401, 408, 429].includes(error.status);
+
 // source: reader/bookFile.js' pdfFile() result. Callbacks as foliateBook's, plus
 // onZoom(zoom) whenever the zoom changes (the settings' row shows it). initial: { look
 // (setLook's), width, settings (setLayout's) }, applied before pdf.js draws anything, and
 // the page area stays hidden until start() or restore() has put it on its page, so opening
-// never shows page 1 at pdf.js's own size and look first.
-export async function openPdfBook(container, source, { onRelocate, onText, onLink, onZoom, initial }) {
+// never shows page 1 at pdf.js's own size and look first. A PDF read from the server a part
+// at a time (see "parts" below) also takes onWaiting(waiting): true while the opening, or
+// the page on screen, has been held up for a while by a part that won't arrive; onGone(error)
+// when the server says the file isn't there any more; and signal, aborted when the reader
+// closes before this has opened.
+export async function openPdfBook(container, source, { onRelocate, onText, onLink, onZoom, onWaiting, onGone, signal, initial }) {
   const scroller = document.createElement('div');
   scroller.className = 'pdf-book';
   scroller.tabIndex = -1;
@@ -101,15 +114,85 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
   let fitting = false;
   let contents = [];
 
+  // Parts: pdf.js asks for the file a part at a time, as pages need them, and can't be told
+  // that one failed: it waits for the part for good, and so does every page that needs it.
+  // So a part that fails is asked for again until it arrives, after a growing wait and at
+  // once when the browser says the connection is back; pdf.js draws the page when it does.
+  //   held        the parts that have failed and not arrived yet, by where they begin
+  //   pageDrawn   whether the page on screen is all drawn (never while opening)
   let transport = null;
+  let stopped = false;
+  let waiting = false;
+  let pageDrawn = () => false;
+  const held = new Map();
+  function tellWaiting() {
+    const now = Date.now();
+    const late = [...held.values()].some((part) => now - part.since >= waitingAfter);
+    const next = late && !pageDrawn();
+    if (next !== waiting) {
+      waiting = next;
+      scroller.classList.toggle('waiting', waiting);
+      onWaiting?.(waiting);
+    }
+  }
+  function readPart(begin, end, asked = Date.now()) {
+    source.readRange(begin, end).then(
+      (bytes) => {
+        if (stopped) {
+          return;
+        }
+        clearTimeout(held.get(begin)?.lateTimer);
+        held.delete(begin);
+        transport.onDataRange(begin, bytes);
+        tellWaiting();
+      },
+      (error) => {
+        if (stopped) {
+          return;
+        }
+        if (refused(error)) {
+          stopParts();
+          onGone?.(error);
+          return;
+        }
+        // Counted from when it was first asked for: a server that never answered has
+        // already kept the page waiting for the whole time limit.
+        let part = held.get(begin);
+        if (!part) {
+          part = { begin, end, tries: 0, since: asked, timer: 0, lateTimer: setTimeout(tellWaiting, Math.max(0, asked + waitingAfter - Date.now())) };
+          held.set(begin, part);
+        }
+        const wait = retryWaits[Math.min(part.tries++, retryWaits.length - 1)];
+        part.timer = setTimeout(() => {
+          part.timer = 0;
+          readPart(begin, end, part.since);
+        }, wait);
+      },
+    );
+  }
+  // The connection is back: the parts waiting for their next try are asked for now.
+  function retryParts() {
+    for (const part of held.values()) {
+      if (part.timer) {
+        clearTimeout(part.timer);
+        part.timer = 0;
+        readPart(part.begin, part.end, part.since);
+      }
+    }
+  }
+  function stopParts() {
+    stopped = true;
+    window.removeEventListener('online', retryParts);
+    for (const part of held.values()) {
+      clearTimeout(part.timer);
+      clearTimeout(part.lateTimer);
+    }
+    held.clear();
+  }
   if (!source.data) {
     transport = new PDFDataRangeTransport(source.length, source.initialData);
-    transport.requestDataRange = (begin, end) => {
-      source.readRange(begin, end).then(
-        (bytes) => transport.onDataRange(begin, bytes),
-        (error) => console.error('A part of the PDF failed to load', error),
-      );
-    };
+    transport.requestDataRange = (begin, end) => readPart(begin, end);
+    window.addEventListener('online', retryParts);
   }
   const task = getDocument({
     ...(transport ? { range: transport } : { data: source.data }),
@@ -117,7 +200,19 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
     disableAutoFetch: true,
     isEvalSupported: false,
   });
-  const doc = await task.promise;
+  // The reader closed while this was still opening (it may be waiting for a part): nothing
+  // more is asked for, and the wait below ends.
+  let opening = true;
+  signal?.addEventListener('abort', () => {
+    if (opening) {
+      stopParts();
+      task.destroy().catch(() => {});
+    }
+  });
+  const doc = await task.promise.catch((error) => {
+    stopParts();
+    throw error;
+  });
   const count = doc.numPages;
 
   const eventBus = new EventBus();
@@ -172,6 +267,26 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
   viewer.setDocument(doc);
   linkService.setDocument(doc);
   await ready;
+  pageDrawn = () => {
+    const page = viewer.currentPageNumber;
+    const first = spreads ? spreadStart(page) : page;
+    const shown = spreads && first > 1 && first < count ? [first, first + 1] : [first];
+    return shown.every((number) => viewer.getPageView(number - 1)?.renderingState === RenderingStates.FINISHED);
+  };
+  // The page on screen changed, or one finished drawing, while a part is held up. A page
+  // that's drawn ends the waiting at once; one that isn't gets a moment first, since a page
+  // whose parts are all here only needs drawing.
+  let turnedTimer = 0;
+  const whileHeld = () => {
+    clearTimeout(turnedTimer);
+    if (waiting) {
+      tellWaiting();
+    } else if (held.size) {
+      turnedTimer = setTimeout(tellWaiting, 600);
+    }
+  };
+  eventBus.on('pagechanging', whileHeld);
+  eventBus.on('pagerendered', whileHeld);
 
   // Links the reader follows inside the PDF offer Back; the reader's own jumps (Contents,
   // the scrubber) call pdf.js directly.
@@ -823,6 +938,7 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
     }
   }
 
+  opening = false;
   return {
     // pdf.js lays a right-to-left PDF out the same way; the reader turns forward to the right
     // only for books that say so, which PDFs here don't.
@@ -899,6 +1015,8 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
       scroller.removeEventListener('mousedown', onMouseDown);
       scroller.removeEventListener('auxclick', onAuxClick);
       endPan();
+      clearTimeout(turnedTimer);
+      stopParts();
       viewer.setDocument(null);
       linkService.setDocument(null);
       task.destroy().catch(() => {});

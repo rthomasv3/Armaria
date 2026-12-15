@@ -53,6 +53,12 @@
   scrollbar-color: transparent transparent;
 }
 
+/* A part of the file won't arrive (pdfBook.js): the reader says so over the page, in place
+   of pdf.js's own loading mark. */
+.pdf-book.waiting .pdfViewer .page.loading::after {
+  display: none;
+}
+
 /* Pages: the page (or spread) in the middle of the space inside the margins. Auto margins
    center it while it fits and drop to nothing once it's bigger, so a zoomed page grows right
    and down from the top left, where all of it can be scrolled to (centered content that

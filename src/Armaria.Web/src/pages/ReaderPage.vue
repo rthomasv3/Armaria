@@ -174,6 +174,23 @@ async function load() {
   }
 }
 
+// The open file stopped being there (a PDF is read a part at a time, and the server refused
+// one): opened again from the start, which ends on "This book isn’t here" when the book is
+// gone, and on the file as it is now when it was replaced. Refused again soon after, it
+// stays closed on the server's answer, so a server that keeps refusing isn't asked in a loop.
+const reopenGap = 60000;
+let reopenedAt = 0;
+function reopen(error) {
+  if (Date.now() - reopenedAt < reopenGap) {
+    loading++;
+    source.value = null;
+    failed.value = error;
+    return;
+  }
+  reopenedAt = Date.now();
+  load();
+}
+
 async function retry() {
   retrying.value = true;
   await load();
@@ -230,6 +247,7 @@ function close() {
     :source="source"
     :progress="progress"
     @close="close"
+    @gone="reopen"
   />
   <main v-else class="grid min-h-dvh place-items-center bg-surface p-6">
     <EmptyState

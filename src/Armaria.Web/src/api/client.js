@@ -174,14 +174,84 @@ export async function apiGetFile(path, onProgress) {
 
 // Bytes start..end (inclusive) of a file: { bytes (Uint8Array), total }. A server that
 // answers with the whole file (200, no range support) gives all of it.
+// Gives up as unreachable when the server sends nothing for answerLimit, before it starts
+// answering or part-way through (see quietWatch), and when the connection is lost part-way.
 export async function apiGetRange(path, start, end) {
-  const response = await send(path, { method: 'GET', headers: { Range: `bytes=${start}-${end}` } });
-  if (!response.ok) {
-    throw await failure('GET', path, response);
+  const watch = quietWatch(answerLimit);
+  try {
+    const response = await send(path, { method: 'GET', headers: { Range: `bytes=${start}-${end}` }, signal: watch.signal });
+    if (!response.ok) {
+      throw await failure('GET', path, response);
+    }
+    const bytes = await readBytes(response, watch.heard);
+    const total = response.status === 206 ? Number(response.headers.get('Content-Range')?.split('/')[1]) : bytes.length;
+    return { bytes, total: Number.isFinite(total) ? total : bytes.length, whole: response.status !== 206 };
+  } catch (e) {
+    if (watch.quiet) {
+      throw new ApiError(0, 'unreachable', 'The server took too long to answer.');
+    }
+    if (e instanceof TypeError) {
+      throw new ApiError(0, 'unreachable', 'Couldn’t reach the server.');
+    }
+    throw e;
+  } finally {
+    watch.end();
   }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const total = response.status === 206 ? Number(response.headers.get('Content-Range')?.split('/')[1]) : bytes.length;
-  return { bytes, total: Number.isFinite(total) ? total : bytes.length, whole: response.status !== 206 };
+}
+
+// A time limit for an answer too big for one: the request is aborted (`signal`) once the
+// server has sent nothing for `ms`, counted again from every piece of data (`heard()`), so
+// a slow connection is never cut off and a server that stops part-way is. `quiet` says the
+// limit ended it; `end()` when the answer is all here.
+function quietWatch(ms) {
+  const controller = new AbortController();
+  let timer = 0;
+  const watch = {
+    signal: controller.signal,
+    quiet: false,
+    heard() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        watch.quiet = true;
+        controller.abort();
+      }, ms);
+    },
+    end() {
+      clearTimeout(timer);
+    },
+  };
+  watch.heard();
+  return watch;
+}
+
+// A response's body as bytes, `heard()` called as each piece arrives.
+async function readBytes(response, heard) {
+  if (!response.body) {
+    return new Uint8Array(await response.arrayBuffer());
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let length = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    heard();
+    chunks.push(value);
+    length += value.length;
+  }
+  // One piece that is its whole buffer needs no copy.
+  if (chunks.length === 1 && chunks[0].byteOffset === 0 && chunks[0].byteLength === chunks[0].buffer.byteLength) {
+    return chunks[0];
+  }
+  const bytes = new Uint8Array(length);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.length;
+  }
+  return bytes;
 }
 
 export function apiDelete(path, { timeout = answerLimit } = {}) {
