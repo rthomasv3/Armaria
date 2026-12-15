@@ -79,8 +79,8 @@ happened: "Database upgraded from schema version 1 to 4."
 | Tag | Gets |
 |---|---|
 | `1.2.3` | Exactly that release, never anything else. |
-| `1.2` | The newest 1.2.x: fixes only. |
-| `1` | The newest 1.x: new features, nothing that needs you to change your setup. |
+| `1.2` | The newest 1.2.x: fixes only, and never a change to the database. |
+| `1` | The newest 1.x: new features, which may change the database, but nothing that needs you to change your setup. |
 | `latest` | The newest release, including a future 2.0, which might. |
 
 Pre-releases (`1.3.0-rc.1`) only ever get their own tag, so none of these move to one.
@@ -89,6 +89,11 @@ Pre-releases (`1.3.0-rc.1`) only ever get their own tag, so none of these move t
 "This database was last used by a newer version of Armaria" in the log, and leaves the
 database as it is. To undo an upgrade, go back to the image you had and restore the backup
 you made before upgrading.
+
+**A release that only changes the last number never changes the database.** Going from
+1.2.3 to 1.2.4 leaves it as it was, so to undo that upgrade you only go back to the image
+you had: there's nothing to restore. A release that changes the middle number (1.2 to 1.3)
+may change the database, and going back from one of those needs the backup.
 
 **The app on phones and computers updates itself.** After the server is upgraded, an
 installed app downloads the new version the next time it's opened, and switches to it once
