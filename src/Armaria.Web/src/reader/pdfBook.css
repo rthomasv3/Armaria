@@ -38,6 +38,14 @@
   margin: 0 auto;
 }
 
+/* Two pages side by side touch in the middle, like an open book. pdf.js's own rule for a
+   page in a spread, more specific than the one above, gives each a margin at both sides;
+   the fit (pdfBook.js) doesn't count those, so a spread that filled the width was wider
+   than its area and brought scrollbars. */
+.pdf-book .pdfViewer.removePageBorders .spread .page {
+  margin-inline: 0;
+}
+
 .pdf-book[data-layout="scroll"] .pdfViewer {
   padding-block: 0.75rem;
 }
