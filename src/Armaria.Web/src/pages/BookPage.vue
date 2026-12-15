@@ -7,11 +7,9 @@ import IconChevronLeft from '~icons/lucide/chevron-left';
 import IconChevronRight from '~icons/lucide/chevron-right';
 import IconRotateCcw from '~icons/lucide/rotate-ccw';
 import IconUndo2 from '~icons/lucide/undo-2';
-import IconClock from '~icons/lucide/clock';
 import IconDownload from '~icons/lucide/download';
 import IconPlus from '~icons/lucide/plus';
 import IconTrash2 from '~icons/lucide/trash-2';
-import IconWifiOff from '~icons/lucide/wifi-off';
 import IconHardDriveDownload from '~icons/lucide/hard-drive-download';
 import IconPencil from '~icons/lucide/pencil';
 import { fileDownloadUrl, getBook } from '@/api/books.js';
@@ -22,6 +20,7 @@ import Byline from '@/components/books/Byline.vue';
 import { editionOptions as optionsFor, roleNames } from '@/components/books/editing.js';
 import { dateText, lastReadText, markFinished, percentText, startBookOver, timeLeftText } from '@/components/books/reading.js';
 import { usePageTitle } from '@/composables/usePageTitle.js';
+import { sizeText } from '@/offline/sizes.js';
 import { pickFile, readableFormats } from '@/reader/bookFile.js';
 import { contentReady } from '@/scroll.js';
 import { useResource } from '@/composables/useResource.js';
@@ -45,6 +44,7 @@ import Page from '@/ui/Page.vue';
 import ProgressBar from '@/ui/ProgressBar.vue';
 import Section from '@/ui/Section.vue';
 import Select from '@/ui/Select.vue';
+import TextButton from '@/ui/TextButton.vue';
 import TextLink from '@/ui/TextLink.vue';
 import { toast } from '@/ui/toast.js';
 
@@ -139,26 +139,36 @@ const downloadRecord = computed(() => (book.data.value ? downloads.forBook(book.
 const starting = ref(false);
 const downloadState = computed(() => (starting.value && !downloadRecord.value ? 'waiting' : downloads.buttonState(downloadRecord.value)));
 const downloadProgress = computed(() => Math.floor(downloads.progressOf(downloadRecord.value) * 100));
-const cancelDownload = () => downloads.remove(downloadRecord.value.fileId);
+const cancelDownload = () => downloadRecord.value && downloads.remove(downloadRecord.value.fileId);
 const retryDownload = () => downloads.retry(downloadRecord.value.fileId);
-// The Download action in every state: its label on the bar, its label in the ⋮, a tooltip.
+// The action bar's button only starts a download or removes a finished one. In between,
+// the line under the bar has it (downloadLine).
 const downloadAction = computed(() => {
-  const base = { key: 'download' };
+  if (downloadState.value === 'none') {
+    return { key: 'download', label: 'Download', icon: IconDownload, select: download };
+  }
+  return downloadState.value === 'done' ? { key: 'download', label: 'Remove download', icon: IconTrash2, select: cancelDownload } : null;
+});
+// A download on its way, or one that stopped, shown the way the reading progress above it
+// is: a bar, a line saying where it stands, a quieter line when there's more to say, and
+// under them what can be done about it. null otherwise.
+const downloadLine = computed(() => {
+  const record = downloadRecord.value;
+  const amounts = record?.size ? ` · ${downloadProgress.value}% · ${sizeText(record.received)} of ${sizeText(record.size)}` : '';
+  const progress = downloads.progressOf(record);
   switch (downloadState.value) {
     case 'waiting':
-      return { ...base, label: 'Waiting', menuLabel: 'Cancel download', tip: 'Cancel download', icon: IconClock, select: cancelDownload, disabled: !downloadRecord.value };
+      return { text: `Waiting to download${record?.size ? ` · ${sizeText(record.size)}` : ''}`, progress };
     case 'downloading':
-      return { ...base, label: `Downloading ${downloadProgress.value}%`, menuLabel: `Cancel download (${downloadProgress.value}%)`, tip: 'Cancel download', icon: IconDownload, select: cancelDownload };
+      return { text: `Downloading${amounts}`, progress };
     case 'paused':
-      return { ...base, label: 'Paused', menuLabel: 'Cancel download (paused)', tip: 'Waiting for a connection. Press to cancel', icon: IconWifiOff, select: cancelDownload };
+      return { text: `Download paused${amounts}`, note: 'It carries on when the connection is back.', progress };
     case 'failed':
-      return { ...base, label: 'Download failed', menuLabel: 'Retry download', tip: 'Try again', icon: IconRotateCcw, select: retryDownload };
+      return { text: 'Download failed', progress: null, retry: true };
     case 'space':
-      return { ...base, label: 'Not enough space', menuLabel: 'Retry download', tip: 'Free up space on this device, then try again', icon: IconRotateCcw, select: retryDownload };
-    case 'done':
-      return { ...base, label: 'Remove download', icon: IconTrash2, select: cancelDownload };
+      return { text: 'Not enough space on this device', note: 'Free up space, then try again.', progress: null, retry: true };
     default:
-      return { ...base, label: 'Download', icon: IconDownload, select: download };
+      return null;
   }
 });
 async function download() {
@@ -189,7 +199,7 @@ const pageActions = computed(() => {
   } else if (status.value) {
     list.push({ key: 'finish', label: 'Mark as finished', icon: IconBookCheck, loading: busy.value === 'finish', select: finish });
   }
-  if (downloads.supported && readLink.value) {
+  if (downloads.supported && readLink.value && downloadAction.value) {
     list.push(downloadAction.value);
   }
   list.push({ key: 'edit', label: 'Edit', menuLabel: 'Edit metadata', icon: IconPencil, select: () => actions.open('edit', book.data.value.id, edition.value?.id) });
@@ -393,6 +403,17 @@ const filterLink = (field, value) => ({ path: `/libraries/${book.data.value.libr
             <ProgressBar v-if="place.totalProgression !== null" :value="place.totalProgression" />
             <p class="text-body">{{ progressLine }}</p>
             <p v-if="progress.data.value.startedAt" class="text-secondary">Started {{ dateText(progress.data.value.startedAt) }}</p>
+          </div>
+
+          <!-- A download that isn't done yet, laid out like the progress above it. -->
+          <div v-if="downloadLine" class="flex max-w-120 flex-col gap-2">
+            <ProgressBar v-if="downloadLine.progress !== null" :value="downloadLine.progress" label="Downloaded so far" />
+            <p class="text-body">{{ downloadLine.text }}</p>
+            <p v-if="downloadLine.note" class="text-secondary">{{ downloadLine.note }}</p>
+            <p class="flex flex-wrap gap-x-6 gap-y-2 text-body">
+              <TextButton v-if="downloadLine.retry" @click="retryDownload">Try again</TextButton>
+              <TextButton @click="cancelDownload">Cancel download</TextButton>
+            </p>
           </div>
         </div>
 
