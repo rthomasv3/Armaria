@@ -9,6 +9,10 @@
 //               next three spreads and the one before, nearest first and two pages at a
 //               time, so the spread needed next is ready first and the server is left room
 //               for its other work. A page turned to before its turn came is fetched at once
+//   retries     a page on screen that the server couldn't be reached for is asked for again
+//               until it arrives (reader/retries.js), and the reader hears (onWaiting) when
+//               that has left the screen without a page for a while; a page the server
+//               refuses or can't make stays marked as failed
 //   positions   pages: resourceIndex is the page (0-based), progression always 0; two pages
 //               side by side write the first in reading order, and a place opens the spread
 //               holding it, so switching spreads or the shift never loses it
@@ -34,6 +38,7 @@
 import './comicBook.css';
 import { comicPage } from './bookFile.js';
 import { slideTurn } from './pageTurn.js';
+import { createRetries, unreachable } from './retries.js';
 
 const range = (from, to) => Array.from({ length: Math.round((to - from) / 0.05) + 1 }, (_, i) => Math.round((from + i * 0.05) * 100) / 100);
 export const zoomSteps = range(1, 4);
@@ -59,10 +64,10 @@ export function snapWidth(cssWidth, pageWidth) {
   return !step || !pageWidth || step >= pageWidth ? null : step;
 }
 
-// source: reader/bookFile.js' comicFile(). Callbacks as pdfBook's: onRelocate, onZoom. initial:
-// { width, settings } (setLayout's, with `direction` resolved by the reader), applied before
-// the first page shows.
-export async function openComicBook(container, source, { onRelocate, onZoom, initial }) {
+// source: reader/bookFile.js' comicFile(). Callbacks as pdfBook's: onRelocate, onZoom,
+// onWaiting. initial: { width, settings } (setLayout's, with `direction` resolved by the
+// reader), applied before the first page shows.
+export async function openComicBook(container, source, { onRelocate, onZoom, onWaiting, initial }) {
   const { bookId, fileId, pages } = source;
   const count = pages.length;
   if (!count) {
@@ -145,6 +150,7 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
         if (pending.get(index) === entry) {
           pending.delete(index);
         }
+        failingSince = 0;
         const now = loaded.get(index);
         // Closed, or scrolled far away while it came: let go.
         if (closed || (scrolling && !near.has(index))) {
@@ -182,6 +188,55 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
         URL.revokeObjectURL(entry.url);
         loaded.delete(index);
       }
+    }
+  }
+
+  // Pages on screen the server couldn't be reached for, asked for again until they arrive.
+  //   retrying       index -> the image waiting for it
+  //   failingSince   when the first page asked for since anything last arrived was asked
+  //                  for: a page that fails after it has been awaited since then, so the
+  //                  reader isn't told again, a few seconds late, after every turn
+  const retrying = new Map();
+  let failingSince = 0;
+  let waiting = false;
+  // Still where it would be seen (Scrolling: near the screen).
+  const wanted = (img) => img.isConnected && (!scrolling || near.has(Number(img.dataset.index)));
+  const retries = createRetries((index) => {
+    const img = retrying.get(index);
+    if (!closed && img && wanted(img)) {
+      fill([img]);
+    } else {
+      forget(index);
+      tellWaiting();
+    }
+  }, tellWaiting);
+  function forget(index) {
+    retrying.delete(index);
+    retries.drop(index);
+  }
+  // Scrolling: the images on screen.
+  function onScreen() {
+    const box = scroller.getBoundingClientRect();
+    return [...near]
+      .map((index) => spreadEl.children[index])
+      .filter((img) => {
+        const rect = img?.getBoundingClientRect();
+        return rect && rect.bottom > box.top && rect.top < box.bottom;
+      });
+  }
+  // Waiting: a page on screen has no picture at all and has been asked for long enough.
+  // Scrolling, only while nothing on screen has one (a page among others shows as failed).
+  function tellWaiting() {
+    const blank = (img) => img && wanted(img) && !img.getAttribute('src');
+    const late = retries.late().map((index) => retrying.get(index)).filter(blank);
+    let next = late.length > 0;
+    if (next && scrolling) {
+      const shown = onScreen();
+      next = late.some((img) => shown.includes(img)) && !shown.some((img) => img.getAttribute('src'));
+    }
+    if (next !== waiting) {
+      waiting = next;
+      onWaiting?.(waiting);
     }
   }
 
@@ -277,6 +332,8 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
     }
     loaded.clear();
     queue = [];
+    [...retrying.keys()].forEach(forget);
+    tellWaiting();
   }
 
   // Scrolling: the page at the top of the screen (the first whose bottom is below it), and
@@ -318,6 +375,7 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
     scrollTimer = setTimeout(() => {
       if (scrolling) {
         relocateAt(topOf().index);
+        tellWaiting();
       }
     }, 150);
   }
@@ -351,6 +409,7 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
     return Promise.all(
       images.map(async (img) => {
         const index = Number(img.dataset.index);
+        const asked = Date.now();
         const entry = load(index, snapWidth(img.offsetWidth || parseFloat(img.style.width), pages[index].width));
         const shown = loaded.get(index);
         if (shown?.url && img.src !== shown.url) {
@@ -362,8 +421,19 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
             img.src = url;
             await img.decode().catch(() => {});
           }
-        } catch {
+          img.classList.remove('failed');
+          retrying.delete(index);
+          // Back after failing: the pages around it are asked for again too.
+          if (retries.arrived(index) && !scrolling && !closed) {
+            prefetch();
+          }
+        } catch (error) {
           img.classList.add('failed');
+          if (!closed && unreachable(error) && wanted(img)) {
+            failingSince ||= asked;
+            retrying.set(index, img);
+            retries.failed(index, Math.min(asked, failingSince));
+          }
         }
       }),
     );
@@ -397,6 +467,8 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
     const images = draw(s);
     startAtTop();
     const filled = fill(images);
+    // The pages left behind are no longer waited for; these may be, by now.
+    filled.then(tellWaiting);
     const after = (ms) => Promise.race([filled, new Promise((resolve) => setTimeout(resolve, ms))]);
     after(turnWait).then(() => {
       if (mine === shows && !closed && !scrolling) {
@@ -819,6 +891,7 @@ export async function openComicBook(container, source, { onRelocate, onZoom, ini
       loaded.clear();
       pending.clear();
       queue = [];
+      retries.stop();
       closed = true;
       scroller.remove();
     },

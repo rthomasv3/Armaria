@@ -145,31 +145,34 @@ export function apiPut(path, body, { keepalive = false, timeout = answerLimit } 
   return request('PUT', path, body, 'application/json', keepalive, timeout);
 }
 
-// A file as a Blob (a book for the reader). onProgress(fraction) is called as it arrives
-// when the server says how big it is. The browser's cache revalidates it by its ETag, so
-// opening the same file again downloads nothing.
+// A file as a Blob (a book for the reader, a comic's page). onProgress(fraction) is called as
+// it arrives when the server says how big it is. The browser's cache revalidates it by its
+// ETag, so opening the same file again downloads nothing. However long it takes, it gives up
+// as unreachable only when the server sends nothing for answerLimit (see quietWatch).
 export async function apiGetFile(path, onProgress) {
-  const response = await send(path, { method: 'GET' });
-  if (!response.ok) {
-    throw await failure('GET', path, response);
-  }
-  const total = Number(response.headers.get('Content-Length'));
-  if (!onProgress || !total || !response.body) {
-    return response.blob();
-  }
-  const reader = response.body.getReader();
-  const chunks = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
+  const watch = quietWatch(answerLimit);
+  try {
+    const response = await send(path, { method: 'GET', signal: watch.signal });
+    watch.heard();
+    if (!response.ok) {
+      throw await failure('GET', path, response);
     }
-    chunks.push(value);
-    received += value.length;
-    onProgress(Math.min(1, received / total));
+    if (!response.body) {
+      return await response.blob();
+    }
+    const total = Number(response.headers.get('Content-Length'));
+    const chunks = await readChunks(response, (received) => {
+      watch.heard();
+      if (onProgress && total) {
+        onProgress(Math.min(1, received / total));
+      }
+    });
+    return new Blob(chunks, { type: response.headers.get('Content-Type') ?? '' });
+  } catch (e) {
+    throw watch.problem(e);
+  } finally {
+    watch.end();
   }
-  return new Blob(chunks, { type: response.headers.get('Content-Type') ?? '' });
 }
 
 // Bytes start..end (inclusive) of a file: { bytes (Uint8Array), total }. A server that
@@ -180,31 +183,28 @@ export async function apiGetRange(path, start, end) {
   const watch = quietWatch(answerLimit);
   try {
     const response = await send(path, { method: 'GET', headers: { Range: `bytes=${start}-${end}` }, signal: watch.signal });
+    watch.heard();
     if (!response.ok) {
       throw await failure('GET', path, response);
     }
-    const bytes = await readBytes(response, watch.heard);
+    const bytes = response.body ? joined(await readChunks(response, watch.heard)) : new Uint8Array(await response.arrayBuffer());
     const total = response.status === 206 ? Number(response.headers.get('Content-Range')?.split('/')[1]) : bytes.length;
     return { bytes, total: Number.isFinite(total) ? total : bytes.length, whole: response.status !== 206 };
   } catch (e) {
-    if (watch.quiet) {
-      throw new ApiError(0, 'unreachable', 'The server took too long to answer.');
-    }
-    if (e instanceof TypeError) {
-      throw new ApiError(0, 'unreachable', 'Couldn’t reach the server.');
-    }
-    throw e;
+    throw watch.problem(e);
   } finally {
     watch.end();
   }
 }
 
-// A time limit for an answer too big for one: the request is aborted (`signal`) once the
-// server has sent nothing for `ms`, counted again from every piece of data (`heard()`), so
-// a slow connection is never cut off and a server that stops part-way is. `quiet` says the
-// limit ended it; `end()` when the answer is all here.
-function quietWatch(ms) {
-  const controller = new AbortController();
+// A time limit for an answer too big for one: the request is aborted once the server has
+// sent nothing for `ms`, counted again from every piece of data (`heard()`), so a slow
+// connection is never cut off and a server that stops part-way is. The request takes
+// `signal`, or the caller's own `controller` is given (one it can also cancel with). `quiet`
+// says the limit ended the request; `problem(e)` is what to throw for what it threw: an
+// unreachable ApiError for the limit or a lost connection, else `e`; `end()` when the
+// answer is all here.
+export function quietWatch(ms, controller = new AbortController()) {
   let timer = 0;
   const watch = {
     signal: controller.signal,
@@ -216,6 +216,12 @@ function quietWatch(ms) {
         controller.abort();
       }, ms);
     },
+    problem(e) {
+      if (watch.quiet) {
+        return new ApiError(0, 'unreachable', 'The server took too long to answer.');
+      }
+      return e instanceof TypeError ? new ApiError(0, 'unreachable', 'Couldn’t reach the server.') : e;
+    },
     end() {
       clearTimeout(timer);
     },
@@ -224,28 +230,30 @@ function quietWatch(ms) {
   return watch;
 }
 
-// A response's body as bytes, `heard()` called as each piece arrives.
-async function readBytes(response, heard) {
-  if (!response.body) {
-    return new Uint8Array(await response.arrayBuffer());
-  }
+// A response's body as the pieces it arrived in, `heard(received)` called for each with the
+// bytes so far.
+async function readChunks(response, heard) {
   const reader = response.body.getReader();
   const chunks = [];
-  let length = 0;
+  let received = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) {
-      break;
+      return chunks;
     }
-    heard();
     chunks.push(value);
-    length += value.length;
+    received += value.length;
+    heard(received);
   }
+}
+
+// Pieces of bytes as one Uint8Array.
+function joined(chunks) {
   // One piece that is its whole buffer needs no copy.
   if (chunks.length === 1 && chunks[0].byteOffset === 0 && chunks[0].byteLength === chunks[0].buffer.byteLength) {
     return chunks[0];
   }
-  const bytes = new Uint8Array(length);
+  const bytes = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
   let at = 0;
   for (const chunk of chunks) {
     bytes.set(chunk, at);

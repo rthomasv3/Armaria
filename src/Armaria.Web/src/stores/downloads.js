@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { listBookmarks } from '@/api/bookmarks.js';
 import { fileDownloadUrl, getBook, listBooksByIds } from '@/api/books.js';
-import { ApiError, apiGet } from '@/api/client.js';
+import { answerLimit, ApiError, apiGet, apiGetFile, quietWatch } from '@/api/client.js';
 import { listFileStates } from '@/api/files.js';
 import { getProgress } from '@/api/progress.js';
 import { deleteRecord, listRecords, putRecord, recordKey } from '@/offline/records.js';
@@ -32,7 +32,9 @@ import { useReadingSettingsStore } from './readingSettings.js';
 //   update              a newer copy of a file changed on the server, downloading beside it
 //                       ({ name, sha256, size, received, state }); swapped in when complete
 // Downloads run one file at a time while the app is open, resuming by range (If-Range on
-// the hash, so a file that changed starts over). Whenever the server answers they're
+// the hash, so a file that changed starts over). One that can't reach the server, or hears
+// nothing from it for answerLimit, is paused with what it has, and tried again when the
+// connection is back or, failing any sign of that, every resumeEvery. Whenever the server answers they're
 // checked against it: a changed file downloads again, a gone one is removed (deleted, or
 // in a library this user can no longer see), a missing one (within 7 days) stays. The records belong to the signed-in user (App.vue starts and stops
 // this with them); Sign out removes them.
@@ -44,6 +46,10 @@ import { useReadingSettingsStore } from './readingSettings.js';
 //   forBook(bookId), forFile(fileId)   its record, or null
 //   localFile(fileId)                  the downloaded File (null until it's complete)
 const commitEvery = 4 * 1024 * 1024;
+// How often a paused download is tried again by itself. The browser coming back online and
+// the live connection reconnecting both resume it sooner, but a server that takes
+// connections and never answers gives neither sign when it's well again.
+const resumeEvery = 30000;
 const checkBatch = 500;
 
 function nameFor(fileId, sha256) {
@@ -66,6 +72,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
   let active = null;
   let stopListening = null;
   let saveTimer = 0;
+  let resumeTimer = 0;
 
   const supported = platform.storage?.supported === true;
   const list = computed(() => [...records.value.values()]);
@@ -174,6 +181,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
     stopListening = null;
     window.removeEventListener('online', pump);
     clearTimeout(saveTimer);
+    clearTimeout(resumeTimer);
     userId = null;
     records.value = new Map();
   }
@@ -298,8 +306,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
       return null;
     }
     try {
-      const response = await platform.apiFetch(url);
-      return response.ok ? await response.blob() : null;
+      return await apiGetFile(url);
     } catch {
       return null;
     }
@@ -373,6 +380,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
       return;
     }
     running = true;
+    clearTimeout(resumeTimer);
     try {
       for (let job = nextJob(); job && userId; job = nextJob()) {
         const outcome = await fetchJob(job);
@@ -385,11 +393,26 @@ export const useDownloadsStore = defineStore('downloads', () => {
     }
   }
 
+  // A paused download is tried again in a while (with no network, the browser's `online`
+  // does it instead).
+  function resumeLater() {
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      if (navigator.onLine) {
+        pump();
+      } else {
+        resumeLater();
+      }
+    }, resumeEvery);
+  }
+
   // Downloads one file (or a newer copy of one). 'next' to go on with the queue, 'stop'
   // when there's no connection or no space left.
   async function fetchJob({ record, part, isUpdate }) {
     const owner = record.userId;
     const controller = new AbortController();
+    // The same controller cancels it and ends it when the server goes quiet.
+    const watch = quietWatch(answerLimit, controller);
     active = { fileId: record.fileId, abort: () => controller.abort() };
     part.state = 'downloading';
     touch();
@@ -402,7 +425,9 @@ export const useDownloadsStore = defineStore('downloads', () => {
         headers.Range = `bytes=${from}-`;
         headers['If-Range'] = `"${part.sha256}"`;
       }
+      watch.heard();
       const response = await platform.apiFetch(fileDownloadUrl(record.bookId, record.fileId), { headers, signal: controller.signal });
+      watch.heard();
       if (response.status === 404) {
         await writer.abort();
         writer = null;
@@ -443,6 +468,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
           break;
         }
         await writer.write(value);
+        watch.heard();
         part.received += value.length;
         sinceCommit += value.length;
         if (sinceCommit >= commitEvery) {
@@ -455,6 +481,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
         }
         showProgress();
       }
+      watch.end();
       await writer.close();
       writer = null;
       part.size = part.received;
@@ -477,17 +504,21 @@ export const useDownloadsStore = defineStore('downloads', () => {
       settleBatches();
       return 'next';
     } catch (e) {
+      watch.end();
+      // Ended by the quiet limit, it wasn't cancelled: it's kept and tried again.
+      const cancelled = controller.signal.aborted && !watch.quiet;
       if (writer) {
         // Keep what's written (close commits it), unless it was cancelled.
-        await (controller.signal.aborted ? writer.abort() : writer.close()).catch(() => {});
+        await (cancelled ? writer.abort() : writer.close()).catch(() => {});
       }
-      if (controller.signal.aborted || !records.value.has(record.fileId)) {
+      if (cancelled || !records.value.has(record.fileId)) {
         return 'next';
       }
-      if (unreachable(e)) {
+      if (watch.quiet || unreachable(e)) {
         part.state = 'paused';
         await save(record);
         touch();
+        resumeLater();
         return 'stop';
       }
       part.state = 'failed';
@@ -496,6 +527,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
       touch();
       return part.problem === 'space' ? 'stop' : 'next';
     } finally {
+      watch.end();
       active = null;
     }
   }

@@ -25,6 +25,7 @@ import 'pdfjs-dist/legacy/web/pdf_viewer.css';
 import './pdfBook.css';
 import { snippetOf } from './bookmarks.js';
 import { slideTurn } from './pageTurn.js';
+import { createRetries } from './retries.js';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -52,11 +53,6 @@ function rgbOf(color) {
 // A PDF page with fewer characters of text than this is a scanned page.
 const minTextPerPage = 40;
 
-// A part of the file that didn't arrive is asked for again after these waits (ms), the last
-// one from then on, and the reader hears (onWaiting) once a part that failed has been
-// awaited this long.
-const retryWaits = [1000, 2000, 4000, 8000];
-const waitingAfter = 3000;
 // The server's answer means the file isn't there for this user any more, which asking again
 // won't change. A 401 is the session ending: the app signs out on its own.
 const refused = (error) => error.status >= 400 && error.status < 500 && ![401, 408, 429].includes(error.status);
@@ -116,19 +112,18 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
 
   // Parts: pdf.js asks for the file a part at a time, as pages need them, and can't be told
   // that one failed: it waits for the part for good, and so does every page that needs it.
-  // So a part that fails is asked for again until it arrives, after a growing wait and at
-  // once when the browser says the connection is back; pdf.js draws the page when it does.
-  //   held        the parts that have failed and not arrived yet, by where they begin
+  // So a part that fails is asked for again until it arrives (reader/retries.js, by where
+  // the part begins); pdf.js draws the page when it does.
+  //   ends        where each part asked for ends, by where it begins
   //   pageDrawn   whether the page on screen is all drawn (never while opening)
   let transport = null;
   let stopped = false;
   let waiting = false;
   let pageDrawn = () => false;
-  const held = new Map();
+  const ends = new Map();
+  const retries = createRetries((begin) => readPart(begin, ends.get(begin)), tellWaiting);
   function tellWaiting() {
-    const now = Date.now();
-    const late = [...held.values()].some((part) => now - part.since >= waitingAfter);
-    const next = late && !pageDrawn();
+    const next = retries.late().length > 0 && !pageDrawn();
     if (next !== waiting) {
       waiting = next;
       scroller.classList.toggle('waiting', waiting);
@@ -136,15 +131,15 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
     }
   }
   function readPart(begin, end, asked = Date.now()) {
+    ends.set(begin, end);
     source.readRange(begin, end).then(
       (bytes) => {
         if (stopped) {
           return;
         }
-        clearTimeout(held.get(begin)?.lateTimer);
-        held.delete(begin);
+        ends.delete(begin);
         transport.onDataRange(begin, bytes);
-        tellWaiting();
+        retries.arrived(begin);
       },
       (error) => {
         if (stopped) {
@@ -157,42 +152,17 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
         }
         // Counted from when it was first asked for: a server that never answered has
         // already kept the page waiting for the whole time limit.
-        let part = held.get(begin);
-        if (!part) {
-          part = { begin, end, tries: 0, since: asked, timer: 0, lateTimer: setTimeout(tellWaiting, Math.max(0, asked + waitingAfter - Date.now())) };
-          held.set(begin, part);
-        }
-        const wait = retryWaits[Math.min(part.tries++, retryWaits.length - 1)];
-        part.timer = setTimeout(() => {
-          part.timer = 0;
-          readPart(begin, end, part.since);
-        }, wait);
+        retries.failed(begin, asked);
       },
     );
   }
-  // The connection is back: the parts waiting for their next try are asked for now.
-  function retryParts() {
-    for (const part of held.values()) {
-      if (part.timer) {
-        clearTimeout(part.timer);
-        part.timer = 0;
-        readPart(part.begin, part.end, part.since);
-      }
-    }
-  }
   function stopParts() {
     stopped = true;
-    window.removeEventListener('online', retryParts);
-    for (const part of held.values()) {
-      clearTimeout(part.timer);
-      clearTimeout(part.lateTimer);
-    }
-    held.clear();
+    retries.stop();
   }
   if (!source.data) {
     transport = new PDFDataRangeTransport(source.length, source.initialData);
     transport.requestDataRange = (begin, end) => readPart(begin, end);
-    window.addEventListener('online', retryParts);
   }
   const task = getDocument({
     ...(transport ? { range: transport } : { data: source.data }),
@@ -281,7 +251,7 @@ export async function openPdfBook(container, source, { onRelocate, onText, onLin
     clearTimeout(turnedTimer);
     if (waiting) {
       tellWaiting();
-    } else if (held.size) {
+    } else if (retries.size) {
       turnedTimer = setTimeout(tellWaiting, 600);
     }
   };
