@@ -11,6 +11,8 @@
 //   - every place sent also goes to `onSent(place, at)` as it leaves, so a downloaded
 //     book's copy on the device has it even when the answer never comes back (the app
 //     closing right after a page turn)
+//   - a write the server refuses is dropped; refused as not found, `onGone(error)` hears of
+//     it too: the book, or this edition or file of it, isn't there any more
 // Only reading actions reach record(); opening, restoring and reflowing never do.
 import { ApiError } from '@/api/client.js';
 import { savePosition } from '@/api/progress.js';
@@ -21,7 +23,7 @@ const delay = 2000;
 // Places are in one file of one edition. onSaved(progress) gets the server's answer
 // (getProgress' shape) after each write. extra() adds to each write what's current then
 // (the reading clock's text length and speed).
-export function createProgressWriter({ bookId, editionId, fileId, onSaved, onSent, onUnsent, extra }) {
+export function createProgressWriter({ bookId, editionId, fileId, onSaved, onSent, onUnsent, onGone, extra }) {
   let pending = null;
   // When the place waiting was read (this device's clock).
   let pendingAt = 0;
@@ -60,6 +62,9 @@ export function createProgressWriter({ bookId, editionId, fileId, onSaved, onSen
         const refused = error instanceof ApiError && error.status >= 400 && error.status < 500;
         if (refused) {
           console.error('The reading position was refused and dropped', error);
+          if (error.status === 404) {
+            onGone?.(error);
+          }
         } else {
           if (!pending) {
             pending = position;

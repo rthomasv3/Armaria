@@ -108,7 +108,8 @@ const props = defineProps({
   // The server's progress when the reader was opened (api/progress.js).
   progress: { type: Object, required: true },
 });
-// gone (the server's error): the open file isn't there any more (a PDF read a part at a time).
+// gone (the server's error): the open book or file isn't there any more (the server refused
+// a part of a PDF, or a place save as not found).
 const emit = defineEmits(['close', 'gone']);
 
 const root = ref(null);
@@ -167,6 +168,8 @@ const writer = createProgressWriter({
   // Each place as it leaves: a downloaded book's copy takes it at once, so the book opens
   // there with no connection even if the answer never comes back.
   onSent: (place, at) => queue.keep(props.bookId, props.editionId, place, at, { fraction: fraction.value }),
+  // The server no longer has this book, edition or file (its library was removed, say).
+  onGone: (error) => !closed && emit('gone', error),
   // Not sent (offline): it waits in the progress queue, which also moves a download's place.
   onUnsent: (place, at) => queue.position(props.bookId, props.editionId, place, at, { fraction: fraction.value }),
   extra: () => clock?.report() ?? {},

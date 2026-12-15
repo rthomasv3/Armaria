@@ -174,8 +174,8 @@ async function load() {
   }
 }
 
-// The open file stopped being there (a PDF is read a part at a time, and the server refused
-// one): opened again from the start, which ends on "This book isn’t here" when the book is
+// The open book or file stopped being there (the server refused a part of a PDF, or a place
+// save as not found): opened again from the start, which ends on "This book isn’t here" when the book is
 // gone, and on the file as it is now when it was replaced. Refused again soon after, it
 // stays closed on the server's answer, so a server that keeps refusing isn't asked in a loop.
 const reopenGap = 60000;
@@ -201,11 +201,11 @@ watch(() => [route.params.bookId, route.query.edition, route.query.file], load, 
 
 // The book was removed, or it's in a library this user no longer sees, while it's open:
 // the reader closes on the same message as opening one that isn't there. Asked when a
-// hint says it was removed or that anything may have changed; a server that doesn't
-// answer changes nothing.
+// hint says it was removed, that a library changed (removing one names no books) or that
+// anything may have changed; a server that doesn't answer changes nothing.
 useLiveHints(async (hint) => {
   const id = route.params.bookId;
-  if (source.value && (hint.type === 'reconnected' || (hint.type === 'books' && names(hint.removed, [id])))) {
+  if (source.value && (hint.type === 'libraries' || hint.type === 'reconnected' || (hint.type === 'books' && names(hint.removed, [id])))) {
     const run = loading;
     try {
       await getBook(id);
