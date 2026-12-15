@@ -118,6 +118,20 @@ const ready = ref(false);
 const failed = ref(null);
 // A PDF's page (or its opening) is held up by a part of the file that won't arrive.
 const waiting = ref(false);
+// How the wait is worded. Offline says so at once; back online it says so a little longer,
+// since the page is asked for again that instant and usually draws before "Can’t reach the
+// Armaria server" could be read.
+const waitingOffline = ref(!online.value);
+let backOnline = null;
+watch(online, (now) => {
+  clearTimeout(backOnline);
+  if (now) {
+    backOnline = setTimeout(() => (waitingOffline.value = false), 2000);
+  } else {
+    waitingOffline.value = true;
+  }
+});
+onBeforeUnmount(() => clearTimeout(backOnline));
 const controls = ref(false);
 const chapter = ref(null);
 const fraction = ref(null);
@@ -1362,11 +1376,11 @@ function close() {
       </EmptyState>
     </div>
 
-    <!-- A PDF page that can't load yet: it draws by itself once the server answers. -->
+    <!-- A PDF or comic page that can't load yet: it draws by itself once the server answers. -->
     <div v-else-if="waiting" class="pointer-events-none absolute inset-0 grid place-items-center p-6" role="status">
       <EmptyState
-        :icon="online ? IconServerOff : IconWifiOff"
-        :title="online ? 'Can’t reach the Armaria server' : 'You’re offline'"
+        :icon="waitingOffline ? IconWifiOff : IconServerOff"
+        :title="waitingOffline ? 'You’re offline' : 'Can’t reach the Armaria server'"
         message="This page will load when the connection is back."
       />
     </div>

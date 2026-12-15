@@ -48,6 +48,13 @@
   background: var(--color-skeleton);
 }
 
+/* An image with no picture draws its name ("Page 15") and the browser's broken-picture
+   mark in its corner, or an outline when it has no name. An empty picture as its content
+   leaves only the marked space. */
+.comic-spread img:not([src]) {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E");
+}
+
 .comic-book.panning {
   cursor: grabbing;
 }
