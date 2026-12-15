@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Armaria.Server.DataAccess.Migrations;
 using Microsoft.Data.Sqlite;
@@ -72,11 +73,152 @@ public sealed class DbMigratorTests
         Assert.Equal(2, Version(connection));
     }
 
-    private static SqliteConnection Open()
+    [Fact]
+    public void AMigrationThatAsks_RunsWithForeignKeysOff_AndTheyAreBackOnAfter()
     {
-        SqliteConnection connection = new SqliteConnection("Data Source=:memory:");
+        using SqliteConnection connection = Open(foreignKeys: true);
+        List<long> seen = new List<long>();
+
+        new DbMigrator()
+            .Add(new Change(1, c => seen.Add(ForeignKeys(c))))
+            .Add(new Change(2, c => seen.Add(ForeignKeys(c)), withoutForeignKeys: true))
+            .Add(new Change(3, c => seen.Add(ForeignKeys(c))))
+            .Run(connection);
+
+        Assert.Equal(new[] { 1L, 0L, 1L }, seen);
+        Assert.Equal(1L, ForeignKeys(connection));
+        Assert.Equal(3, Version(connection));
+    }
+
+    // Dropping a table other rows point at, the reason such a migration exists: with foreign
+    // keys on the drop would delete those rows too.
+    [Fact]
+    public void WithForeignKeysOff_ATableCanBeRebuilt_AndWhatPointsAtItStays()
+    {
+        using SqliteConnection connection = Open(foreignKeys: true);
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Run(connection);
+
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Add(new Change(2, RebuildParent, withoutForeignKeys: true)).Run(connection);
+
+        Assert.Equal(2L, Scalar(connection, "SELECT COUNT(*) FROM child"));
+        Assert.Equal(2, Version(connection));
+        // And the reference holds again afterwards.
+        Assert.Throws<SqliteException>(() => Execute(connection, "INSERT INTO child (parent_id) VALUES (99)"));
+        Execute(connection, "DELETE FROM parent WHERE id = 1");
+        Assert.Equal(1L, Scalar(connection, "SELECT COUNT(*) FROM child"));
+    }
+
+    [Fact]
+    public void TheSameRebuild_WithForeignKeysOn_WouldDeleteWhatPointsAtIt()
+    {
+        using SqliteConnection connection = Open(foreignKeys: true);
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Run(connection);
+
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Add(new Change(2, RebuildParent)).Run(connection);
+
+        Assert.Equal(0L, Scalar(connection, "SELECT COUNT(*) FROM child"));
+    }
+
+    [Fact]
+    public void AMigrationThatLeavesARowPointingAtNothing_FailsAndChangesNothing()
+    {
+        using SqliteConnection connection = Open(foreignKeys: true);
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Run(connection);
+
+        InvalidOperationException failed = Assert.Throws<InvalidOperationException>(() => new DbMigrator()
+            .Add(new Change(1, ParentAndChild))
+            .Add(new Change(2, c => Execute(c, "DELETE FROM parent WHERE id = 2"), withoutForeignKeys: true))
+            .Run(connection));
+
+        Assert.Contains("Migration 2 left 1 row(s) pointing at rows that aren't there", failed.Message);
+        Assert.Contains("child row 2 -> parent", failed.Message);
+        Assert.Equal(1, Version(connection));
+        Assert.Equal(2L, Scalar(connection, "SELECT COUNT(*) FROM parent"));
+        Assert.Equal(1L, ForeignKeys(connection));
+    }
+
+    [Fact]
+    public void ARowThatAlreadyPointedAtNothing_DoesNotStopTheUpgrade()
+    {
+        using SqliteConnection connection = Open(foreignKeys: false);
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Run(connection);
+        Execute(connection, "INSERT INTO child (parent_id) VALUES (99)");
+        Execute(connection, "PRAGMA foreign_keys = ON");
+
+        new DbMigrator().Add(new Change(1, ParentAndChild)).Add(new Change(2, RebuildParent, withoutForeignKeys: true)).Run(connection);
+
+        Assert.Equal(2, Version(connection));
+        Assert.Equal(3L, Scalar(connection, "SELECT COUNT(*) FROM child"));
+    }
+
+    [Fact]
+    public void AMigrationThatThrows_StillLeavesForeignKeysOn()
+    {
+        using SqliteConnection connection = Open(foreignKeys: true);
+
+        Assert.Throws<SqliteException>(() => new DbMigrator()
+            .Add(new Change(1, c => Execute(c, "NOT SQL"), withoutForeignKeys: true))
+            .Run(connection));
+
+        Assert.Equal(1L, ForeignKeys(connection));
+        Assert.Equal(0, Version(connection));
+    }
+
+    // A connection that came with foreign keys off (nothing in Armaria does) keeps them off.
+    [Fact]
+    public void AConnectionWithForeignKeysOff_IsLeftThatWay()
+    {
+        using SqliteConnection connection = Open(foreignKeys: false);
+
+        new DbMigrator().Add(new Change(1, ParentAndChild, withoutForeignKeys: true)).Run(connection);
+
+        Assert.Equal(0L, ForeignKeys(connection));
+    }
+
+    // Two parents, each with one row pointing at it; the rows go with their parent.
+    private static void ParentAndChild(SqliteConnection connection)
+    {
+        Execute(connection, @"
+            CREATE TABLE parent (id INTEGER PRIMARY KEY, name TEXT);
+            CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER NOT NULL REFERENCES parent (id) ON DELETE CASCADE);
+            INSERT INTO parent (id, name) VALUES (1, 'a'), (2, 'b');
+            INSERT INTO child (id, parent_id) VALUES (1, 1), (2, 2);");
+    }
+
+    // SQLite's way to change a table's definition: a new one, the rows, the old one dropped.
+    private static void RebuildParent(SqliteConnection connection)
+    {
+        Execute(connection, @"
+            CREATE TABLE parent_rebuilt (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT);
+            INSERT INTO parent_rebuilt SELECT * FROM parent;
+            DROP TABLE parent;
+            ALTER TABLE parent_rebuilt RENAME TO parent;");
+    }
+
+    private static SqliteConnection Open(bool foreignKeys = false)
+    {
+        SqliteConnection connection = new SqliteConnection(foreignKeys ? "Data Source=:memory:;Foreign Keys=True" : "Data Source=:memory:;Foreign Keys=False");
         connection.Open();
         return connection;
+    }
+
+    private static long ForeignKeys(SqliteConnection connection)
+    {
+        return (long)Scalar(connection, "PRAGMA foreign_keys");
+    }
+
+    private static void Execute(SqliteConnection connection, string sql)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+
+    private static object Scalar(SqliteConnection connection, string sql)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        return command.ExecuteScalar();
     }
 
     private static int Version(SqliteConnection connection)
@@ -84,6 +226,28 @@ public sealed class DbMigratorTests
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "SELECT version FROM schema_version";
         return (int)(long)command.ExecuteScalar();
+    }
+
+    // A migration that does what it's given.
+    private sealed class Change : IMigration
+    {
+        private readonly Action<SqliteConnection> _up;
+
+        public Change(int version, Action<SqliteConnection> up, bool withoutForeignKeys = false)
+        {
+            Version = version;
+            _up = up;
+            WithoutForeignKeys = withoutForeignKeys;
+        }
+
+        public int Version { get; }
+
+        public bool WithoutForeignKeys { get; }
+
+        public void Up(SqliteConnection connection)
+        {
+            _up(connection);
+        }
     }
 
     private sealed class Step : IMigration

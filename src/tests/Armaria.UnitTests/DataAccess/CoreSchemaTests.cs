@@ -18,8 +18,10 @@ public sealed class CoreSchemaTests
         {
             "app_user", "book", "book_contributor", "book_genre", "book_series", "book_tag", "bookmark", "cover",
             "device", "edition", "file", "genre", "koreader_last_push", "library", "person", "progress",
-            "reading_settings", "reading_speed", "reading_status", "schema_version", "series", "series_edition", "session", "stored_file",
-            "stored_file_resource", "tag", "user_library",
+            "reading_settings", "reading_speed", "reading_status", "schema_version", "series", "series_edition", "session",
+            // SQLite's own: the highest id each AUTOINCREMENT table has given out.
+            "sqlite_sequence",
+            "stored_file", "stored_file_resource", "tag", "user_library",
         }, tables);
     }
 

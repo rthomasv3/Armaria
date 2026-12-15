@@ -13,6 +13,7 @@ public static class MigrationSet
             new Db002_Uploads(),
             new Db003_NoPrivateEditions(),
             new Db004_LibraryAccess(),
+            new Db005_IdsNeverReused(),
         };
     }
 }
