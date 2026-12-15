@@ -13,7 +13,8 @@ public sealed class BookQuery
     // Books in this series, or a series of the same name in another library.
     public long? SeriesId { get; set; }
 
-    // Filters. Text matches the title, an author or a series (case-insensitive, contains).
+    // Filters. Text matches the title, an author or a series (contains, ignoring case and
+    // accents: NameFilter).
     public string Text { get; set; }
     public string Genre { get; set; }
     public string Tag { get; set; }

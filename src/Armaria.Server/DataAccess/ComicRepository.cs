@@ -237,10 +237,10 @@ public sealed class ComicRepository : IComicRepository
         StringBuilder filter = new StringBuilder("1");
         if (!string.IsNullOrWhiteSpace(query.Text))
         {
-            filter.Append($@" AND (s.name LIKE @text ESCAPE '\'
+            filter.Append($@" AND ({NameFilter.Sql("s.name")}
                 OR s.id IN (SELECT x.series_id {InLibrary} JOIN book_contributor bc ON bc.book_id = b.id AND bc.role = 'aut'
                             JOIN person p ON p.id = bc.person_id
-                            WHERE +b.library_id = @libraryId AND p.name LIKE @text ESCAPE '\' AND {VisibleBook}))");
+                            WHERE +b.library_id = @libraryId AND {NameFilter.Sql("p.name")} AND {VisibleBook}))");
         }
         if (!string.IsNullOrWhiteSpace(query.Genre))
         {
@@ -396,7 +396,8 @@ public sealed class ComicRepository : IComicRepository
         command.Parameters.AddWithValue("@userId", query.UserId);
         command.Parameters.AddWithValue("@includeMissing", 0);
         Add(command, "@libraryId", query.LibraryId);
-        Add(command, "@text", string.IsNullOrWhiteSpace(query.Text) ? null : "%" + BookRepository.EscapeLike(query.Text.Trim()) + "%");
+        Add(command, "@text", string.IsNullOrWhiteSpace(query.Text) ? null : NameFilter.Like(query.Text));
+        Add(command, "@folded", string.IsNullOrWhiteSpace(query.Text) ? null : NameFilter.Folded(query.Text));
         Add(command, "@genre", query.Genre);
         Add(command, "@tag", query.Tag);
         return command;

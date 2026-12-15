@@ -43,6 +43,23 @@ public sealed class ComicBrowseApiTests
         Assert.Equal(HttpStatusCode.NotFound, (await server.Client.GetAsync($"/api/libraries/v1/{library + 1}/series", Cancel)).StatusCode);
     }
 
+    // The Filter box ignores accents and case in a series' name, whichever side has them.
+    [Fact]
+    public async Task SeriesTiles_FilterIgnoresAccents()
+    {
+        using ServerFixture server = new ServerFixture();
+        long library = await ScanAsync(server, "Pokémon/Pokémon v01.cbz");
+
+        foreach (string typed in new[] { "pokemon", "POKÉMON", "kém" })
+        {
+            JsonElement page = await GetJson(server, $"/api/libraries/v1/{library}/series?q={Uri.EscapeDataString(typed)}");
+            Assert.Equal("Pokémon", Assert.Single(page.GetProperty("series").EnumerateArray()).GetProperty("name").GetString());
+        }
+        JsonElement plain = await GetJson(server, $"/api/libraries/v1/{library}/series?q={Uri.EscapeDataString("vélvet")}");
+        Assert.Equal("Velvet", Assert.Single(plain.GetProperty("series").EnumerateArray()).GetProperty("name").GetString());
+        Assert.Equal(0, (await GetJson(server, $"/api/libraries/v1/{library}/series?q=digimon")).GetProperty("total").GetInt32());
+    }
+
     [Fact]
     public async Task SeriesPage_EditionsInReadingOrder_AndTheReadingDirection()
     {
@@ -116,7 +133,8 @@ public sealed class ComicBrowseApiTests
 
     // Velvet: v01-v03 and a Special in Standard, v01 in Deluxe. Station: chapters 1-2 in a
     // volume folder, chapter 3 loose. Winter: a one-shot at the root.
-    private static async Task<long> ScanAsync(ServerFixture server)
+    // `more`: files beyond those, for a test with its own.
+    private static async Task<long> ScanAsync(ServerFixture server, params string[] more)
     {
         (await server.CompleteSetupAsync(server.Client)).EnsureSuccessStatusCode();
         string root = Path.Combine(server.LibraryRoot, "Comics");
@@ -124,7 +142,7 @@ public sealed class ComicBrowseApiTests
         {
             "Velvet/Velvet v01.cbz", "Velvet/Velvet v02.cbz", "Velvet/Velvet v03.cbz", "Velvet/Prototype.cbz", "Velvet/Deluxe/Velvet v01.cbz",
             "Station/Vol 01/Station ch001.cbz", "Station/Vol 01/Station ch002.cbz", "Station/Station ch003.cbz", "Winter.cbz",
-        })
+        }.Concat(more))
         {
             WriteCbz(Path.Combine(root, path));
         }

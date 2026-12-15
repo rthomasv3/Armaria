@@ -5,7 +5,8 @@ public sealed class ComicSeriesQuery
 {
     public long UserId { get; set; }
     public long LibraryId { get; set; }
-    // Matches the series name or an author of one of its books (contains, any case).
+    // Matches the series name or an author of one of its books (contains, ignoring case and
+    // accents: NameFilter).
     public string Text { get; set; }
     // Series with a book in this genre / with this tag.
     public string Genre { get; set; }

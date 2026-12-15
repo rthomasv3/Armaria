@@ -70,6 +70,48 @@ public sealed class BookBrowseTests
         Assert.Equal(new[] { "100% Real" }, Titles(db, new BookQuery { LibraryId = library, Text = "0%" }));
     }
 
+    // "bronte" finds "Brontë": the text is matched folded, the way library search folds it,
+    // in a title, an author's name and a series' name, whichever of the two has the accent.
+    [Fact]
+    public void ListPage_TextIgnoresAccentsAndCaseOutsideAscii()
+    {
+        using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
+        long library = ImportRepositoryTests.AddLibrary(db);
+        Add(db, library, "Jane Eyre", authors: new[] { "Charlotte Brontë" });
+        Add(db, library, "Bronte Country", authors: new[] { "A Walker" });
+        Add(db, library, "Łódź Stories", authors: new[] { "Someone" });
+        Add(db, library, "The Philosopher’s Stone", authors: new[] { "Someone Else" });
+        Add(db, library, "Fantine", authors: new[] { "Victor Hugo" }, series: new[] { ("Les Misérables", 1.0) });
+        Add(db, library, "ДОМ", authors: new[] { "Кто-то" });
+
+        Assert.Equal(new[] { "Bronte Country", "Jane Eyre" }, Titles(db, new BookQuery { LibraryId = library, Text = "bronte" }));
+        Assert.Equal(new[] { "Bronte Country", "Jane Eyre" }, Titles(db, new BookQuery { LibraryId = library, Text = "BRONTË" }));
+        Assert.Equal(new[] { "Łódź Stories" }, Titles(db, new BookQuery { LibraryId = library, Text = "lodz" }));
+        Assert.Equal(new[] { "The Philosopher’s Stone" }, Titles(db, new BookQuery { LibraryId = library, Text = "philosopher's" }));
+        Assert.Equal(new[] { "Fantine" }, Titles(db, new BookQuery { LibraryId = library, Text = "miserables" }));
+        Assert.Equal(new[] { "ДОМ" }, Titles(db, new BookQuery { LibraryId = library, Text = "дом" }));
+        Assert.Empty(Titles(db, new BookQuery { LibraryId = library, Text = "brontes" }));
+    }
+
+    // Punctuation is matched as typed (the filter isn't library search), and LIKE's
+    // wildcards stay literal in a name with an accent too.
+    [Fact]
+    public void ListPage_TextKeepsPunctuationAndWildcardsLiteral()
+    {
+        using InMemoryDatabase db = new InMemoryDatabase();
+        ImportRepositoryTests.AddUser(db);
+        long library = ImportRepositoryTests.AddLibrary(db);
+        Add(db, library, "Dune: Messiah", authors: new[] { "Frank Herbert" });
+        Add(db, library, "Café 100%", authors: new[] { "Someone" });
+
+        Assert.Empty(Titles(db, new BookQuery { LibraryId = library, Text = "dune messiah" }));
+        Assert.Equal(new[] { "Dune: Messiah" }, Titles(db, new BookQuery { LibraryId = library, Text = "dune: m" }));
+        Assert.Equal(new[] { "Café 100%" }, Titles(db, new BookQuery { LibraryId = library, Text = "cafe 100%" }));
+        Assert.Empty(Titles(db, new BookQuery { LibraryId = library, Text = "caf_ 100" }));
+        Assert.Empty(Titles(db, new BookQuery { LibraryId = library, Text = "%" + "zzz" }));
+    }
+
     [Fact]
     public void ListPage_FiltersByGenreAndTag()
     {

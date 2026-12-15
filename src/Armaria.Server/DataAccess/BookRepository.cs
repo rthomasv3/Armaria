@@ -693,11 +693,11 @@ public sealed class BookRepository : IBookRepository
         }
         if (!string.IsNullOrWhiteSpace(query.Text))
         {
-            where.Append(@" AND (b.title LIKE @text ESCAPE '\'
+            where.Append($@" AND ({NameFilter.Sql("b.title")}
                 OR EXISTS (SELECT 1 FROM book_contributor c JOIN person p ON p.id = c.person_id
-                           WHERE c.book_id = b.id AND c.role = 'aut' AND p.name LIKE @text ESCAPE '\')
+                           WHERE c.book_id = b.id AND c.role = 'aut' AND {NameFilter.Sql("p.name")})
                 OR EXISTS (SELECT 1 FROM book_series bs JOIN series s ON s.id = bs.series_id
-                           WHERE bs.book_id = b.id AND s.name LIKE @text ESCAPE '\'))");
+                           WHERE bs.book_id = b.id AND {NameFilter.Sql("s.name")}))");
         }
         if (!string.IsNullOrWhiteSpace(query.Genre))
         {
@@ -892,7 +892,8 @@ public sealed class BookRepository : IBookRepository
         Add(command, "@libraryId", query.LibraryId);
         Add(command, "@authorId", query.AuthorId);
         Add(command, "@seriesName", seriesName);
-        Add(command, "@text", string.IsNullOrWhiteSpace(query.Text) ? null : "%" + EscapeLike(query.Text.Trim()) + "%");
+        Add(command, "@text", string.IsNullOrWhiteSpace(query.Text) ? null : NameFilter.Like(query.Text));
+        Add(command, "@folded", string.IsNullOrWhiteSpace(query.Text) ? null : NameFilter.Folded(query.Text));
         Add(command, "@genre", query.Genre);
         Add(command, "@tag", query.Tag);
         return command;
@@ -904,10 +905,5 @@ public sealed class BookRepository : IBookRepository
         {
             command.Parameters.AddWithValue(name, value ?? System.DBNull.Value);
         }
-    }
-
-    internal static string EscapeLike(string text)
-    {
-        return text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
     }
 }

@@ -63,6 +63,9 @@ public sealed class ConnectionManager
         pragma.CommandText = "PRAGMA synchronous=NORMAL";
         pragma.ExecuteNonQuery();
 
+        // Per-connection too: the function the listings' text filter calls.
+        NameFilter.Register(connection);
+
         return connection;
     }
 
