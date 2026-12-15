@@ -25,10 +25,11 @@ const session = useSessionStore();
 // { version, url } once the server says a newer release is out; null otherwise.
 const newRelease = ref(null);
 const deviceVersion = import.meta.env.APP_VERSION;
-// Null while loading; stays null if the server can't be reached (offline), when the header
-// shows this device's version and nothing is compared.
+// Null until the server answers, and for good if it can't be reached (offline). The header
+// shows this device's version until then, which is the server's too in the usual case, so
+// nothing changes when the answer arrives; when it isn't, the header changes as the lines
+// about the two versions appear under it.
 const serverVersion = ref(null);
-const loaded = ref(false);
 const noticesOpen = ref(false);
 
 const differs = computed(() => serverVersion.value !== null && serverVersion.value !== deviceVersion);
@@ -97,9 +98,8 @@ onMounted(async () => {
   try {
     serverVersion.value = (await getAbout()).version;
   } catch {
-    // Offline or the server is down: show this device's version.
+    // Offline or the server is down: this device's version stays.
   }
-  loaded.value = true;
   if (differs.value) {
     checkForUpdate().catch(() => {});
   }
@@ -120,7 +120,7 @@ onMounted(async () => {
         <img src="/icon.svg" alt="" class="size-14 shrink-0" />
         <div class="flex min-w-0 flex-col">
           <span class="text-label">Armaria</span>
-          <span class="text-secondary">Version {{ loaded ? (serverVersion ?? deviceVersion) : '…' }} · MIT License</span>
+          <span class="text-secondary">Version {{ serverVersion ?? deviceVersion }} · MIT License</span>
         </div>
       </div>
       <p v-if="newRelease" class="text-body">
