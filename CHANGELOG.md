@@ -9,6 +9,16 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.2.0-rc.1 - 2026-12-15
+
+The first release candidate for 1.2.0, for testing its fixes before the release: comic pages
+that load more steadily, PDF and comic pages and downloads that recover by themselves when
+the connection drops, a library Filter box that ignores accents, and book ids that are
+never used twice. The full notes come with 1.2.0.
+
+**Upgrading:** the database is upgraded on the first start and 1.1.0 can't open it
+afterwards. Back up `/data` first if you might want to go back.
+
 ## 1.1.0 - 2026-12-11
 
 - **Uploads:** add books and comics from the web app, from a library's page or a book's
