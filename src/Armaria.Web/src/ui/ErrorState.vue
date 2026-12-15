@@ -14,7 +14,9 @@ import { online } from './online.js';
 // that never reached the server (`error.unreachable`) says so instead of the title and
 // message: "You're offline" when the browser has no connection, else "Can't reach the
 // Armaria server". On a page (not inside a Dialog) it also offers Go to Downloads, once
-// the Downloads page exists.
+// the Downloads page exists. An error that says the session has ended (a 401) draws
+// nothing: the app is already on its way to the sign-in page, and the page's own message
+// would only flash before it.
 const props = defineProps({
   title: { type: String, default: 'Couldn’t load this' },
   message: { type: String, default: null },
@@ -28,6 +30,7 @@ const router = useRouter();
 const inDialog = inject('inDialog', false);
 
 const unreachable = computed(() => props.error?.unreachable === true);
+const signedOut = computed(() => props.error?.status === 401);
 const downloads = computed(() => unreachable.value && !inDialog && router.hasRoute('downloads'));
 const shown = computed(() => {
   if (!unreachable.value) {
@@ -45,7 +48,7 @@ const shown = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-4 px-4 py-16 text-center" role="alert">
+  <div v-if="!signedOut" class="flex flex-col items-center gap-4 px-4 py-16 text-center" role="alert">
     <Icon :icon="shown.icon" class="size-10" :class="unreachable ? 'text-on-surface-muted' : 'text-danger'" />
     <div class="flex max-w-md flex-col gap-1.5">
       <p class="text-label">{{ shown.title }}</p>

@@ -38,6 +38,10 @@ const downloads = useDownloadsStore();
 const session = useSessionStore();
 
 const offline = computed(() => session.offline || !online.value);
+// The device's records are read as the app starts: until they have been, an empty list
+// isn't "No downloads yet".
+const read = ref(false);
+downloads.whenReady().then(() => (read.value = true));
 const busy = computed(() =>
   downloads.list.filter((r) => r.state !== 'done').sort((a, b) => a.queuedAt - b.queuedAt),
 );
@@ -195,7 +199,7 @@ useLiveHints((hint) => {
       </div>
 
       <EmptyState
-        v-if="!done.length && !busy.length"
+        v-if="read && !done.length && !busy.length"
         :icon="IconDownload"
         title="No downloads yet"
         message="Download a book from its page or card menu to read it offline."

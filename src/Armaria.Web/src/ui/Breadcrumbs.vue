@@ -47,7 +47,8 @@ function click(event, item) {
         class="flex min-w-0 items-center gap-1.5"
         :class="index === shown.length - 1 || item.folded ? '' : 'min-w-12 shrink-8'"
       >
-        <Icon v-if="index > 0" :icon="IconChevronRight" class="shrink-0 text-on-frame-muted" />
+        <!-- No chevron before a page with no name (still loading, or not there). -->
+        <Icon v-if="index > 0 && item.label" :icon="IconChevronRight" class="shrink-0 text-on-frame-muted" />
         <span v-if="index === shown.length - 1" aria-current="page" class="min-w-0 ellipsis font-semibold text-on-surface">{{ item.label }}</span>
         <Tooltip v-else-if="item.folded" :text="item.folded">
           <span class="text-on-frame-muted" tabindex="0">…</span>

@@ -29,7 +29,7 @@ const route = useRoute();
 const router = useRouter();
 const session = useSessionStore();
 const { data: user, loading, notFound, error, reload, refresh } = useResource(() => route.params.userId, getUser);
-const self = computed(() => user.value?.id === session.user.id);
+const self = computed(() => user.value?.id === session.user?.id);
 // "Today", "Yesterday", "November 28": a device's last use moves at most once a day.
 const lastActive = computed(() => {
   const at = user.value?.lastActiveAt;

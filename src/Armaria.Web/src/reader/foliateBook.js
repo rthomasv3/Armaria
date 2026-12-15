@@ -139,9 +139,11 @@ export async function openFoliateBook(container, file, { onRelocate, onDocument,
     const before = last;
     last = {
       index: detail.index,
-      fraction: detail.fraction ?? 0,
+      // The paginator's first report as a chapter is laid out can come from a division by
+      // no pages or no height: not a number, which would reach the time left as "NaN h".
+      fraction: Number.isFinite(detail.fraction) ? detail.fraction : 0,
       // The share of the section on screen (pages; scrolling doesn't say).
-      size: detail.size ?? 0,
+      size: Number.isFinite(detail.size) ? detail.size : 0,
       cfi: location?.cfi ?? null,
       // What's on screen.
       range: detail.range ?? null,

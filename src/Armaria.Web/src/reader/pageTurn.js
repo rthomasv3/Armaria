@@ -21,6 +21,9 @@ export async function slideTurn({ slide, animated, clip, shift, move }) {
   root.style.setProperty('--page-turn-clip', clip);
   root.style.setProperty('--page-turn-shift', `${shift}px`);
   const transition = document.startViewTransition(move);
+  // A quicker second turn ends this one early, which the browser reports by rejecting
+  // `ready`; the move itself still happens, and `finished` below still resolves.
+  transition.ready.catch(() => {});
   try {
     await transition.finished;
   } finally {

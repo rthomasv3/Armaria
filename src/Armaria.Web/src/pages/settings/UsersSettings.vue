@@ -42,7 +42,7 @@ useLiveHints((hint) => {
 // last use, which moves at most once a day: shown to the day, and not for yourself.
 function detail(user) {
   const role = user.role === 'admin' ? 'Admin' : 'User';
-  if (user.id === session.user.id) {
+  if (user.id === session.user?.id) {
     return `${role} · You`;
   }
   return `${role} · ${user.lastActiveAt ? `Last active ${dayText(user.lastActiveAt)}` : 'Never signed in'}`;

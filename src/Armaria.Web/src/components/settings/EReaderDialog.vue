@@ -92,7 +92,7 @@ async function run() {
   >
     <div v-if="made" class="flex flex-col gap-5">
       <p class="text-body">Type these into the e-reader’s OPDS catalog or KOReader’s progress sync.</p>
-      <CopyField label="Username" :value="session.user.username" />
+      <CopyField label="Username" :value="session.user?.username ?? ''" />
       <div class="flex flex-col gap-2">
         <CopyField label="Password" :value="made.password" large />
         <p class="text-secondary">This password is shown only once.</p>
