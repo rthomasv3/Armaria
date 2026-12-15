@@ -9,7 +9,7 @@ import Byline from '@/components/books/Byline.vue';
 import DownloadUnreadDialog from '@/components/downloads/DownloadUnreadDialog.vue';
 import { makeContext } from '@/components/books/browseView.js';
 import { usePageTitle } from '@/composables/usePageTitle.js';
-import { useLiveHints } from '@/composables/useLiveHints.js';
+import { names, useLiveHints } from '@/composables/useLiveHints.js';
 import { useResource } from '@/composables/useResource.js';
 import { contentReady } from '@/scroll.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
@@ -35,9 +35,13 @@ watch(
   { immediate: true, flush: 'post' },
 );
 
-// The name and count can change with any book (the grid refreshes itself).
+// The name and count can change with any book. A book series' grid refreshes its own
+// cards; a comic series is drawn from the series itself, reading state included (the
+// bars, "Up next", the reading button), so it's fetched again when one of its books is
+// read or marked.
+const comicBookIds = () => series.data.value?.comic?.seriesEditions.flatMap((edition) => edition.books.map((item) => item.book.id)) ?? [];
 useLiveHints((hint) => {
-  if (['books', 'libraries', 'reconnected'].includes(hint.type)) {
+  if (['books', 'libraries', 'reconnected'].includes(hint.type) || (hint.type === 'progress' && names(hint.bookIds, comicBookIds()))) {
     series.refresh();
   }
 });
