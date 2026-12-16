@@ -33,6 +33,15 @@ dictionary and footnote helpers, tests, the build files, and `vendor/pdfjs`.
   the chapter's document there but its `<body>` not parsed yet, `columnize` threw
   ("Cannot destructure property 'style'"), about 1 open in 8. Nothing showed, since the
   chapter lays itself out for the size of the moment once it has loaded.
+- `paginator.js`: only a touch that dragged the page is followed by a snap to the nearest
+  page (`#onTouchEnd`). Upstream snapped after every touch, a tap included, on the next
+  frame. A tap's click starts its page turn before that frame, and the snap then counted as
+  a newer scroll and stopped the turn (see `#scrollId` above) whenever a page isn't a whole
+  number of pixels wide, since the page's offset (1238.03) never equals the scroll position
+  (1238): with the page-turn animation on, taps inside a chapter turned nothing at those
+  widths (390 and 360 px phones, iPads held sideways). The snap after a tap also recorded
+  what was on screen, which came out empty if the layout was changing in that same frame,
+  and the next layout then went to the chapter's start.
 
 Every other file is byte-for-byte upstream's.
 
