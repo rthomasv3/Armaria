@@ -221,6 +221,8 @@ class View {
     #column = true
     #size
     #layout = {}
+    // Armaria: set once the document has loaded and is about to be laid out
+    #loaded = false
     constructor({ container, onExpand }) {
         this.container = container
         this.onExpand = onExpand
@@ -253,6 +255,9 @@ class View {
     get document() {
         return this.#iframe.contentDocument
     }
+    get loaded() {
+        return this.#loaded
+    }
     async load(src, afterLoad, beforeRender) {
         if (typeof src !== 'string') throw new Error(`${src} is not string`)
         return new Promise(resolve => {
@@ -272,6 +277,7 @@ class View {
                 this.#contentRange.selectNodeContents(doc.body)
                 const layout = beforeRender?.({ vertical, rtl, background })
                 this.#iframe.style.display = 'block'
+                this.#loaded = true
                 this.render(layout)
                 this.#observer.observe(doc.body)
 
@@ -757,7 +763,9 @@ export class Paginator extends HTMLElement {
         return { height, width, margin, gap, columnWidth }
     }
     render() {
-        if (!this.#view) return
+        // Armaria: a view still loading has nothing to lay out yet (its document may have
+        // no <body>), and lays itself out for the size of the moment once it has loaded
+        if (!this.#view?.loaded) return
         this.#view.render(this.#beforeRender({
             vertical: this.#vertical,
             rtl: this.#rtl,

@@ -27,6 +27,12 @@ dictionary and footnote helpers, tests, the build files, and `vendor/pdfjs`.
   Upstream let them run side by side: with the page-turn animation on, the snap after a tap
   at a chapter's edge went on writing the old page's offset for 300 ms over the chapter the
   turn had just loaded, landing pages into it (or into the previous one, going back).
+- `paginator.js`: the paginator doesn't lay out a chapter that is still loading (`View`'s
+  `loaded`, checked in `Paginator.render`). Upstream did, whenever the book area changed
+  size or a layout attribute was set in that moment, as happens while a book opens: with
+  the chapter's document there but its `<body>` not parsed yet, `columnize` threw
+  ("Cannot destructure property 'style'"), about 1 open in 8. Nothing showed, since the
+  chapter lays itself out for the size of the moment once it has loaded.
 
 Every other file is byte-for-byte upstream's.
 
