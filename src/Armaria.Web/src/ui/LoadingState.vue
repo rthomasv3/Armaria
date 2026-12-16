@@ -7,11 +7,20 @@ import Skeleton from './Skeleton.vue';
 //   grid   book cards in the library grid
 //   row    book cards in a Home row
 //   book   a book page (cover and text)
+//   browser  a page of books whose header isn't known yet (an author's or a series' page,
+//            components/books/BookBrowser.vue): the title's line, then what the page has
+//            under it (`subtitle`: a series' "by" line; `actions`: its buttons; `toolbar`:
+//            the filter box and the controls), then the grid. Blocks spaced as Page spaces
+//            them, so the grid is where the page's own will be.
 //   now    Home's opening block (components/books/NowReading.vue: same grid and lines)
 //   lines  a few lines of text (lists, details)
 defineProps({
-  kind: { type: String, default: 'lines', validator: (v) => ['grid', 'row', 'book', 'now', 'lines'].includes(v) },
+  kind: { type: String, default: 'lines', validator: (v) => ['grid', 'row', 'book', 'browser', 'now', 'lines'].includes(v) },
   count: { type: Number, default: 12 },
+  // The browser kind's blocks between the title and the grid.
+  subtitle: { type: Boolean, default: false },
+  actions: { type: Boolean, default: false },
+  toolbar: { type: Boolean, default: false },
 });
 </script>
 
@@ -21,6 +30,25 @@ defineProps({
 
     <div v-if="kind === 'grid' || kind === 'row'" :class="kind === 'grid' ? bookGridClasses : bookRowClasses">
       <BookCardSkeleton v-for="i in count" :key="i" />
+    </div>
+
+    <!-- Page's gap between blocks, and PageHeader's between title and subtitle (change
+         them together). Each line is its text's own height, a bar where the words go. -->
+    <div v-else-if="kind === 'browser'" class="flex flex-col gap-6 md:gap-8">
+      <div class="flex flex-col gap-1">
+        <div class="flex h-lh items-center text-title"><Skeleton class="h-[1em] w-[9em] max-w-full" /></div>
+        <div v-if="subtitle" class="flex h-lh items-center text-subtitle"><Skeleton class="h-[1em] w-[10em] max-w-full" /></div>
+      </div>
+      <Skeleton v-if="actions" class="h-control-md w-44" />
+      <!-- BrowseToolbar's row: the filter box (18rem, giving way), and at the right end the
+           controls, or the one button they fold into when the row is short. -->
+      <div v-if="toolbar" class="@container flex items-center gap-3">
+        <Skeleton class="h-control-md w-72 min-w-0" />
+        <Skeleton class="ml-auto h-control-md w-44 flex-none @min-[39rem]:w-96" />
+      </div>
+      <div :class="bookGridClasses">
+        <BookCardSkeleton v-for="i in count" :key="i" />
+      </div>
     </div>
 
     <div v-else-if="kind === 'book'" class="flex flex-col items-center gap-8 @book:flex-row @book:items-start @book:gap-14">

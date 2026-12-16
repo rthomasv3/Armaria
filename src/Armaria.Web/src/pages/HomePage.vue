@@ -21,8 +21,9 @@ keeps(() => {
 });
 
 // What Home drew last on this device (the opening block, which rows), so its skeleton has
-// the same shape and nothing moves when the rows arrive. A first visit guesses a new
-// reader's Home: Recently added and Discover.
+// the same shape and nothing moves when the rows arrive: the block, and as many rows.
+// Which rows they'll be this time isn't known, so the skeleton's rows have no headings in
+// words. A first visit guesses a new reader's Home: two rows (Recently added, Discover).
 const layoutKey = 'armaria.homeLayout';
 function savedLayout() {
   try {
@@ -315,7 +316,9 @@ watch(
          (nothing is known yet), and then while the rows are. -->
     <template v-else-if="!libraries.loaded || !settled">
       <LoadingState v-if="layout.now" kind="now" />
-      <BookRow v-for="row in skeletonRows" :key="row.key" :title="row.title" :items="8">
+      <!-- The opening block's skeleton says "Loading" to a screen reader; without it, this does. -->
+      <span v-else class="sr-only" role="status" aria-live="polite">Loading</span>
+      <BookRow v-for="row in skeletonRows" :key="row.key" loading :items="8">
         <BookCardSkeleton v-for="i in 8" :key="i" />
       </BookRow>
     </template>

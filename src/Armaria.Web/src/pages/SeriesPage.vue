@@ -61,7 +61,7 @@ const bookCount = (n) => `${n.toLocaleString()} ${n === 1 ? 'book' : 'books'}`;
 
 <template>
   <Page>
-    <LoadingState v-if="series.loading.value" kind="grid" />
+    <LoadingState v-if="series.loading.value" kind="browser" subtitle :actions="downloads.supported" :count="18" />
     <EmptyState v-else-if="series.notFound.value" title="This series isn’t here" message="It may have been removed, or its books are in a library you can’t see.">
       <template #action>
         <Button to="/libraries">See all libraries</Button>

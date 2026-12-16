@@ -30,7 +30,7 @@ const context = makeContext({ defaultGroup: 'series', groups: ['none', 'series',
 
 <template>
   <Page>
-    <LoadingState v-if="author.loading.value" kind="grid" />
+    <LoadingState v-if="author.loading.value" kind="browser" toolbar :count="18" />
     <EmptyState v-else-if="author.notFound.value" title="This author isn’t here" message="They may have been removed, or their books are in a library you can’t see.">
       <template #action>
         <Button to="/libraries">See all libraries</Button>

@@ -1042,9 +1042,12 @@ function retry() {
         <BookCard v-for="book in rowBooks" :key="book.id" to="/gallery" :title="book.title" :author="book.author" :cover="book.cover" />
       </BookRow>
 
-      <BookRow title="Book row (loading)" :items="8">
-        <BookCardSkeleton v-for="i in 8" :key="i" />
-      </BookRow>
+      <Section title="Book row (loading)">
+        <template #aside>The heading as a bar, the arrows out of sight</template>
+        <BookRow loading :items="8">
+          <BookCardSkeleton v-for="i in 8" :key="i" />
+        </BookRow>
+      </Section>
 
       <Section title="Library cards">
         <template #aside>Four covers, one cover, none</template>
@@ -1140,6 +1143,16 @@ function retry() {
 
       <Section title="Loading: book">
         <LoadingState kind="book" />
+      </Section>
+
+      <Section title="Loading: browser">
+        <template #aside>An author’s page (toolbar)</template>
+        <LoadingState kind="browser" toolbar :count="6" />
+      </Section>
+
+      <Section title="Loading: browser">
+        <template #aside>A series’ page (subtitle, actions)</template>
+        <LoadingState kind="browser" subtitle actions :count="6" />
       </Section>
 
       <Section title="Loading: lines">

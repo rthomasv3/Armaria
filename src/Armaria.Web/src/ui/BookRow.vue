@@ -10,8 +10,11 @@ import Section from './Section.vue';
 // with a mouse, arrow buttons at the right of the heading page it by its visible width
 // (whole cards), disabled at either end and hidden when everything fits. The cards are
 // the default slot (BookCards, or LoadingState-style skeletons).
+// `loading`: a row that hasn't arrived (skeleton cards in the slot). Which row it will be
+// isn't known, so the heading is a bar and the arrows are out of sight, their room kept.
 const props = defineProps({
-  title: { type: String, required: true },
+  title: { type: String, default: null },
+  loading: { type: Boolean, default: false },
   // Changes when the cards do (their count), so the arrows are checked again.
   items: { type: Number, default: 0 },
 });
@@ -69,11 +72,11 @@ watch(
 </script>
 
 <template>
-  <Section :title="title">
+  <Section :title="title" :loading="loading">
     <template #actions>
       <!-- Kept (invisible) when everything fits, so a row is the same height either way and
            Home's skeleton rows line up with the real ones. -->
-      <div class="hidden items-center gap-1.5 pointer-fine:flex" :class="overflows ? '' : 'invisible'">
+      <div class="hidden items-center gap-1.5 pointer-fine:flex" :class="overflows && !loading ? '' : 'invisible'">
         <IconButton :icon="IconChevronLeft" :label="`Back in ${title}`" variant="secondary" round size="sm" :disabled="atStart" @click="page(-1)" />
         <IconButton :icon="IconChevronRight" :label="`More in ${title}`" variant="secondary" round size="sm" :disabled="atEnd" @click="page(1)" />
       </div>
