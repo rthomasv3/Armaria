@@ -9,6 +9,39 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.2.0 - 2026-12-15
+
+- **Comics:** pages load more steadily. The page you open or jump to is fetched before the
+  pages ahead, and the reader looks further ahead. Resizing pages and covers uses far less
+  memory on the server.
+- **Lost connections:** a PDF or comic page that couldn't load is tried again by itself,
+  and the reader says "Can't reach the Armaria server" or "You're offline" while it waits.
+  A download that loses the server pauses and carries on from where it stopped. A book
+  being opened, a page or a download no longer waits indefinitely when the server stops
+  answering part-way.
+- **Downloads:** on a book's page, a download in progress shows as a bar with how far it
+  has got, under the reading progress, with **Cancel download** as its own action.
+- **Filter box:** the Filter box on a library's page ignores accents, as search does:
+  "bronte" finds "Brontë".
+- **Fixed:** after a library was removed and added again, new books could get the ids of
+  the removed ones. A device with one of those books downloaded then showed a different
+  book in its place, and reading done offline could be saved to the wrong book. An id is
+  now never used twice.
+- **Fixed:** with Alignment on Left or Justified, the reader also moved text the book
+  centres or right-aligns, such as scene breaks, dedications and title pages.
+- **Fixed:** a PDF page could stay blank after a short loss of connection, until the book
+  was reopened.
+- **Fixed:** when an admin removed a library while one of its books was open, the reader
+  carried on and the reading place was lost. It now closes with "This book isn't here".
+- **Fixed:** two PDF pages side by side could show scrollbars when they nearly filled the
+  screen.
+- **Fixed:** on a comic series' page, **Mark as finished**, **Mark as unread** and **Start
+  over** from a volume's menu didn't update the page until it was opened again.
+- **Minor fixes and polish.**
+
+**Upgrading:** the database is upgraded on the first start and 1.1.0 can't open it
+afterwards. Back up `/data` first if you might want to go back.
+
 ## 1.2.0-rc.1 - 2026-12-15
 
 The first release candidate for 1.2.0, for testing its fixes before the release: comic pages
