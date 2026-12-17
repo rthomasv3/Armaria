@@ -10,6 +10,7 @@ import IconUndo from '~icons/lucide/undo-2';
 import IconWifiOff from '~icons/lucide/wifi-off';
 import { getProgress, saveResources, setStatus } from '@/api/progress.js';
 import { useLiveHints } from '@/composables/useLiveHints.js';
+import { reportError } from '@/errorReports.js';
 import { isComicFile } from '@/reader/bookFile.js';
 import { createBookmarks } from '@/reader/bookmarks.js';
 import { createBookSearch } from '@/reader/bookSearch.js';
@@ -1356,6 +1357,7 @@ onBeforeUnmount(() => {
     engine?.destroy();
   } catch (error) {
     console.error('The book engine failed to close', error);
+    reportError(error, 'The book engine failed to close');
   }
 });
 

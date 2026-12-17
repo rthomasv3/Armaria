@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef } from 'vue';
+import { reportError } from '@/errorReports.js';
 
 // Search in book: the state the
 // reader's search panel and search strip share, over the engine adapter's search
@@ -72,6 +73,7 @@ export function createBookSearch(getEngine) {
       }
     } catch (error) {
       console.error('Search failed', error);
+      reportError(error, 'Search in the book failed');
     } finally {
       if (iterator === it) {
         iterator = null;

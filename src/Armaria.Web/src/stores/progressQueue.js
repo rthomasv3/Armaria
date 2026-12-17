@@ -3,6 +3,7 @@ import { shallowRef } from 'vue';
 import { addBookmark, listBookmarks, removeBookmark } from '@/api/bookmarks.js';
 import { ApiError } from '@/api/client.js';
 import { getProgress, savePosition, setStatus, startOver } from '@/api/progress.js';
+import { reportError } from '@/errorReports.js';
 import { deleteQueued, listQueued, putQueued } from '@/offline/records.js';
 import { useDownloadsStore } from './downloads.js';
 import { useLiveStore } from './live.js';
@@ -266,6 +267,7 @@ export const useProgressQueueStore = defineStore('progressQueue', () => {
           }
           if (error.status !== 409 && error.status !== 404) {
             console.error('A queued reading change was refused and dropped', item, error);
+            reportError(error, 'A queued reading change was refused and dropped');
           }
         }
         // A newer change in its place while this one was out stays to be sent.

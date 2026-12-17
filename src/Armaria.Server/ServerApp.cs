@@ -108,6 +108,7 @@ public static class ServerApp
         builder.Services.AddSingleton<IIdentifyService, IdentifyService>();
         builder.Services.AddSingleton<ICoverPickerService, CoverPickerService>();
         builder.Services.AddSingleton<ILogFileService, LogFileService>();
+        builder.Services.AddSingleton<IClientErrorService, ClientErrorService>();
         builder.Services.AddSingleton<IProgressService, ProgressService>();
         builder.Services.AddSingleton<IBookmarkService, BookmarkService>();
         builder.Services.AddSingleton<IReadingSettingsService, ReadingSettingsService>();
@@ -188,6 +189,7 @@ public static class ServerApp
         app.MapReadingSettingsEndpoints();
         app.MapDictionaryEndpoints();
         app.MapLogEndpoints();
+        app.MapClientErrorEndpoints();
         app.MapLiveEndpoints();
 
         // Device protocols (device passwords, never app sessions).

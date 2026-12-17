@@ -2,6 +2,7 @@ import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import { setUnauthorizedHandler } from './api/client.js';
 import App from './App.vue';
+import { startErrorReports } from './errorReports.js';
 import { router } from './router.js';
 import { useLibrariesStore } from './stores/libraries.js';
 import { useSessionStore } from './stores/session.js';
@@ -10,6 +11,9 @@ import './style.css';
 
 const pinia = createPinia();
 const app = createApp(App).use(pinia).use(router);
+
+// What goes wrong from here on reaches the server's log (Settings → Logs).
+startErrorReports({ app, router, pinia });
 
 // Start following the system theme (and the saved pick) right away, not only once
 // something on screen reads the store.

@@ -16,6 +16,7 @@
 // Only reading actions reach record(); opening, restoring and reflowing never do.
 import { ApiError } from '@/api/client.js';
 import { savePosition } from '@/api/progress.js';
+import { reportError } from '@/errorReports.js';
 import { unreachable } from '@/stores/progressQueue.js';
 
 const delay = 2000;
@@ -62,8 +63,11 @@ export function createProgressWriter({ bookId, editionId, fileId, onSaved, onSen
         const refused = error instanceof ApiError && error.status >= 400 && error.status < 500;
         if (refused) {
           console.error('The reading position was refused and dropped', error);
+          // Not found is the book going away while it's open, which the reader handles.
           if (error.status === 404) {
             onGone?.(error);
+          } else {
+            reportError(error, 'The reading position was refused and dropped');
           }
         } else {
           if (!pending) {

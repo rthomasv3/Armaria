@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { getReadingSettings, saveReadingSettings } from '@/api/readingSettings.js';
+import { reportError } from '@/errorReports.js';
 import { useSessionStore } from './session.js';
 
 // The reader's settings for this device (PDFs share all but their
@@ -135,6 +136,7 @@ export const useReadingSettingsStore = defineStore('readingSettings', () => {
         // else (offline) stays pending for the next change or load.
         if (error?.status >= 400 && error?.status < 500) {
           console.error('Reading settings were refused', error);
+          reportError(error, 'Reading settings were refused');
           pending = false;
           writeLocal();
         }
