@@ -80,6 +80,10 @@ KOReader's **Network** settings set:
 
 Wi-Fi then comes on just long enough to sync, and goes off again.
 
+If the Kobo's Wi-Fi network is saved only in KOReader, and not in the Kobo's own software,
+KOReader can't connect by itself: see
+[Wi-Fi on a Kobo fails the first time](#wi-fi-on-a-kobo-fails-the-first-time).
+
 With automatic sync on, KOReader checks for a newer place when you open a book and sends
 yours when you close it or the e-reader sleeps. You can also do it yourself in **Progress
 sync**: **Push progress from this device now** and **Pull progress from other devices
@@ -221,3 +225,33 @@ same either way, so sync isn't affected.
   turn bot protection off for this hostname.
 - **A book doesn't sync:** it must be a book from Armaria, downloaded from the catalog
   (or the same file). Books you put on the e-reader from elsewhere aren't synced.
+
+### Wi-Fi on a Kobo fails the first time
+
+Turning Wi-Fi on in KOReader shows "Connection failed" and an empty network list, and a
+second try connects. Automatic sync can't turn Wi-Fi on by itself, and **Restore Wi-Fi
+connection on resume** does nothing.
+
+This happens when the Wi-Fi network is saved in KOReader but not in the Kobo's own
+software. It's a [KOReader issue](https://github.com/koreader/koreader/issues/12848), not
+something in Armaria, but automatic sync doesn't work until it's fixed. There are two
+ways:
+
+- **Connect to the network once in the Kobo's own Wi-Fi settings,** outside KOReader.
+- **Or add Armaria's patch for KOReader,** if you'd rather keep the Kobo's own software
+  off your network:
+
+  1. Download
+     [2-kobo-wifi-fix.lua](https://raw.githubusercontent.com/rthomasv3/Armaria/main/src/Armaria.KOReader/patches/2-kobo-wifi-fix.lua)
+     (right-click the link and save it). Keep the file's name: the `2-` at the start tells
+     KOReader when to load it.
+  2. Connect the Kobo to a computer and copy the file into `.adds/koreader/patches/` on
+     the Kobo's drive. Create the `patches` folder if it isn't there.
+  3. Eject the Kobo and restart KOReader.
+  4. Check it's there: in the file browser, **Tools** (🔧) → **More tools** → **Patch
+     management**.
+
+  With the patch, KOReader keeps scanning for a few seconds when the first scan finds
+  nothing, and reconnects after sleep using the networks saved in KOReader. Nothing is
+  saved in the Kobo's own Wi-Fi settings. It was tested on a Kobo Libra H2O with KOReader
+  2026.07.2. To remove it, delete the file and restart KOReader.
