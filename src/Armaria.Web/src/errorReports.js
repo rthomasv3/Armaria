@@ -17,6 +17,7 @@ import { useSessionStore } from './stores/session.js';
 // browser is online again, or behind the next report that gets through.
 const perLoad = 20;
 const heldMax = 10;
+const messageMax = 1000;
 const stackMax = 6000;
 
 const seen = new Set();
@@ -72,8 +73,8 @@ function describe(error, source) {
     stack = stack.slice(first.length + 1);
   }
   return {
-    message: message.slice(0, 1000),
-    stack: stack.slice(0, stackMax),
+    message: whole(message, messageMax),
+    stack: whole(stack, stackMax),
     source,
     page: location.pathname,
     version: import.meta.env.APP_VERSION,
@@ -81,6 +82,26 @@ function describe(error, source) {
     installed: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
     at: Date.now(),
   };
+}
+
+// The first `max` characters, with nothing left in halves: a character outside the basic
+// plane (an emoji) is two units, and a cut between them, or a stray half already in the
+// text, is text the server can't read. A half becomes the replacement character.
+const isHigh = (code) => code >= 0xd800 && code <= 0xdbff;
+const isLow = (code) => code >= 0xdc00 && code <= 0xdfff;
+const replacement = String.fromCharCode(0xfffd);
+function whole(value, max) {
+  let result = '';
+  for (let i = 0; i < value.length && i < max; i++) {
+    const code = value.charCodeAt(i);
+    if (isHigh(code) && i + 1 < max && isLow(value.charCodeAt(i + 1))) {
+      result += value[i] + value[i + 1];
+      i++;
+    } else {
+      result += isHigh(code) || isLow(code) ? replacement : value[i];
+    }
+  }
+  return result;
 }
 
 function text(value) {

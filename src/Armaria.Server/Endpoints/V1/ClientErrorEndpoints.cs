@@ -22,12 +22,24 @@ public static class ClientErrorEndpoints
     }
 
     // POST /api/client-errors/v1 - { message, stack, source, page, version, screen,
-    // installed, at }; only the message is required. 204 once it's in the log.
+    // installed, at }; only the message is required. 204 once it's in the log. The body is
+    // read here, not bound, so its size can be limited first; that leaves the JSON-only
+    // rule (half of the cross-site protection, see SessionCookie) to be kept here too.
     public static async Task<IResult> Report(HttpContext context, IClientErrorService errors, CurrentSession current)
     {
         IResult result;
-        byte[] body = context.Request.ContentLength > MaxBodyBytes ? null : await ReadBody(context);
-        if (body == null)
+        byte[] body = null;
+        bool json = context.Request.HasJsonContentType();
+        if (json && !(context.Request.ContentLength > MaxBodyBytes))
+        {
+            body = await ReadBody(context);
+        }
+        if (!json)
+        {
+            result = ApiProblems.Create(StatusCodes.Status415UnsupportedMediaType, "unsupported-media-type",
+                "Send the report as application/json.");
+        }
+        else if (body == null)
         {
             result = ApiProblems.Create(StatusCodes.Status413PayloadTooLarge, "report-too-large",
                 $"An error report is at most {MaxBodyBytes / 1024} KB.");
@@ -69,7 +81,9 @@ public static class ClientErrorEndpoints
         return length > MaxBodyBytes ? null : buffer.AsSpan(0, length).ToArray();
     }
 
-    // Null for anything that isn't a JSON object. A field of the wrong type is left out.
+    // Null for anything that isn't a JSON object, or has text that isn't whole (half of a
+    // character pair, or bytes that aren't UTF-8: the parser lets those through and reading
+    // the string is what fails). A field of the wrong type is left out.
     private static ClientErrorReport Parse(byte[] body)
     {
         ClientErrorReport report = null;
@@ -95,6 +109,11 @@ public static class ClientErrorEndpoints
         catch (JsonException)
         {
             // Not JSON.
+        }
+        catch (InvalidOperationException)
+        {
+            // Text that can't be read as a string.
+            report = null;
         }
         return report;
     }

@@ -81,11 +81,18 @@ public sealed class ClientErrorsApiTests
         string big = "{\"message\":\"" + new string('m', ClientErrorEndpoints.MaxBodyBytes) + "\"}";
 
         HttpResponseMessage tooLong = await server.Client.PostAsync("/api/client-errors/v1", new StringContent(big, Encoding.UTF8, "application/json"), Cancel);
-        HttpResponseMessage notJson = await server.Client.PostAsync("/api/client-errors/v1", new StringContent("oops", Encoding.UTF8, "text/plain"), Cancel);
+        HttpResponseMessage notJson = await server.Client.PostAsync("/api/client-errors/v1", new StringContent("oops", Encoding.UTF8, "application/json"), Cancel);
+        HttpResponseMessage halfEmoji = await server.Client.PostAsync("/api/client-errors/v1",
+            new StringContent("{\"message\":\"Error: half \\ud83d\"}", Encoding.UTF8, "application/json"), Cancel);
+        HttpResponseMessage asText = await server.Client.PostAsync("/api/client-errors/v1",
+            new StringContent("{\"message\":\"Error: sent as text\"}", Encoding.UTF8, "text/plain"), Cancel);
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, tooLong.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, notJson.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, halfEmoji.StatusCode);
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, asText.StatusCode);
         string text = await server.Client.GetStringAsync($"/api/logs/v1/{TodaysFile}", Cancel);
         Assert.DoesNotContain("Web app error", text);
+        Assert.DoesNotContain("[error]", text);
     }
 }

@@ -59,6 +59,64 @@ public sealed class ClientErrorEndpointsTests
         Assert.Empty(_log.Entries);
     }
 
+    // The parser accepts these and reading the string is what throws: half of an emoji's
+    // pair, the other half alone, and a byte that isn't UTF-8.
+    [Theory]
+    [InlineData("{\"message\":\"Error: half \\ud83d\"}")]
+    [InlineData("{\"message\":\"Error: other half \\ude00\"}")]
+    [InlineData("{\"message\":\"Error: fine\",\"stack\":\"a \\ud83d\"}")]
+    [InlineData("{\"message\":\"Error: fine\",\"page\":\"/\\ud83d\"}")]
+    public async Task TextThatIsntWhole_Is400_NotAnError(string body)
+    {
+        IResult result = await Post(body);
+
+        Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsType<ProblemHttpResult>(result).StatusCode);
+        Assert.Empty(_log.Entries);
+    }
+
+    [Fact]
+    public async Task BytesThatArentUtf8_Are400()
+    {
+        byte[] start = Encoding.UTF8.GetBytes("{\"message\":\"Error: bytes ");
+        byte[] end = Encoding.UTF8.GetBytes("\"}");
+        byte[] body = [.. start, 0xFF, 0xFE, .. end];
+
+        IResult result = await Post(body);
+
+        Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsType<ProblemHttpResult>(result).StatusCode);
+        Assert.Empty(_log.Entries);
+    }
+
+    [Fact]
+    public async Task AWholeEmoji_IsKept()
+    {
+        Assert.IsType<NoContent>(await Post("{\"message\":\"Error: whole \\ud83d\\ude00\"}"));
+
+        Assert.EndsWith(": Error: whole " + char.ConvertFromUtf32(0x1F600), _log.LastMessage);
+    }
+
+    // A form on another site can post text/plain (or a form's own types) with the cookie;
+    // it can't post JSON.
+    [Theory]
+    [InlineData("text/plain")]
+    [InlineData("application/x-www-form-urlencoded")]
+    [InlineData("multipart/form-data; boundary=x")]
+    [InlineData(null)]
+    public async Task ABodyNotSentAsJson_Is415_AndNothingIsLogged(string contentType)
+    {
+        IResult result = await Post(Encoding.UTF8.GetBytes("{\"message\":\"Error: from a form\"}"), contentType: contentType);
+
+        ProblemHttpResult problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status415UnsupportedMediaType, problem.StatusCode);
+        Assert.Empty(_log.Entries);
+    }
+
+    [Fact]
+    public async Task JsonWithACharset_IsRead()
+    {
+        Assert.IsType<NoContent>(await Post(Encoding.UTF8.GetBytes("{\"message\":\"Error: x\"}"), contentType: "application/json; charset=utf-8"));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -98,8 +156,13 @@ public sealed class ClientErrorEndpointsTests
 
     private Task<IResult> Post(string body, bool withLength = true)
     {
-        byte[] bytes = Encoding.UTF8.GetBytes(body);
+        return Post(Encoding.UTF8.GetBytes(body), withLength);
+    }
+
+    private Task<IResult> Post(byte[] bytes, bool withLength = true, string contentType = "application/json")
+    {
         DefaultHttpContext context = new DefaultHttpContext();
+        context.Request.ContentType = contentType;
         context.Request.Body = new MemoryStream(bytes);
         if (withLength)
         {
