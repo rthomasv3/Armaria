@@ -50,7 +50,7 @@ public sealed class ImportService : IImportService
         else
         {
             using Stream stream = _fileSystem.OpenRead(fullPath);
-            ReadResult read = BookFileReader.Read(stream);
+            ReadResult read = BookFileReader.Read(stream, library.Type);
             result.Info = read.Info;
             if (read.Status == ReadStatus.Unsupported)
             {

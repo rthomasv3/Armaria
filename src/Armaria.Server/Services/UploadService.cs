@@ -383,7 +383,7 @@ public sealed class UploadService : IUploadService
         else if (kind == null)
         {
             problem = type == LibraryType.Comics
-                ? "A Comics library takes CBZ and PDF files."
+                ? "A Comics library takes CBZ, EPUB and PDF files."
                 : "A Books library takes EPUB, AZW3, MOBI and PDF files.";
         }
         return problem;

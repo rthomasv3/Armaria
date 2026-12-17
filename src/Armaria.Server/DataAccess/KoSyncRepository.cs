@@ -20,7 +20,8 @@ public sealed class KoSyncRepository : IKoSyncRepository
         using SqliteCommand select = connection.CreateCommand();
         select.CommandText = $@"
             SELECT e.book_id, e.id, f.id, f.format,
-                   (SELECT COUNT(*) FROM stored_file_resource r WHERE r.stored_file_id = s.id)
+                   (SELECT COUNT(*) FROM stored_file_resource r WHERE r.stored_file_id = s.id),
+                   {LibraryRepository.TypeOfFile}
             FROM stored_file s
             JOIN file f ON f.stored_file_id = s.id
             JOIN edition e ON e.id = f.edition_id
@@ -41,6 +42,7 @@ public sealed class KoSyncRepository : IKoSyncRepository
                 FileId = reader.GetInt64(2),
                 Format = MetadataRepository.ParseFormat(reader.GetString(3)),
                 ResourceCount = reader.GetInt32(4),
+                LibraryType = LibraryRepository.FromDbValue(reader.GetString(5)),
             };
         }
         return file;
@@ -99,7 +101,7 @@ public sealed class KoSyncRepository : IKoSyncRepository
             JOIN stored_file s ON s.id = f.stored_file_id
             JOIN library l ON l.id = s.library_id
             LEFT JOIN stored_file_resource r ON r.stored_file_id = s.id
-            WHERE f.id = @fileId AND f.format = 'epub' AND s.missing_since IS NULL
+            WHERE f.id = @fileId AND f.format = 'epub' AND l.type = 'books' AND s.missing_since IS NULL
             ORDER BY r.resource_index";
         select.Parameters.AddWithValue("@fileId", fileId);
         using SqliteDataReader reader = select.ExecuteReader();

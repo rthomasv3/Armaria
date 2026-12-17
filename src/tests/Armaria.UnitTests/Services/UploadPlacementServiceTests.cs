@@ -457,7 +457,7 @@ public sealed class UploadPlacementServiceTests : IDisposable
 
         UploadPreview book = Preview(Upload(_comics, "book.pdf", Epub("Dune", null)));
         Assert.Equal("cant-add", book.Plan.Code);
-        Assert.Equal("EPUB books belong in a Books library.", book.Plan.Detail);
+        Assert.Equal("Not a comic EPUB: the page 'OEBPS/c1.xhtml' has no picture. EPUB books belong in a Books library.", book.Plan.Detail);
     }
 
     [Fact]

@@ -72,12 +72,36 @@ public sealed class ComicPageServiceTests
         Assert.True(pages.Pages[1].DoublePage);
     }
 
+    // An EPUB in a Comics library: its pages are images inside it, read as a CBZ's are.
     [Fact]
-    public void NotACbz_GoneFromDisk_OrOutsideTheLibrary_IsNotFound()
+    public void AComicEpub_HasPages_ReadFromInsideIt()
+    {
+        const string path = "/library/Comics/Berserk/Berserk v01.epub";
+        _books.ComicFile.Format = FileFormat.Epub;
+        _books.ComicFile.LibraryType = LibraryType.Comics;
+        _books.ComicFile.RelativePath = "Berserk/Berserk v01.epub";
+        _books.ComicPages[0].EntryName = "OEBPS/image/i-000.jpg";
+        _files.Files[path] = TestComics.Epub(new[] { ("i-000.jpg", _page) }).ToArray();
+
+        Assert.Equal(2, _service.ListPages(1, 2, _user).Pages.Count);
+        ComicPageImage image = _service.ReadPage(_service.FindPage(1, 2, 0, null, _user));
+
+        Assert.Equal("image/jpeg", image.ContentType);
+        Assert.Equal(_page, image.Data);
+    }
+
+    [Fact]
+    public void NotAComic_GoneFromDisk_OrOutsideTheLibrary_IsNotFound()
     {
         _books.ComicFile.Format = FileFormat.Pdf;
         Assert.Null(_service.ListPages(1, 2, _user));
         Assert.Null(_service.FindPage(1, 2, 0, null, _user));
+
+        // An EPUB in a Books library is a book of chapters.
+        _books.ComicFile.Format = FileFormat.Epub;
+        _books.ComicFile.LibraryType = LibraryType.Books;
+        Assert.Null(_service.ListPages(1, 2, _user));
+        _books.ComicFile.LibraryType = LibraryType.Comics;
 
         _books.ComicFile.Format = FileFormat.Cbz;
         _books.ComicFile.RelativePath = "../Books/x.cbz";

@@ -95,7 +95,7 @@ public sealed class ProgressRepository : IProgressRepository
         ProgressFileData file = null;
         using SqliteConnection connection = _connectionManager.CreateConnection();
         using (SqliteCommand select = Command(connection, null, $@"
-            SELECT f.id, f.edition_id, f.stored_file_id, f.format
+            SELECT f.id, f.edition_id, f.stored_file_id, f.format, {LibraryRepository.TypeOfFile}
             FROM file f
             JOIN edition e ON e.id = f.edition_id
             WHERE f.id = @fileId AND e.book_id = @bookId AND {BookVisibility.VisibleLibraryOfEdition}",
@@ -110,6 +110,7 @@ public sealed class ProgressRepository : IProgressRepository
                     EditionId = reader.GetInt64(1),
                     StoredFileId = reader.GetInt64(2),
                     Format = MetadataRepository.ParseFormat(reader.GetString(3)),
+                    LibraryType = LibraryRepository.FromDbValue(reader.GetString(4)),
                 };
             }
         }

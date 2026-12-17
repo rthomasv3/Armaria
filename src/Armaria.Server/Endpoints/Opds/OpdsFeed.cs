@@ -6,6 +6,7 @@ using System.Text;
 using System.Xml;
 using Microsoft.AspNetCore.Http;
 using Armaria.Server.DataAccess.Data;
+using Armaria.Server.Scanning;
 using Armaria.Server.Services;
 using Armaria.Server.Services.Models;
 
@@ -127,7 +128,7 @@ internal sealed class OpdsFeed
         }
         foreach (EntryFileData file in files)
         {
-            if (file.Format == FileFormat.Cbz && file.PageCount > 0)
+            if (FileClassifier.ReadsAsPages(file.Format, file.LibraryType) && file.ResourceCount > 0)
             {
                 Stream(book.Id, file);
             }
@@ -145,7 +146,7 @@ internal sealed class OpdsFeed
         _xml.WriteAttributeString("href", OpdsEndpoints.PageTemplate(bookId, file.FileId));
         _xml.WriteAttributeString("type", "image/jpeg");
         _xml.WriteAttributeString("title", $"{file.EditionName} – Stream");
-        _xml.WriteAttributeString("count", PageStreaming, file.PageCount.Value.ToString(CultureInfo.InvariantCulture));
+        _xml.WriteAttributeString("count", PageStreaming, file.ResourceCount.ToString(CultureInfo.InvariantCulture));
         if (file.LastReadPage != null && file.LastReadAt != null)
         {
             _xml.WriteAttributeString("lastRead", PageStreaming, (file.LastReadPage.Value + 1).ToString(CultureInfo.InvariantCulture));

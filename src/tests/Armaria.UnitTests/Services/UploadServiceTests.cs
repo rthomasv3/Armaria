@@ -176,8 +176,9 @@ public sealed class UploadServiceTests
     [InlineData("Akira v01.cbz", false, null)]
     [InlineData("Akira v01.pdf", false, null)]
     [InlineData("Akira v01.cbr", false, "CBR comics aren't supported; convert them to CBZ.")]
-    [InlineData("Dune.epub", false, "EPUB books belong in a Books library.")]
-    [InlineData("Akira.zip", false, "A Comics library takes CBZ and PDF files.")]
+    [InlineData("Akira v01.epub", false, null)]
+    [InlineData("Dune.mobi", false, "MOBI books belong in a Books library.")]
+    [InlineData("Akira.zip", false, "A Comics library takes CBZ, EPUB and PDF files.")]
     public void Start_TakesOnlyWhatTheLibraryReads(string name, bool books, string problem)
     {
         UploadResult result = _service.Start(_ada, 7, books ? _books : _comics, name, 10);

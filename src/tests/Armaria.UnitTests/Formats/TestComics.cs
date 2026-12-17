@@ -7,8 +7,8 @@ using System.Text;
 
 namespace Armaria.UnitTests.Formats;
 
-// CBZs built in memory, with page "images" that are only as much of each format's header as
-// the reader looks at (the reader never decodes pages).
+// CBZs and comic EPUBs built in memory, with page "images" that are only as much of each
+// format's header as the reader looks at (the reader never decodes pages).
 public static class TestComics
 {
     public static MemoryStream Cbz(params (string Name, byte[] Data)[] entries)
@@ -25,6 +25,55 @@ public static class TestComics
         }
         stream.Position = 0;
         return stream;
+    }
+
+    // A comic EPUB as stores sell manga: fixed layout, a right-to-left spine unless told
+    // otherwise, and for each image (stored as OEBPS/image/<name>) one page,
+    // OEBPS/xhtml/p<index>.xhtml, showing it in an SVG. `pages` replaces a page's XHTML by
+    // its index; `metadata` adds to the package's metadata.
+    public static MemoryStream Epub((string Name, byte[] Data)[] images, bool rightToLeft = true,
+        Dictionary<int, string> pages = null, string metadata = "")
+    {
+        StringBuilder manifest = new StringBuilder();
+        StringBuilder spine = new StringBuilder();
+        Dictionary<string, string> entries = new Dictionary<string, string>();
+        Dictionary<string, byte[]> files = new Dictionary<string, byte[]>();
+        for (int i = 0; i < images.Length; i++)
+        {
+            manifest.Append($@"<item id=""p{i}"" href=""xhtml/p{i}.xhtml"" media-type=""application/xhtml+xml"" properties=""svg""/>");
+            spine.Append($@"<itemref idref=""p{i}"" properties=""{(i % 2 == 0 ? "page-spread-right" : "page-spread-left")}""/>");
+            entries[$"OEBPS/xhtml/p{i}.xhtml"] = pages != null && pages.TryGetValue(i, out string page) ? page : EpubPage(SvgImage(images[i].Name));
+            files[$"OEBPS/image/{images[i].Name}"] = images[i].Data;
+        }
+        string opf = $@"<?xml version=""1.0""?>
+<package xmlns=""http://www.idpf.org/2007/opf"" version=""3.0"" prefix=""rendition: http://www.idpf.org/vocab/rendition/#"">
+  <metadata xmlns:dc=""http://purl.org/dc/elements/1.1/"">
+    <dc:title>Harbor Lights (Manga) Volume 1</dc:title>
+    <dc:creator id=""artist"">Mina Sato</dc:creator>
+    <meta refines=""#artist"" property=""role"" scheme=""marc:relators"">art</meta>
+    <meta property=""rendition:layout"">pre-paginated</meta>
+    {metadata}
+  </metadata>
+  <manifest>{manifest}</manifest>
+  <spine{(rightToLeft ? @" page-progression-direction=""rtl""" : "")}>{spine}</spine>
+</package>";
+        return TestBooks.Epub(entries, opf, files);
+    }
+
+    // A comic EPUB page around `body`.
+    public static string EpubPage(string body)
+    {
+        return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
+<html xmlns=""http://www.w3.org/1999/xhtml"">
+  <head><title>Harbor Lights (Manga) Volume 1</title><meta name=""viewport"" content=""width=985, height=1400""/></head>
+  <body>{body}</body>
+</html>";
+    }
+
+    // The image of a page, as a fixed-layout EPUB wraps it.
+    public static string SvgImage(string name)
+    {
+        return $@"<svg xmlns=""http://www.w3.org/2000/svg"" xmlns:xlink=""http://www.w3.org/1999/xlink"" width=""100%"" height=""100%"" viewBox=""0 0 985 1400""><image width=""985"" height=""1400"" xlink:href=""../image/{name}""/></svg>";
     }
 
     public static (string, byte[]) Text(string name, string text)

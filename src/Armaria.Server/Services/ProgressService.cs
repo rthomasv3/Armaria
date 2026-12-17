@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Armaria.Server.DataAccess.Abstractions;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Live;
+using Armaria.Server.Scanning;
 using Armaria.Server.Services.Abstractions;
 using Armaria.Server.Services.Models;
 
@@ -244,7 +245,7 @@ public sealed class ProgressService : IProgressService
         List<long> sizes = file.ResourceSizes;
         if (sizes.Count > 0 && resourceIndex >= 0 && resourceIndex < sizes.Count)
         {
-            if (IsPaged(file.Format))
+            if (IsPaged(file))
             {
                 total = (resourceIndex + 1) / (double)sizes.Count;
             }
@@ -291,7 +292,7 @@ public sealed class ProgressService : IProgressService
     public static ProgressStatus ValidatePlace(ProgressFileData file, int resourceIndex, double progression, AnchorKind? kind, string anchor)
     {
         ProgressStatus status = ProgressStatus.Success;
-        bool paged = IsPaged(file.Format);
+        bool paged = IsPaged(file);
         if (!double.IsFinite(progression) || progression < 0 || progression > 1 || (paged && progression != 0)
             || resourceIndex < 0 || (file.ResourceSizes.Count > 0 && resourceIndex >= file.ResourceSizes.Count))
         {
@@ -311,7 +312,8 @@ public sealed class ProgressService : IProgressService
         ProgressStatus status = ValidatePlace(file, edit.ResourceIndex, edit.Progression, edit.AnchorKind, edit.Anchor);
         if (status == ProgressStatus.Success)
         {
-            if (edit.TextLength != null && (file.Format == FileFormat.Cbz || !ReadingTime.ValidTextLength(edit.TextLength.Value)))
+            if (edit.TextLength != null
+                && (FileClassifier.ReadsAsPages(file.Format, file.LibraryType) || !ReadingTime.ValidTextLength(edit.TextLength.Value)))
             {
                 status = ProgressStatus.InvalidTextLength;
             }
@@ -340,9 +342,10 @@ public sealed class ProgressService : IProgressService
         return valid;
     }
 
-    private static bool IsPaged(FileFormat format)
+    // A place in it is a page: a PDF, a CBZ, or an EPUB in a Comics library.
+    private static bool IsPaged(ProgressFileData file)
     {
-        return format == FileFormat.Pdf || format == FileFormat.Cbz;
+        return file.Format == FileFormat.Pdf || FileClassifier.ReadsAsPages(file.Format, file.LibraryType);
     }
 
     private static ProgressStatus Status(ProgressWrite write)

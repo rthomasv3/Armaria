@@ -13,6 +13,7 @@ using Armaria.Server.Endpoints.Auth;
 using Armaria.Server.Endpoints.V1.Requests;
 using Armaria.Server.Endpoints.V1.Responses;
 using Armaria.Server.Metadata.Models;
+using Armaria.Server.Scanning;
 using Armaria.Server.Services;
 using Armaria.Server.Services.Abstractions;
 using Armaria.Server.Services.Models;
@@ -581,6 +582,7 @@ public static class BookEndpoints
                     Id = file.Id,
                     Format = file.Format.ToString().ToLowerInvariant(),
                     SizeBytes = file.SizeBytes,
+                    ComicPages = FileClassifier.ReadsAsPages(file.Format, file.LibraryType),
                     Missing = file.Missing,
                 });
             }

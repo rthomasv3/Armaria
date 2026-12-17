@@ -6,7 +6,8 @@ using Armaria.Server.Scanning.Models;
 namespace Armaria.Server.Scanning;
 
 // Which files a library looks at, decided by extension (Jellyfin-style): EPUB, AZW3, MOBI and
-// PDF in a Books library, CBZ and PDF in a Comics library. Files and folders starting with "."
+// PDF in a Books library; CBZ, EPUB and PDF in a Comics library (an EPUB there has to be a
+// comic, each page one image: the reader refuses any other). Files and folders starting with "."
 // are hidden (.caltrash, .recycle, .DS_Store) and skipped with everything inside them. Anything
 // not listed here is ignored silently (cover.jpg, .opf, .nfo, .txt...).
 public static class FileClassifier
@@ -27,7 +28,6 @@ public static class FileClassifier
 
     private static readonly Dictionary<string, string> UnsupportedInComics = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        [".epub"] = "EPUB books belong in a Books library.",
         [".azw3"] = "AZW3 books belong in a Books library.",
         [".mobi"] = "MOBI books belong in a Books library.",
         [".cbr"] = "CBR comics aren't supported; convert them to CBZ.",
@@ -67,7 +67,7 @@ public static class FileClassifier
         return kind;
     }
 
-    // Comics libraries: CBZ > PDF; -1 for anything else.
+    // Comics libraries: CBZ > EPUB > PDF; -1 for anything else.
     public static int FormatRank(string extension, LibraryType type)
     {
         int rank = type == LibraryType.Books
@@ -75,7 +75,8 @@ public static class FileClassifier
             : extension.ToLowerInvariant() switch
             {
                 ".cbz" => 0,
-                ".pdf" => 1,
+                ".epub" => 1,
+                ".pdf" => 2,
                 _ => -1,
             };
         return rank;
@@ -90,11 +91,19 @@ public static class FileClassifier
         {
             problem = Unsupported[".cbz"];
         }
-        else if (type == LibraryType.Comics && format != FileFormat.Cbz && format != FileFormat.Pdf)
+        else if (type == LibraryType.Comics && (format == FileFormat.Azw3 || format == FileFormat.Mobi))
         {
             problem = UnsupportedInComics["." + format.ToString().ToLowerInvariant()];
         }
         return problem;
+    }
+
+    // Whether a file is read a page at a time: opened by the comic reader, streamed by page,
+    // its progress counted in pages. Any CBZ, and an EPUB in a Comics library, whose resource
+    // index is its page images (in a Books library the same EPUB is a book of chapters).
+    public static bool ReadsAsPages(FileFormat format, LibraryType type)
+    {
+        return format == FileFormat.Cbz || (format == FileFormat.Epub && type == LibraryType.Comics);
     }
 
     // The default-file order, EPUB > AZW3 > MOBI > PDF; -1 for anything else.

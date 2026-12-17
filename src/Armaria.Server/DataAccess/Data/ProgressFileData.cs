@@ -10,6 +10,8 @@ public sealed class ProgressFileData
     public long EditionId { get; set; }
     public long StoredFileId { get; set; }
     public FileFormat Format { get; set; }
+    // Its library's type: an EPUB in a Comics library is read by page.
+    public LibraryType LibraryType { get; set; }
     // The resource index's sizes in order; empty when the file has none yet (MOBI/AZW3).
     public List<long> ResourceSizes { get; set; } = new List<long>();
 }

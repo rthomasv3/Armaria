@@ -8,7 +8,7 @@ import { getProgress } from '@/api/progress.js';
 import BookReader from '@/components/reader/BookReader.vue';
 import { names, useLiveHints } from '@/composables/useLiveHints.js';
 import { usePageTitle } from '@/composables/usePageTitle.js';
-import { bookFile, comicFile, pdfFile, readChoice } from '@/reader/bookFile.js';
+import { bookFile, comicFile, isComicFile, pdfFile, readChoice } from '@/reader/bookFile.js';
 import { prepareFont } from '@/reader/readingFonts.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
 import { useReadingSettingsStore } from '@/stores/readingSettings.js';
@@ -132,7 +132,7 @@ async function load() {
       nothing.value = true;
       return;
     }
-    if (choice.value.file.format === 'cbz') {
+    if (isComicFile(choice.value.file)) {
       const comic = await comicFile(book.value.id, choice.value.file);
       if (run === loading) {
         source.value = comic;

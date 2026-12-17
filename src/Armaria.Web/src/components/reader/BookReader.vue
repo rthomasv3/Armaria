@@ -10,6 +10,7 @@ import IconUndo from '~icons/lucide/undo-2';
 import IconWifiOff from '~icons/lucide/wifi-off';
 import { getProgress, saveResources, setStatus } from '@/api/progress.js';
 import { useLiveHints } from '@/composables/useLiveHints.js';
+import { isComicFile } from '@/reader/bookFile.js';
 import { createBookmarks } from '@/reader/bookmarks.js';
 import { createBookSearch } from '@/reader/bookSearch.js';
 import { createThumbnails } from '@/reader/comicThumbnails.js';
@@ -44,7 +45,8 @@ import BookSearch from './BookSearch.vue';
 import ReadingSettings from './ReadingSettings.vue';
 import WordLookup from './WordLookup.vue';
 
-// An EPUB, MOBI, AZW3, PDF or CBZ file open for reading: one screen over an engine adapter per
+// An EPUB, MOBI, AZW3, PDF or comic (a CBZ, or an EPUB in a Comics library) open for
+// reading: one screen over an engine adapter per
 // format (foliate for books, reader/pdfBook.js for PDFs, reader/comicBook.js for comics, the
 // same shape), so every format reads in the same app; only what the bars and settings offer
 // changes with the format. A comic has no text: no Search, dictionary or time left; its
@@ -196,7 +198,7 @@ const reading = useReadingSettingsStore();
 reading.load();
 const settings = computed(() => reading.settings);
 const isPdf = props.file.format === 'pdf';
-const isComic = props.file.format === 'cbz';
+const isComic = isComicFile(props.file);
 const canSearch = !isComic;
 // A comic's own reading direction: the book's, else its series
 // edition's (the page list has whichever is set): 'ltr', 'rtl' or 'vertical' (a webtoon,

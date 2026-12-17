@@ -134,6 +134,18 @@ public static class SampleFiles
         return Write(path, SampleComic.Value);
     }
 
+    // "Harbor Lights" volume 1 as a store sells manga: a fixed-layout, right-to-left EPUB,
+    // one page for each picture. The cover comes first in the spine, so the pages' order
+    // isn't their names' order.
+    public static string ComicEpub(string path, int pages)
+    {
+        (string, byte[])[] images = Enumerable.Range(0, pages)
+            .Select(n => (n == 0 ? "z-cover.jpg" : $"i-{n:000}.jpg", Jpeg(ComicPageWidth, 600, 200 + n)))
+            .ToArray();
+        using MemoryStream epub = TestComics.Epub(images);
+        return Write(path, epub.ToArray());
+    }
+
     // No ComicInfo.xml: only pages.
     public static string UntaggedComic(string path, int pages)
     {

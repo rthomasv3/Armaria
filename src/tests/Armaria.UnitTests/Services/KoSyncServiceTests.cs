@@ -240,6 +240,39 @@ public sealed class KoSyncServiceTests : IDisposable
         Assert.Equal(ReadingStatus.Finished, _progress.GetProgress(comic.BookId, _alice).State.Status);
     }
 
+    // An EPUB in a Comics library: KOReader opens it as an EPUB, each page a chapter of its
+    // own, so its chapter is our page.
+    [Fact]
+    public void AComicEpub_AChapterIsAPage_BothWays_AndTheLastPageFinishes()
+    {
+        long comics = new LibraryRepository(_db.ConnectionManager).Add(new LibraryData { Name = "Comics", RootPath = "/c", Type = LibraryType.Comics });
+        ImportData data = ImportRepositoryTests.NewBook(comics, "Harbor/Harbor v01.epub", "A", "S");
+        data.StoredFile.KoreaderMd5 = "eeee";
+        data.Resources.Clear();
+        for (int i = 0; i < 4; i++)
+        {
+            data.Resources.Add(new StoredFileResourceData { ResourceIndex = i, SizeBytes = 1, EntryName = $"i-{i}.jpg", Width = 985, Height = 1400 });
+        }
+        ImportedIds comic = new ImportRepository(_db.ConnectionManager).Import(data);
+        const string third = "/body/DocFragment[3]/body/svg.0";
+
+        _service.Push(_alice, _kobo, PushOf("eeee", third));
+        PositionData place = Assert.Single(_progress.GetProgress(comic.BookId, _alice).Positions);
+        Assert.Equal((2, 0d, AnchorKind.None, (string)null), (place.ResourceIndex, place.Progression, place.AnchorKind, place.Anchor));
+        Assert.Equal(0.75, place.TotalProgression);
+        Assert.Equal(third, _service.Pull(_alice, _kobo, "eeee").Progress);
+        Assert.Equal(ReadingStatus.InProgress, _progress.GetProgress(comic.BookId, _alice).State.Status);
+
+        // Read on in the app, by page: KOReader gets that page's chapter.
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Phone(comic, 1);
+        Assert.Equal("/body/DocFragment[2].0", _service.Pull(_alice, _kobo, "eeee").Progress);
+
+        _time.Advance(TimeSpan.FromMinutes(1));
+        _service.Push(_alice, _kobo, PushOf("eeee", "/body/DocFragment[4]/body/svg.0"));
+        Assert.Equal(ReadingStatus.Finished, _progress.GetProgress(comic.BookId, _alice).State.Status);
+    }
+
     // Finished in KOReader, with or without a place synced first.
     [Fact]
     public void SetStatus_Complete_FinishesTheBook_KeepingItsPlace()

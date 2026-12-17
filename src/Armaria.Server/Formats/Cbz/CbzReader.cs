@@ -204,7 +204,15 @@ public static class CbzReader
     // Null for an entry that isn't a page; `kind` says what it was.
     private static Page ReadPage(ZipArchiveEntry entry, string path, out PageKind kind)
     {
-        Page page = null;
+        (int Width, int Height)? size = ReadPageSize(entry, path, out kind);
+        return size == null ? null : new Page { Path = path, Entry = entry, Width = size.Value.Width, Height = size.Value.Height };
+    }
+
+    // A page image's pixel size, from its header; null for an entry that isn't a page image
+    // (`kind` says what it was). Also how an EPUB's page images are read in a Comics library.
+    internal static (int Width, int Height)? ReadPageSize(ZipArchiveEntry entry, string path, out PageKind kind)
+    {
+        (int Width, int Height)? size = null;
         using Stream input = entry.Open();
         using BufferedStream buffered = new BufferedStream(input, 4096);
         byte[] head = new byte[PageImage.SniffBytes];
@@ -212,11 +220,10 @@ public static class CbzReader
         kind = PageImage.Identify(head.AsSpan(0, length));
         if (PageImage.IsPage(kind))
         {
-            (int Width, int Height)? size = PageImage.ReadSize(kind, head.AsSpan(0, length), buffered)
+            size = PageImage.ReadSize(kind, head.AsSpan(0, length), buffered)
                 ?? throw new BookFormatException($"The page '{path}' has an unreadable image header.");
-            page = new Page { Path = path, Entry = entry, Width = size.Value.Width, Height = size.Value.Height };
         }
-        return page;
+        return size;
     }
 
     // Folders (entries ending in "/"), macOS's resource forks and hidden files.

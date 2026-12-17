@@ -358,6 +358,28 @@ public sealed class ProgressServiceTests : IDisposable
         Assert.Null(_service.GetProgress(book.BookId, _alice).Speed);
     }
 
+    // An EPUB in a Comics library is read by page, like a CBZ; in a Books library, by chapter.
+    [Fact]
+    public void AComicEpub_IsReadByPage()
+    {
+        long comics = new LibraryRepository(_db.ConnectionManager).Add(new LibraryData { Name = "Comics", RootPath = "/c", Type = LibraryType.Comics });
+        ImportData data = ImportRepositoryTests.NewBook(comics, "Harbor/Harbor v01.epub", "A", "S");
+        data.Resources.Clear();
+        for (int i = 0; i < 4; i++)
+        {
+            data.Resources.Add(new StoredFileResourceData { ResourceIndex = i, SizeBytes = 1, EntryName = $"i-{i}.jpg", Width = 985, Height = 1400 });
+        }
+        ImportedIds comic = new ImportRepository(_db.ConnectionManager).Import(data);
+        ImportedIds book = Add("b.epub", FileFormat.Epub, 1, 1, 1, 1);
+
+        Assert.Equal(0.5, Assert.Single(Save(comic, 1, 0).Progress.Positions).TotalProgression);
+        Assert.Equal(ProgressStatus.InvalidPosition, SaveWith(comic, e => e.Progression = 0.5));
+        Assert.Equal(ProgressStatus.InvalidAnchor, SaveWith(comic, e => (e.AnchorKind, e.Anchor) = (AnchorKind.Cfi, "epubcfi(/6/2!)")));
+        Assert.Equal(ProgressStatus.InvalidTextLength, SaveWith(comic, e => e.TextLength = 100));
+
+        Assert.Equal(0.375, Assert.Single(Save(book, 1, 0.5).Progress.Positions).TotalProgression);
+    }
+
     [Fact]
     public void MinutesLeft_UsesTheDefaultSpeedUntilWarmedUp_AndNeedsTheTextLength()
     {

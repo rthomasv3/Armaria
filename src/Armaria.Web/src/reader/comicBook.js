@@ -1,4 +1,4 @@
-// CBZ comics: our own reader, the
+// Comics (CBZ files, and EPUBs in a Comics library): our own reader, the
 // engine adapter, the same shape as reader/foliateBook.js and reader/pdfBook.js, so the
 // reader screen is the same for every format. Pages come a page at a time through
 // reader/bookFile.js' comicPage() as Blobs, at the width they're shown at (the server shrinks

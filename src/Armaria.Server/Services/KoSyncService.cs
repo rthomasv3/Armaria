@@ -1,6 +1,7 @@
 using System;
 using Armaria.Server.DataAccess.Abstractions;
 using Armaria.Server.DataAccess.Data;
+using Armaria.Server.Scanning;
 using Armaria.Server.Services.Abstractions;
 using Armaria.Server.Services.Models;
 
@@ -39,8 +40,8 @@ public sealed class KoSyncService : IKoSyncService
             {
                 _koSync.SetPushed(device.Id, file.EditionId, push.Progress, now, push.Device, push.DeviceId);
                 // KOReader can't page past the end, so a PDF's or comic's last page is the
-                // end (as for page streaming). EPUB waits for Kobo testing.
-                bool paged = file.Format == FileFormat.Pdf || file.Format == FileFormat.Cbz;
+                // end (as for page streaming). EPUB books wait for Kobo testing.
+                bool paged = file.Format == FileFormat.Pdf || FileClassifier.ReadsAsPages(file.Format, file.LibraryType);
                 if (paged && file.ResourceCount > 0 && index == file.ResourceCount - 1)
                 {
                     _progress.SetStatus(file.BookId, user, ReadingStatus.Finished);
@@ -109,11 +110,12 @@ public sealed class KoSyncService : IKoSyncService
 
     // Where a push is in our terms: an EPUB's chapter and how far through it (the converter
     // reads the chapter; its start when it can't); a MOBI's KOReader share of the whole file;
-    // a page as it is.
+    // a page as it is. A comic EPUB's chapter is its page (KOReader opens it as an EPUB, one
+    // chapter for each page), so that's a page as it is too.
     private KoReaderWrite Place(KoSyncFileData file, int index, string anchor, double percentage)
     {
         KoReaderWrite write = new KoReaderWrite { ResourceIndex = index, Anchor = anchor };
-        if (file.Format == FileFormat.Epub)
+        if (file.Format == FileFormat.Epub && !FileClassifier.ReadsAsPages(file.Format, file.LibraryType))
         {
             write.Progression = _converter.FromKoReader(file.FileId, anchor)?.Progression ?? 0;
         }

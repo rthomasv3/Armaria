@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Formats.Cbz;
 using Armaria.Server.Formats.Epub;
 using Armaria.Server.Formats.Mobi;
@@ -11,12 +12,18 @@ using Armaria.Server.Formats.Pdf;
 namespace Armaria.Server.Formats;
 
 // Picks the reader from the file's content, never its extension (files get renamed, and
-// EPUB content files can have none at all).
+// EPUB content files can have none at all). The library's type matters for one thing: an
+// EPUB in a Comics library is read as a comic, its pages the images its spine shows.
 public static class BookFileReader
 {
     private const int SniffBytes = 1024;
 
     public static ReadResult Read(Stream stream)
+    {
+        return Read(stream, LibraryType.Books);
+    }
+
+    public static ReadResult Read(Stream stream, LibraryType type)
     {
         ReadResult result;
         try
@@ -28,9 +35,14 @@ public static class BookFileReader
 
             if (start.StartsWith("PK\u0003\u0004"u8))
             {
-                result = IsEpub(stream)
-                    ? Success(EpubReader.Read(stream))
-                    : CbzReader.Read(stream);
+                if (!IsEpub(stream))
+                {
+                    result = CbzReader.Read(stream);
+                }
+                else
+                {
+                    result = type == LibraryType.Comics ? EpubReader.ReadComic(stream) : Success(EpubReader.Read(stream));
+                }
             }
             else if (length >= 68 && Encoding.ASCII.GetString(head, 60, 8) == "BOOKMOBI")
             {

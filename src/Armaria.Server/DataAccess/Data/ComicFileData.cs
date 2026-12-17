@@ -10,6 +10,8 @@ public sealed class ComicFileData
     public string LibraryRoot { get; set; }
     public string RelativePath { get; set; }
     public FileFormat Format { get; set; }
+    // Its library's type: an EPUB has pages only in a Comics library.
+    public LibraryType LibraryType { get; set; }
     // Lowercase hex of the bytes as last scanned: part of each page's ETag.
     public string Sha256 { get; set; }
     // The book's own direction, else its series edition's; null when neither is set (the

@@ -23,6 +23,7 @@ public interface IKoSyncRepository
     // same place after re-reading counts as reading.
     void ClearLastPush(long deviceId, long editionId);
 
-    // An EPUB file that's on disk, with its chapters; null for another format or a missing file.
+    // An EPUB book that's on disk, with its chapters; null for another format, a missing file,
+    // or an EPUB in a Comics library (its resource index is page images, not chapters).
     EpubFileData GetEpub(long fileId);
 }

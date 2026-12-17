@@ -190,7 +190,7 @@ public sealed class UploadsApiTests
         long comics = await AddLibrary(server, "Comics", "comics");
 
         await AssertProblem(await TryStart(server.Client, books, "Akira v01.cbz", 5), HttpStatusCode.BadRequest, "wrong-format");
-        await AssertProblem(await TryStart(server.Client, comics, "Dune.epub", 5), HttpStatusCode.BadRequest, "wrong-format");
+        await AssertProblem(await TryStart(server.Client, comics, "Dune.mobi", 5), HttpStatusCode.BadRequest, "wrong-format");
         await AssertProblem(await TryStart(server.Client, books, "notes.txt", 5), HttpStatusCode.BadRequest, "wrong-format");
         await AssertProblem(await TryStart(server.Client, books, "../Dune.epub", 5), HttpStatusCode.BadRequest, "invalid-file-name");
         await AssertProblem(await TryStart(server.Client, books, "Dune.epub", 0), HttpStatusCode.BadRequest, "invalid-size");
@@ -348,7 +348,7 @@ public sealed class UploadsApiTests
         string wrong = await Start(server.Client, library, "book.pdf", pdfNamed.Length);
         (await Send(server.Client, wrong, 0, pdfNamed)).EnsureSuccessStatusCode();
         JsonElement refused = (await ReadJson(await Preview(server.Client, wrong, new { }))).GetProperty("outcome");
-        Assert.Equal(("stop", "cant-add", "Can’t be added", "EPUB books belong in a Books library."),
+        Assert.Equal(("stop", "cant-add", "Can’t be added", "Not a comic EPUB: the page 'OEBPS/ch1.xhtml' has no picture. EPUB books belong in a Books library."),
             (refused.GetProperty("kind").GetString(), refused.GetProperty("code").GetString(), refused.GetProperty("title").GetString(),
                 refused.GetProperty("detail").GetString()));
     }

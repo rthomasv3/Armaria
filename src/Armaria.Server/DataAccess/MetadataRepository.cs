@@ -326,7 +326,7 @@ public sealed class MetadataRepository : IMetadataRepository
         }
 
         using (SqliteCommand select = Command(connection, $@"
-            SELECT f.edition_id, f.format, f.id, s.size_bytes, s.missing_since IS NOT NULL
+            SELECT f.edition_id, f.format, f.id, s.size_bytes, s.missing_since IS NOT NULL, {LibraryRepository.TypeOfFile}
             FROM file f JOIN edition e ON e.id = f.edition_id JOIN stored_file s ON s.id = f.stored_file_id
             WHERE e.book_id = @bookId
             ORDER BY f.id", book.Id, userId))
@@ -340,6 +340,7 @@ public sealed class MetadataRepository : IMetadataRepository
                     Id = reader.GetInt64(2),
                     SizeBytes = reader.GetInt64(3),
                     Missing = reader.GetBoolean(4),
+                    LibraryType = LibraryRepository.FromDbValue(reader.GetString(5)),
                 });
             }
         }

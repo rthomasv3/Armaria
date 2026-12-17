@@ -4,6 +4,7 @@ using Armaria.Server.DataAccess.Abstractions;
 using Armaria.Server.DataAccess.Data;
 using Armaria.Server.Formats.Cbz;
 using Armaria.Server.Imaging;
+using Armaria.Server.Scanning;
 using Armaria.Server.Services.Abstractions;
 using Armaria.Server.Services.Models;
 using Armaria.Server.Storage.Abstractions;
@@ -110,7 +111,9 @@ public sealed class ComicPageService : IComicPageService
     private ComicFileData FindFile(long bookId, long fileId, UserData user, out string fullPath)
     {
         ComicFileData file = _books.GetComicFile(bookId, fileId, user.Id);
-        fullPath = file == null || file.Format != FileFormat.Cbz ? null : BookService.InLibrary(file.LibraryRoot, file.RelativePath);
+        fullPath = file == null || !FileClassifier.ReadsAsPages(file.Format, file.LibraryType)
+            ? null
+            : BookService.InLibrary(file.LibraryRoot, file.RelativePath);
         bool usable = fullPath != null && _fileSystem.FileExists(fullPath);
         return usable ? file : null;
     }

@@ -473,9 +473,10 @@ public sealed class BookRepository : IBookRepository
         }
         using SqliteCommand files = Command(connection, $@"
             SELECT e.book_id, f.id, e.id, e.name, f.format, s.size_bytes,
-                   CASE WHEN f.format = 'cbz' THEN (SELECT COUNT(*) FROM stored_file_resource r WHERE r.stored_file_id = s.id) END,
+                   (SELECT COUNT(*) FROM stored_file_resource r WHERE r.stored_file_id = s.id),
                    CASE WHEN rs.status = 'in_progress' THEN p.resource_index END,
-                   CASE WHEN rs.status = 'in_progress' THEN p.read_at END
+                   CASE WHEN rs.status = 'in_progress' THEN p.read_at END,
+                   {LibraryRepository.TypeOfFile}
             FROM file f
             JOIN edition e ON e.id = f.edition_id
             JOIN stored_file s ON s.id = f.stored_file_id
@@ -483,7 +484,8 @@ public sealed class BookRepository : IBookRepository
             LEFT JOIN reading_status rs ON rs.user_id = @userId AND rs.book_id = e.book_id
             WHERE e.book_id IN ({idList}) AND {VisibleLibraryOfEdition} AND s.missing_since IS NULL
             ORDER BY e.book_id, e.id,
-                     CASE f.format WHEN 'epub' THEN 0 WHEN 'azw3' THEN 1 WHEN 'mobi' THEN 2 WHEN 'cbz' THEN 3 ELSE 4 END,
+                     CASE f.format WHEN 'epub' THEN CASE WHEN {LibraryRepository.TypeOfFile} = 'comics' THEN 3.5 ELSE 0 END
+                         WHEN 'azw3' THEN 1 WHEN 'mobi' THEN 2 WHEN 'cbz' THEN 3 ELSE 4 END,
                      f.id",
             new BookQuery { UserId = userId }, null);
         using SqliteDataReader fileReader = files.ExecuteReader();
@@ -497,8 +499,9 @@ public sealed class BookRepository : IBookRepository
                     EditionId = fileReader.GetInt64(2),
                     EditionName = fileReader.GetString(3),
                     Format = MetadataRepository.ParseFormat(fileReader.GetString(4)),
+                    LibraryType = LibraryRepository.FromDbValue(fileReader.GetString(9)),
                     SizeBytes = fileReader.GetInt64(5),
-                    PageCount = fileReader.IsDBNull(6) ? null : fileReader.GetInt32(6),
+                    ResourceCount = fileReader.GetInt32(6),
                     LastReadPage = fileReader.IsDBNull(7) ? null : fileReader.GetInt32(7),
                     LastReadAt = fileReader.IsDBNull(8) ? null : fileReader.GetInt64(8),
                 });
@@ -545,7 +548,7 @@ public sealed class BookRepository : IBookRepository
         using SqliteCommand select = Command(connection, $@"
             SELECT s.id, l.root_path, s.relative_path, f.format, s.sha256,
                 COALESCE(b.reading_direction, se.reading_direction), e.id,
-                (SELECT COUNT(*) FROM stored_file_resource r WHERE r.stored_file_id = s.id)
+                (SELECT COUNT(*) FROM stored_file_resource r WHERE r.stored_file_id = s.id), l.type
             FROM file f
             JOIN edition e ON e.id = f.edition_id
             JOIN book b ON b.id = e.book_id
@@ -570,6 +573,7 @@ public sealed class BookRepository : IBookRepository
                 ReadingDirection = ImportRepository.ReadingDirectionFromDbValue(reader.IsDBNull(5) ? null : reader.GetString(5)),
                 EditionId = reader.GetInt64(6),
                 PageCount = reader.GetInt32(7),
+                LibraryType = LibraryRepository.FromDbValue(reader.GetString(8)),
             };
         }
         return file;

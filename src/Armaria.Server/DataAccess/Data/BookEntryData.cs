@@ -20,9 +20,11 @@ public sealed class EntryFileData
     public long EditionId { get; set; }
     public string EditionName { get; set; }
     public FileFormat Format { get; set; }
+    // Its library's type: an EPUB in a Comics library is read by page.
+    public LibraryType LibraryType { get; set; }
     public long SizeBytes { get; set; }
-    // A CBZ's page count (OPDS page streaming); null for other formats.
-    public int? PageCount { get; set; }
+    // The resource index's length: the page count of a file read by page (OPDS page streaming).
+    public int ResourceCount { get; set; }
     // While the book is in progress and its place is in this file: the page (0-based) and
     // when it was read (Unix ms). Feeds offer it as the page to resume streaming from.
     public int? LastReadPage { get; set; }

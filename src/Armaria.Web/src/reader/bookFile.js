@@ -3,8 +3,9 @@
 // comes from the device, online too; otherwise it's the server's download (revalidated by
 // its ETag, so a book opened before comes from the browser's cache). PDFs are the
 // exception online: pdf.js reads them by range (pdfFile), so page 1 draws before a big scan
-// has arrived. Comics (CBZ) come a page at a time (comicFile, comicPage), never as the
-// whole file; a downloaded one is read page by page from the zip on the device.
+// has arrived. Comics (isComicFile: a CBZ, or an EPUB in a Comics library) come a page at a
+// time (comicFile, comicPage), never as the whole file; a downloaded one is read page by
+// page from the zip on the device (an EPUB is a zip too).
 import { fileDownloadUrl } from '@/api/books.js';
 import { apiGet, apiGetFile, apiGetRange } from '@/api/client.js';
 import { useDownloadsStore } from '@/stores/downloads.js';
@@ -45,6 +46,13 @@ export async function pdfFile(bookId, file) {
     initialData: first.bytes,
     readRange: async (begin, end) => (await apiGetRange(path, begin, end - 1)).bytes,
   };
+}
+
+// Whether a file ({ format, comicPages } from the book's edition) is read a page at a time
+// by the comic reader. The server says so (comicPages: any CBZ, and an EPUB in a Comics
+// library); a book downloaded before it did has no flag, and then only a CBZ is.
+export function isComicFile(file) {
+  return file.comicPages ?? file.format === 'cbz';
 }
 
 // A comic: { bookId, fileId, dir, pages } for the comic
@@ -116,8 +124,12 @@ function imageType(name) {
 }
 
 // What the reader opens, best first (EPUB > AZW3 > MOBI > CBZ > PDF: a comic with both reads
-// better as its pages).
+// better as its pages). In a Comics library an EPUB is a comic too and comes after the CBZ.
 export const readableFormats = ['epub', 'azw3', 'mobi', 'cbz', 'pdf'];
+
+function formatRank(file) {
+  return file.format === 'epub' && isComicFile(file) ? readableFormats.indexOf('cbz') + 0.5 : readableFormats.indexOf(file.format);
+}
 
 // What Read opens (and so what Download stores): { edition, file }, or null when there's
 // nothing to read. The edition asked for (the book page's switcher), else the one read
@@ -144,5 +156,5 @@ export function readChoice(book, progress, { editionId = null, fileId = null } =
 export function pickFile(edition, fileId) {
   const present = (edition?.files ?? []).filter((f) => !f.missing && readableFormats.includes(f.format));
   const asked = present.find((f) => String(f.id) === String(fileId));
-  return asked ?? present.sort((a, b) => readableFormats.indexOf(a.format) - readableFormats.indexOf(b.format))[0] ?? null;
+  return asked ?? present.sort((a, b) => formatRank(a) - formatRank(b))[0] ?? null;
 }

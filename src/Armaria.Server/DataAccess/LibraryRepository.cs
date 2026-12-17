@@ -156,7 +156,12 @@ public sealed class LibraryRepository : ILibraryRepository
         return value;
     }
 
-    private static LibraryType FromDbValue(string value)
+    // The type of the library a file (aliased f) is stored in, for the rules that go by it
+    // (FileClassifier.ReadsAsPages): read the column with FromDbValue.
+    internal const string TypeOfFile =
+        "(SELECT tl.type FROM stored_file ts JOIN library tl ON tl.id = ts.library_id WHERE ts.id = f.stored_file_id)";
+
+    internal static LibraryType FromDbValue(string value)
     {
         LibraryType type;
         switch (value)

@@ -366,7 +366,7 @@ check();
         <FileDrop
           v-else
           :label="comics ? 'Drop a comic here' : 'Drop a book here'"
-          :hint="comics ? 'CBZ or PDF, up to 1 GB' : 'EPUB, AZW3, MOBI or PDF, up to 1 GB'"
+          :hint="comics ? 'CBZ, EPUB or PDF, up to 1 GB' : 'EPUB, AZW3, MOBI or PDF, up to 1 GB'"
           :busy="step === 'checking' ? 'Checking this library’s folder…' : null"
           :problem="step === 'blocked' ? blocked : null"
           @pick="pick"

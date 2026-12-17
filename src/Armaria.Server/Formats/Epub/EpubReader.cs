@@ -11,7 +11,8 @@ using Armaria.Server.Formats.Models;
 namespace Armaria.Server.Formats.Epub;
 
 // EPUB 2 and 3: OPF metadata (incl. Calibre's series tags), the DRM check, the spine as
-// the resource index, and the cover.
+// the resource index, and the cover. In a Comics library (ReadComic) the resource index is
+// the page images instead.
 public static class EpubReader
 {
     private const string OpfNamespace = "http://www.idpf.org/2007/opf";
@@ -29,7 +30,25 @@ public static class EpubReader
 
     public static BookFileInfo Read(Stream stream)
     {
+        return Read(stream, false, out _);
+    }
+
+    // An EPUB in a Comics library: the same metadata and cover, with the resource index its
+    // pages (one image for each spine item, as EpubComicPages reads them) and the reading
+    // direction the spine gives. Unsupported, with the reason, when it isn't a comic. Its
+    // series isn't read: a comic's series comes from its folder.
+    public static ReadResult ReadComic(Stream stream)
+    {
+        BookFileInfo info = Read(stream, true, out string problem);
+        return problem == null
+            ? new ReadResult { Status = ReadStatus.Read, Info = info }
+            : new ReadResult { Status = ReadStatus.Unsupported, Info = info, Problem = problem };
+    }
+
+    private static BookFileInfo Read(Stream stream, bool comic, out string problem)
+    {
         BookFileInfo info = new BookFileInfo { Format = FileFormat.Epub };
+        problem = null;
         ZipArchive zip;
         stream.Position = 0;
         try
@@ -67,7 +86,23 @@ public static class EpubReader
             {
                 ReadMetadata(metadata, info);
             }
-            ReadSpine(zip, spine, manifestById, opfFolder, info);
+            if (!comic)
+            {
+                ReadSpine(zip, spine, manifestById, opfFolder, info);
+            }
+            else
+            {
+                info.Series.Clear();
+                // A protected file's pages can't be read; it's reported as protected instead.
+                if (info.Protection == FileProtection.None)
+                {
+                    problem = EpubComicPages.Read(zip, SpineItems(spine, manifestById, opfFolder), info);
+                }
+                if ((string)spine?.Attribute("page-progression-direction") == "rtl")
+                {
+                    info.ReadingDirection = ReadingDirection.RightToLeft;
+                }
+            }
             if (info.Protection == FileProtection.None)
             {
                 info.Cover = FindCover(zip, package, metadata, manifestById, opfFolder);
@@ -309,17 +344,31 @@ public static class EpubReader
         string opfFolder, BookFileInfo info)
     {
         int index = 0;
+        foreach ((string path, _) in SpineItems(spine, manifestById, opfFolder))
+        {
+            ZipArchiveEntry entry = FindEntry(zip, path);
+            info.Resources.Add(new ResourceInfo { Index = index, SizeBytes = entry?.Length ?? 0, EntryName = entry?.FullName ?? path });
+            index++;
+        }
+    }
+
+    // The spine's items in reading order: each one's path inside the zip and whether the
+    // manifest says it's an image. An itemref the manifest doesn't know is left out.
+    private static List<(string Path, bool Image)> SpineItems(XElement spine, Dictionary<string, XElement> manifestById, string opfFolder)
+    {
+        List<(string Path, bool Image)> items = new List<(string Path, bool Image)>();
         foreach (XElement itemref in spine?.Elements(XName.Get("itemref", OpfNamespace)) ?? Enumerable.Empty<XElement>())
         {
             string idref = (string)itemref.Attribute("idref");
             if (idref != null && manifestById.TryGetValue(idref, out XElement item))
             {
-                string path = ResolvePath(opfFolder, (string)item.Attribute("href"));
-                ZipArchiveEntry entry = FindEntry(zip, path);
-                info.Resources.Add(new ResourceInfo { Index = index, SizeBytes = entry?.Length ?? 0, EntryName = entry?.FullName ?? path });
-                index++;
+                string mediaType = (string)item.Attribute("media-type") ?? "";
+                bool image = mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                    && !mediaType.StartsWith("image/svg", StringComparison.OrdinalIgnoreCase);
+                items.Add((ResolvePath(opfFolder, (string)item.Attribute("href")), image));
             }
         }
+        return items;
     }
 
     private static CoverImage FindCover(ZipArchive zip, XElement package, XElement metadata,
@@ -441,7 +490,7 @@ public static class EpubReader
         return extension is ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" or ".svg";
     }
 
-    private static string StripFragment(string href)
+    internal static string StripFragment(string href)
     {
         int hash = href.IndexOf('#');
         return hash >= 0 ? href.Substring(0, hash) : href;
@@ -470,7 +519,7 @@ public static class EpubReader
     }
 
     // Exact entry name first; zips made on Windows sometimes differ in case or use '\'.
-    private static ZipArchiveEntry FindEntry(ZipArchive zip, string path)
+    internal static ZipArchiveEntry FindEntry(ZipArchive zip, string path)
     {
         ZipArchiveEntry entry = path == null ? null : zip.GetEntry(path);
         if (entry == null && path != null)
@@ -480,7 +529,7 @@ public static class EpubReader
         return entry;
     }
 
-    private static XDocument LoadXml(ZipArchive zip, string path)
+    internal static XDocument LoadXml(ZipArchive zip, string path)
     {
         XDocument document = null;
         ZipArchiveEntry entry = FindEntry(zip, path);

@@ -7,7 +7,7 @@ import { listFileStates } from '@/api/files.js';
 import { getProgress } from '@/api/progress.js';
 import { deleteRecord, listRecords, putRecord, recordKey } from '@/offline/records.js';
 import { platform } from '@/platform/index.js';
-import { readChoice } from '@/reader/bookFile.js';
+import { isComicFile, readChoice } from '@/reader/bookFile.js';
 import { fontFiles } from '@/reader/readingFonts.js';
 import { useLiveStore } from './live.js';
 import { toast } from '@/ui/toast.js';
@@ -27,7 +27,7 @@ import { useReadingSettingsStore } from './readingSettings.js';
 //                       refreshed whenever the reader opens it online, and the progress
 //                       also as the reader reads and on this user's progress hints
 //   bookmarks           the file's bookmarks, likewise
-//   comic               a CBZ's page list ({ readingDirection, pages: [{ entry, ... }] })
+//   comic               a comic's page list ({ readingDirection, pages: [{ entry, ... }] }); null for a book
 //   cover               the cover thumbnail itself (a Blob), or null
 //   update              a newer copy of a file changed on the server, downloading beside it
 //                       ({ name, sha256, size, received, state }); swapped in when complete
@@ -265,7 +265,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
     const [summaries, bookmarks, comic] = await Promise.all([
       listBooksByIds([bookId]).then((r) => r.books),
       listBookmarks(bookId, file.id).then((r) => r.bookmarks),
-      file.format === 'cbz' ? apiGet(`/api/books/v1/${bookId}/files/${file.id}/pages`) : null,
+      isComicFile(file) ? apiGet(`/api/books/v1/${bookId}/files/${file.id}/pages`) : null,
     ]);
     const summary = summaries[0] ?? null;
     const record = {
@@ -559,7 +559,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
         getBook(record.bookId),
         getProgress(record.bookId),
         listBooksByIds([record.bookId]).then((r) => r.books),
-        record.format === 'cbz' ? apiGet(`/api/books/v1/${record.bookId}/files/${record.fileId}/pages`) : record.comic,
+        record.comic ? apiGet(`/api/books/v1/${record.bookId}/files/${record.fileId}/pages`) : null,
       ]);
       Object.assign(record, { details, progress, comic, summary: summaries[0] ?? record.summary });
     } catch {

@@ -227,7 +227,37 @@ public sealed class ComicScannerTests : IDisposable
     }
 
     [Fact]
-    public void BookFormats_BelongInABooksLibrary()
+    public void ComicEpubs_AreVolumes_WithTheirPagesAndDirection()
+    {
+        AddFile("Harbor Lights/Harbor Lights v01.epub", ComicEpub(985));
+        AddCbz("Harbor Lights/Harbor Lights v02.cbz");
+        AddFile("Harbor Lights/Harbor Lights v02.epub", ComicEpub(1801));
+        AddFile("Harbor Lights/Harbor Lights v02.pdf", TestPdfs.Pdf(3));
+        // A comic EPUB named .cbz: the content decides.
+        AddFile("Harbor Lights/Harbor Lights v03.cbz", ComicEpub(2701));
+
+        ScanSummary summary = Scan();
+
+        Assert.Equal(0, summary.Problems);
+        Assert.Equal(new[]
+        {
+            "Harbor Lights/Standard v1 volume: Standard [epub]",
+            "Harbor Lights/Standard v2 volume: Standard [cbz, epub, pdf]",
+            "Harbor Lights/Standard v3 volume: Standard [epub]",
+        }, Layout());
+        Assert.Equal("Harbor Lights (Manga) Volume 1", Scalar("SELECT title FROM book WHERE volume_number = 1"));
+        Assert.Equal("rtl", Scalar("SELECT reading_direction FROM book WHERE volume_number = 1"));
+        Assert.Equal("2", Scalar("SELECT page_count FROM edition e JOIN book b ON b.id = e.book_id WHERE b.volume_number = 1"));
+        Assert.Equal(new[] { "OEBPS/image/cover.jpg|985|1400|1", "OEBPS/image/i-000.jpg|985|1400|1" }, Strings(@"
+            SELECT r.entry_name || '|' || r.width || '|' || r.height || '|' || r.size_bytes
+            FROM stored_file_resource r JOIN stored_file s ON s.id = r.stored_file_id
+            WHERE s.relative_path = 'Harbor Lights/Harbor Lights v01.epub' ORDER BY r.resource_index"));
+        // The EPUB's own series isn't a second series beside the folder's.
+        Assert.Equal("Harbor Lights", Assert.Single(Strings("SELECT name FROM series")));
+    }
+
+    [Fact]
+    public void EpubsThatArentComics_BelongInABooksLibrary()
     {
         AddFile("Dune/Dune.epub", TestBooks.Epub().ToArray());
         // An EPUB renamed .cbz: the content decides.
@@ -323,6 +353,14 @@ public sealed class ComicScannerTests : IDisposable
             entries.Add(TestComics.Text("ComicInfo.xml", TestComics.ComicInfo(comicInfo)));
         }
         return TestComics.Cbz(entries.ToArray()).ToArray();
+    }
+
+    // Two pages of the given width (which also makes each file's bytes its own).
+    private static byte[] ComicEpub(int width)
+    {
+        return TestComics.Epub(
+            new[] { ("cover.jpg", TestComics.Jpeg(width, 1400)), ("i-000.jpg", TestComics.Jpeg(width, 1400)) },
+            metadata: @"<meta property=""belongs-to-collection"">Harbor Lights (Manga)</meta>").ToArray();
     }
 
     private void AddFile(string relativePath, byte[] bytes)
