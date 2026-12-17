@@ -9,6 +9,16 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.2.1-rc.1 - 2026-12-17
+
+The first release candidate for 1.2.1, for testing before the release: Comics libraries
+that take EPUB comics and manga, errors in the web app written to the server's log, a
+KOReader patch for Kobos whose Wi-Fi fails on the first try, a fix for taps that didn't
+turn the page on some phones and tablets, and loading placeholders that keep the page
+still. The full notes come with 1.2.1.
+
+**Upgrading:** nothing to do. The database isn't changed, so you can go back to 1.2.0.
+
 ## 1.2.0 - 2026-12-15
 
 - **Comics:** pages load more steadily. The page you open or jump to is fetched before the
