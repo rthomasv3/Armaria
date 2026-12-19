@@ -88,8 +88,8 @@ ignored, and so are its `.caltrash` and `.calnotes` folders.
 
 ## Comics libraries
 
-**Formats:** CBZ (pages in JPEG, PNG, WebP or GIF) and PDF. CBR and CB7 aren't supported:
-convert them to CBZ.
+**Formats:** CBZ and EPUB (pages in JPEG, PNG, WebP or GIF) and PDF. An EPUB has to be a
+comic (see [EPUB comics](#epub-comics)). CBR and CB7 aren't supported: convert them to CBZ.
 
 **A folder is a series, and each file in it is one volume, chapter or issue:**
 
@@ -134,9 +134,9 @@ ignoring case.
 - **Underscores count as spaces** anywhere in the path (`One_Piece_v01.cbz`), but dots
   don't: `Dr.Stone.v01.cbz` has no marker.
 - Files with the same name in different formats (`Berserk v01.cbz` and `Berserk v01.pdf`)
-  are one book in two formats. Two files with the same number but differently spelled
-  markers (`Berserk v01.cbz` and `Berserk Vol 1.cbz`) are also one book: rename or remove
-  one.
+  are one book in two formats. Reading opens the CBZ when there is one, then the EPUB, then
+  the PDF. Two files with the same number but differently spelled markers
+  (`Berserk v01.cbz` and `Berserk Vol 1.cbz`) are also one book: rename or remove one.
 
 ### Folders
 
@@ -197,6 +197,26 @@ number at all, because tagging tools put the volume in `Number` as often as the 
 Comics aren't looked up online automatically, but you can use **Identify** on one (see
 [Where details come from](#where-details-come-from)).
 
+### EPUB comics
+
+Some stores sell comics and manga as EPUBs without DRM. A Comics library takes an EPUB
+that is a comic all the way through: **every page is one picture and nothing else.** It
+then reads like a CBZ, a page at a time in the comic reader.
+
+- **Name it like any other volume.** A store's file name rarely follows the rules above, so
+  rename the file and put it in its series folder (`One Piece/One Piece v01.epub`), or add
+  it with **Upload**, which names it for you. The series and the number come from the
+  folder and the file name, as for every comic: a series or volume written inside the EPUB
+  isn't used.
+- **Its details come from the EPUB:** the title, the people credited, the description,
+  publisher, year, ISBN, subjects and cover. An EPUB that says it reads right to left reads
+  right to left.
+- **An EPUB that isn't a comic is refused,** with the page that gave it away in
+  **Settings → Logs**: a page of text, or a page with more than one picture. Novels, and
+  light novels with their illustrations, belong in a Books library.
+- **It stays an EPUB** when it's downloaded, and on an e-reader (see
+  [E-readers](e-readers.md#comics)).
+
 ## Where details come from
 
 **Books:** first from the file. Then, for books with an ISBN, Armaria looks the edition up
@@ -217,10 +237,10 @@ A file's subjects become genres when they're in Armaria's genre list (Fantasy, S
 Fiction, Mystery, Romance, Classics and so on, including common spellings like "Sci-Fi")
 or match a genre you already have, and tags otherwise.
 
-**Comics:** from ComicInfo, or the file name when there's none. Armaria doesn't look
-comics up on its own, but **Identify**, **Edit metadata**, **Change cover** and **Refresh
-metadata** work on a volume the same way they do on a book. Open Library has some comics,
-so Identify is worth a try.
+**Comics:** from ComicInfo, or the file name when there's none; an EPUB comic's come from
+the EPUB itself. Armaria doesn't look comics up on its own, but **Identify**, **Edit
+metadata**, **Change cover** and **Refresh metadata** work on a volume the same way they do
+on a book. Open Library has some comics, so Identify is worth a try.
 
 ## Uploading
 
@@ -296,10 +316,12 @@ whenever they change, and once more each time the server starts:
 - **Formats Armaria doesn't read:** CBR and CB7 in any library, and old Kindle AZW, KFX,
   DjVu, FB2 and LIT in a Books library. A Comics library ignores those five without a
   message.
-- **CBZ files it can't show:** one with any page in AVIF, HEIC, JPEG XL, BMP or TIFF, or
-  with pages behind a zip password.
-- **Files in the wrong type of library:** a CBZ in a Books library, or an EPUB, AZW3 or
-  MOBI in a Comics library.
+- **Comics it can't show:** a CBZ or an EPUB comic with any page in AVIF, HEIC, JPEG XL,
+  BMP or TIFF, or a CBZ with pages behind a zip password.
+- **EPUBs that aren't comics, in a Comics library:** one with a page of text, a page with
+  more than one picture, or a picture that isn't in the file. The reason names the page.
+- **Files in the wrong type of library:** a CBZ in a Books library, or an AZW3 or MOBI in
+  a Comics library.
 - **Damaged files,** and files still being copied: those import on a later scan, once
   they've stopped changing.
 

@@ -25,7 +25,7 @@ E-readers and reading apps can browse and download your books over OPDS. Your pl
 **Formats**
 
 - Books: EPUB, AZW3, MOBI and PDF.
-- Comics and manga: CBZ and PDF.
+- Comics and manga: CBZ, EPUB and PDF.
 - Not read: CBR, CB7, and files with DRM.
 
 **Reading**

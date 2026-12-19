@@ -151,7 +151,7 @@ In **Settings → Libraries**, choose **Add library**. A library has a name, a f
 type:
 
 - **Books**: EPUB, AZW3, MOBI and PDF, organized by title.
-- **Comics**: CBZ and PDF, organized by series. Manga goes here too.
+- **Comics**: CBZ, EPUB comics and PDF, organized by series. Manga goes here too.
 
 Pick the folder (for example `/library/Books`), and Armaria scans it straight away. The
 first scan reads every file before any book shows up, which takes a while for a big
@@ -197,6 +197,12 @@ services:
 | `ARMARIA_UPDATE_CHECK` | `on` | Once a day, the server asks GitHub whether a newer release of Armaria is out, and tells admins in **Settings → About**. `off` stops it. |
 
 A value that isn't valid is ignored, with a warning in the log, and the default is used.
+
+**The log** is in **Settings → Logs**, for admins, and in `docker compose logs armaria`.
+Besides the server's own lines, it has errors from the web app on anyone's device, as
+warnings that start "Web app error from", with the user, the device, the page and what went
+wrong: the place to look when something misbehaves on a phone or tablet.
+`ARMARIA_LOG_LEVEL: error` leaves them out.
 
 `ARMARIA_DATA_DIR` moves the data folder. In the container it's `/data` unless you set
 this, and there's no reason to: mount your volume at `/data`.

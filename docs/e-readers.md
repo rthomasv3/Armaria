@@ -121,13 +121,13 @@ download the zip again and copy its `armaria.koplugin` folder over the old one.
 
 ## Comics
 
-A CBZ volume in the catalog offers two choices:
+A CBZ or EPUB volume in the catalog offers two choices:
 
 - **Stream:** pages are fetched one at a time, sized for the e-reader's screen, so nothing
   big is stored on it. Your place is saved as you turn pages, and reaching the last page
   marks the volume finished.
-- **Download:** the whole file goes on the e-reader and syncs like a book. Big volumes
-  take a while over Wi-Fi and use space.
+- **Download:** the whole file goes on the e-reader and syncs like a book, by page. Big
+  volumes take a while over Wi-Fi and use space.
 
 A comic that's a PDF can only be downloaded.
 
@@ -143,7 +143,7 @@ same either way, so sync isn't affected.
 |---|---|---|
 | EPUB | Exact | Exact |
 | PDF | Exact page | Exact page |
-| CBZ (downloaded) | Exact page | Exact page |
+| CBZ or EPUB comic (downloaded) | Exact page | Exact page |
 | MOBI | Close (by percentage) | Not sent: KOReader stays where it is |
 
 - **Only the libraries you can see.** The catalog lists the libraries your account can see

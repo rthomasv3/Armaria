@@ -9,6 +9,29 @@ that matches <Version> in src/Directory.Build.props as that release's notes, and
 release a version that has no section here: write it in the commit that bumps the version.
 -->
 
+## 1.2.1 - 2026-12-19
+
+- **EPUB comics:** Comics libraries take EPUB comics and manga, such as the DRM-free
+  volumes some stores sell. They read in the comic reader like a CBZ, with page streaming,
+  offline reading and e-reader sync by page. Name the file as you would a CBZ, such as
+  `Series v01.epub`. An EPUB with text pages is still a book and belongs in a Books
+  library.
+- **Errors in the log:** errors in the web app are written to the server's log, so they
+  show in **Settings → Logs** with the user, device, page and stack. Before, they were only
+  in the browser's console.
+- **Kobo Wi-Fi:** a KOReader patch for Kobos whose Wi-Fi network is saved only in KOReader,
+  where turning Wi-Fi on failed the first time and automatic sync couldn't connect by
+  itself. See "Wi-Fi on a Kobo fails the first time" in the E-readers guide.
+- **Loading:** Home no longer shows row headings that may turn out wrong while it loads,
+  and an author's or series' page keeps its books in place when its title arrives.
+- **Fixed:** with the page-turn animation on, tapping the side of the page to turn it did
+  nothing on some phones and tablets, depending on the width of the screen. Swiping worked.
+- **Minor fixes and polish.**
+
+**Upgrading:** nothing to do. The database isn't changed, so you can go back to 1.2.0.
+There, EPUB comics are hidden as missing and, like any missing book, forgotten after 7
+days. Within that time they come back with their reading places when you return to 1.2.1.
+
 ## 1.2.1-rc.1 - 2026-12-17
 
 The first release candidate for 1.2.1, for testing before the release: Comics libraries
